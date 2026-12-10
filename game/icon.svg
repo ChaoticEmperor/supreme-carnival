@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Placeholder project icon, drawn by hand for this project. Night sky, moon, one zombie head. -->
+  <rect width="128" height="128" rx="24" fill="#1b2233"/>
+  <circle cx="94" cy="32" r="16" fill="#f2e9b8"/>
+  <rect x="28" y="48" width="56" height="56" rx="10" fill="#7fa650"/>
+  <rect x="38" y="64" width="12" height="12" fill="#1b2233"/>
+  <rect x="62" y="64" width="12" height="12" fill="#1b2233"/>
+  <rect x="42" y="88" width="28" height="6" fill="#1b2233"/>
+</svg>
