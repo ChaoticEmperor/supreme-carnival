@@ -325,11 +325,11 @@ Done when: `godot --version` and `tools/sculta.sh --version` print the locked ve
 
 **0.2 Repository and agent files**
 
-- [ ] \[A\] Create the folder layout from "Technical setup"
-- [ ] \[A\] Write `.gitignore` (including `.godot/` and `build/`) and `.gitattributes` with Git LFS for `.png`, `.wav`, `.ogg`, `.glb`
+- [x] \[A\] Create the folder layout from "Technical setup"
+- [x] \[A\] Write `.gitignore` (including `.godot/` and `build/`) and `.gitattributes` with Git LFS for `.png`, `.wav`, `.ogg`, `.glb`
 - [ ] \[H\] \[A\] Write `CLAUDE.md` from "Rules for the agent"
-- [ ] \[A\] Create `docs/DEVLOG.md`, `docs/SCOPE_V1.md` (copied from "The game"), `docs/PARKING_LOT.md`, `docs/DECISIONS.md`, `docs/RISKS.md`
-- [ ] \[A\] Write `tools/run_tests.sh`, `tools/build_assets.sh`, and `tools/export_android.sh`, with `tools/setup_sculta.sh` to install Sculta
+- [x] \[A\] Create `docs/DEVLOG.md`, `docs/SCOPE_V1.md` (copied from "The game"), `docs/PARKING_LOT.md`, `docs/DECISIONS.md`, `docs/RISKS.md`
+- [x] \[A\] Write `tools/run_tests.sh`, `tools/build_assets.sh`, and `tools/export_android.sh`, with `tools/setup_sculta.sh` to install Sculta
 - [ ] \[H\] Create a private remote repository and a weekly off-site backup
 
 Done when: on a fresh clone, `tools/build_assets.sh` and `tools/run_tests.sh` succeed with no manual steps.
