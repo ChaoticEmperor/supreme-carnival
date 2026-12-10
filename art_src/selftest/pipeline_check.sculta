@@ -1,0 +1,14 @@
+# Pipeline self-test: a 1 metre cube.
+#
+# tools/build_assets.sh builds this first, every time, to prove that Sculta is installed
+# and working. It checks: 12 triangles, a closed solid, size 1 x 1 x 1 metres, vertex
+# colours present, and the same file byte for byte when built twice.
+# If you change this file, change those checks in tools/build_assets.sh as well.
+
+flat()            # faceted look: every face is shaded flat, no smoothing
+pivot("base")     # the model's origin is the centre of its bottom face
+
+# box(width, depth, height), sitting on the ground (z0=0). Z is up, units are metres.
+pipeline_check = box(1, 1, 1, z0=0)
+  | vcolor(color=(0.55, 0.38, 0.22))               # all faces: brown
+  | vcolor(color=(0.78, 0.66, 0.40), faces=top)    # top face: lighter, so "up" is easy to see
