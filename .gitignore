@@ -1,25 +1,35 @@
-# Godot 4.2+ specific ignores
-~*.dll
-
-# Godot 4+ specific ignores
+# Godot 4 editor cache and per-machine files
 .godot/
 .nomedia
-
-# Godot-specific ignores
-.import/
-export.cfg
-export_credentials.cfg
 *.tmp
-
-# Imported translations (automatically generated from CSV files)
 *.translation
+export_credentials.cfg
 
-# Mono-specific ignores
+# Android build template (installed per machine by the export script)
+game/android/
+
+# Mono (not used, kept so a stray C# build never gets committed)
 .mono/
 data_*/
 mono_crash.*.json
 
-# Export outputs
+# Build and export output
+build/
+*.apk
+*.aab
 *.exe
-# Uncomment if your project does not version PCK files as runtime dependencies.
-# *.pck
+
+# Local tools (Sculta binaries are built here by tools/setup_sculta.sh)
+.tools/
+node_modules/
+
+# Signing keys never go into Git
+*.keystore
+*.jks
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,13 @@
+# Parking lot
+
+New ideas wait here. Nothing leaves this file until version 1 is live on Google Play.
+
+How to add an idea: one line with the date, the idea, and why it is not in version 1. Do not
+build anything from this list, and do not discuss designs for it during version 1 work.
+
+| Date | Idea | Why it waits |
+| --- | --- | --- |
+
+Nothing is parked yet. The releases already planned for after version 1 (snow map, weather,
+weapons, zombie types, city, mountains, story) are listed in `docs/PLAN.md` under
+"After version 1" and do not need to be repeated here.
