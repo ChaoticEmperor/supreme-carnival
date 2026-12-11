@@ -17,6 +17,10 @@ const ATTACK_TABLE: String = "res://assets/anim/zombie_attack.json"
 @export_range(0.5, 10.0, 0.1, "suffix:m/s") var reference_speed: float = 3.0
 ## A zombie that stands still keeps swaying at this share of the normal speed.
 @export_range(0.0, 1.0, 0.05) var idle_rate: float = 0.35
+## Zombies farther than this from the player are out of view. They are redrawn only on
+## every few physics steps, which saves work where nobody can see the difference.
+@export_range(5.0, 200.0, 1.0, "suffix:m") var far_distance: float = 24.0
+@export_range(1, 12, 1) var far_update_every: int = 4
 
 var horde: HordeManager
 var rig: PartRig
@@ -30,6 +34,9 @@ var _was_alive: PackedByteArray
 var _yaw: PackedFloat32Array
 var _cycle: PackedFloat32Array
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _step: int = 0
+## How many zombies were redrawn in the last physics step (for the debug readout and tests).
+var redrawn: int = 0
 
 
 ## Call once, after the horde has been set up.
@@ -64,11 +71,20 @@ func setup(the_horde: HordeManager) -> void:
 func _physics_process(delta: float) -> void:
 	if horde == null:
 		return
+	_step += 1
+	redrawn = 0
+	var centre: Vector3 = horde.target.global_position if is_instance_valid(horde.target) else Vector3.ZERO
 	for index: int in horde.pool_size:
 		var lives: bool = horde.alive[index] == 1
 		if not lives and _was_alive[index] == 0:
 			continue
 		var fresh: bool = lives and _was_alive[index] == 0
+		# Out of view and nothing special happening: this zombie takes its turn every few steps.
+		if lives and not fresh and (index + _step) % far_update_every != 0 \
+				and horde.positions[index].distance_squared_to(centre) > far_distance * far_distance:
+			_cycle[index] = fposmod(_cycle[index] + delta * idle_rate / _shamble_length, 1.0)
+			continue
+		redrawn += 1
 		if fresh:
 			_cycle[index] = _rng.randf()
 		var root: Transform3D = placement(index) if lives else _hidden()

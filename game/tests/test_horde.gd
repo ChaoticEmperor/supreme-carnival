@@ -154,3 +154,23 @@ func test_some_zombies_are_runners_faster_than_the_player() -> void:
 	assert_between(runners, 8, 32, "about half, as asked")
 	assert_gt(_horde.runner_speed, _player.move_speed, "a runner outruns the player")
 	assert_lt(_horde.move_speed * (1.0 + _horde.speed_variation), _player.move_speed, "an ordinary zombie does not")
+
+
+func test_zombies_out_of_view_are_redrawn_only_every_few_steps() -> void:
+	var view: HordeView = HordeView.new()
+	add_child_autofree(view)
+	view.setup(_horde)
+	_player.health.invulnerable = true
+	for i: int in 8:
+		_horde.spawn(Vector3(28.0, 0.0, -8.0 + float(i) * 2.0))
+	for i: int in 4:
+		_horde.spawn(Vector3(6.0, 0.0, -3.0 + float(i) * 2.0))
+	await wait_physics_frames(3)
+	var most: int = 0
+	var least: int = 100
+	for i: int in 8:
+		await wait_physics_frames(1)
+		most = maxi(most, view.redrawn)
+		least = mini(least, view.redrawn)
+	assert_gte(least, 4, "the four near zombies are redrawn on every step")
+	assert_lte(most, 4 + 4, "the eight far ones take turns, at most a few per step")

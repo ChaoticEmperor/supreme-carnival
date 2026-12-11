@@ -865,6 +865,38 @@ placeholder.
 
 ---
 
+## 11 December 2026: M4 reviewed; research; M5 hand-over (gate 2, build 21)
+
+**The owner said:** proceed with the next milestone; first read the Unreal Engine 5.9
+documentation and the YouTube channel Coding Quests for anything useful.
+
+**Research:** `docs/RESEARCH_NOTES.md`. Seven Unreal pages were read for ideas that do not
+depend on the engine; most confirm what the project already does (the horde as plain data,
+one material, few draw calls). Of the YouTube channel only the video titles could be read.
+
+**What was done for M5**
+
+- Zombies out of view (more than 24 metres from the player) are redrawn only on every fourth
+  physics step. This is the "animation budget" idea.
+- The debug readout shows draw calls (`DRAWS`), so the number can be read on the phone.
+- Measured here without drawing: 50 model zombies cost 2.9 ms per physics step, of which
+  the eleven-part drawing is about 0.5 ms. 1 new test (162 in all).
+
+**Milestone M5 hand-over (gate 2).** The plan's check: 50 animated zombie models hold at
+least 30 frames per second on the test phone, and the shamble does not read as robotic.
+
+1. Reload until the screen says `build 21`. Press SOAK TEST and wait for `ZOMBIES 50`.
+2. Run around for a few minutes. Report the FPS line and the DRAWS number, at the start and
+   at the end.
+3. Look at the zombies walking and striking. Zombie or robot?
+
+The browser is slower than the app, so 30 or more in the browser is a pass. If it is below
+30 there, ask for an `.apk` before deciding anything.
+
+**Suggested commit message:** `Research notes; redraw far zombies less often; show draw calls`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

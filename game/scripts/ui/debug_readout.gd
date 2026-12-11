@@ -1,7 +1,7 @@
 class_name DebugReadout
 extends CanvasLayer
-## Debug numbers at the top right: frames per second, time per frame and zombies
-## alive, with a button that switches the soak test on and off.
+## Debug numbers at the top right: frames per second, time per frame, zombies
+## alive and draw calls, with a button that switches the soak test on and off.
 
 signal soak_toggled(on: bool)
 
@@ -53,7 +53,8 @@ func _process(_delta: float) -> void:
 
 
 func show_numbers(fps: float, frame_ms: float) -> void:
-	_label.text = tr("FPS %d  (%.1f ms)\nZOMBIES %d") % [roundi(fps), frame_ms, zombies_alive]
+	var draws: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	_label.text = tr("FPS %d  (%.1f ms)\nZOMBIES %d   DRAWS %d") % [roundi(fps), frame_ms, zombies_alive, draws]
 
 
 func set_soak(on: bool) -> void:
