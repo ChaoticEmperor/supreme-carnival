@@ -1,0 +1,8 @@
+{
+  "length": 2.4,
+  "loop": true,
+  "keys": [
+    {"t": 0.0, "rot": {"chest": [3, 0, 0], "head": [2, 0, 0], "left_upper_arm": [4, 0, 6], "left_lower_arm": [-10, 0, 0], "right_upper_arm": [-30, 0, 0], "right_lower_arm": [-85, 0, 0], "left_upper_leg": [0, 0, 3], "right_upper_leg": [0, 0, -3]}, "pos": {"hips": [0, 0, 0]}},
+    {"t": 1.2, "rot": {"chest": [6, 0, 0], "head": [-2, 0, 0], "left_upper_arm": [8, 0, 8], "left_lower_arm": [-14, 0, 0], "right_upper_arm": [-33, 0, 0], "right_lower_arm": [-88, 0, 0], "left_upper_leg": [0, 0, 3], "right_upper_leg": [0, 0, -3]}, "pos": {"hips": [0, -0.015, 0]}}
+  ]
+}

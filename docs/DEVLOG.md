@@ -935,6 +935,33 @@ screen by the agent; the feel is the owner's to judge.
 
 ---
 
+## 11 December 2026: Group 3.1, the player's model and first animations (build 23)
+
+M6 has begun (gate 2 passed, see the entry above).
+
+- **Shared body.** `art_src/lib/character.sculta` now holds the eleven body parts as macros
+  that take colours. `chr_zombie_base` uses them; its model file came out byte for byte the
+  same as before.
+- **`chr_player_base`.** A woodcutter: rust-red jacket, yellow cap, blue trousers, dark boots,
+  green pack. Twelve parts; the pack is its own part hanging from the chest (`PartRig` learnt
+  the bone `backpack`). Validator: valid, first round.
+- **Animations** (`art_src/anim/player_*.json`): idle, run, axe, hit, death. Judged from the
+  contact sheets; the death was corrected once (the feet sank into the ground).
+- **In the game.** `player_view.gd` draws the model in place of the grey capsule, picks idle
+  or run from the speed, plays axe, hit and death once, and eases every change of clip over
+  0.1 s. The axe itself is still the grey one from before and is not yet in the hand.
+
+**Checked:** asset build passes (9 models valid, 7 contact sheets). `tools/run_tests.sh`
+passes, 170 tests (4 new). Screenshots of the web build in a headless browser: the player is
+shown standing, running and swinging, no page errors. Feet sliding was not measured.
+
+**Owner's test steps:** reload until `build 23`. Stand, run, swing the axe, get hit, die.
+Say whether the player is easy to find among zombies, and whether the run looks right.
+
+**Suggested commit message:** `Player model on a shared body, with idle, run, axe, hit and death animations`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

@@ -1,0 +1,59 @@
+extends GutTest
+## Tests for the player's model and its animations (scripts/player/player_view.gd).
+
+const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
+
+var _player: Player
+
+
+func before_each() -> void:
+	var floor_shape: BoxShape3D = BoxShape3D.new()
+	floor_shape.size = Vector3(40.0, 1.0, 40.0)
+	var floor_collider: CollisionShape3D = CollisionShape3D.new()
+	floor_collider.shape = floor_shape
+	var floor_body: StaticBody3D = StaticBody3D.new()
+	floor_body.add_child(floor_collider)
+	floor_body.position.y = -0.5
+	add_child_autofree(floor_body)
+	_player = PLAYER_SCENE.instantiate() as Player
+	add_child_autofree(_player)
+
+
+func after_each() -> void:
+	Input.action_release("move_right")
+
+
+func test_the_model_has_twelve_parts_and_the_pack_hangs_from_the_chest() -> void:
+	var rig: PartRig = _player.view.rig
+	assert_eq(rig.bones.size(), 12)
+	assert_eq(rig.parents[rig.bones.find("backpack")], rig.bones.find("chest"))
+	assert_eq(_player.view.get_child_count(), 12, "one drawn part per bone")
+
+
+func test_it_stands_still_then_runs_then_stands_again() -> void:
+	await wait_physics_frames(5)
+	assert_eq(_player.view.current, "idle")
+	Input.action_press("move_right")
+	await wait_physics_frames(15)
+	assert_eq(_player.view.current, "run")
+	Input.action_release("move_right")
+	await wait_seconds(0.5)
+	assert_eq(_player.view.current, "idle")
+
+
+func test_a_swing_plays_the_axe_clip_and_then_returns() -> void:
+	_player.combat.melee.swing(Vector3.FORWARD, _player)
+	assert_eq(_player.view.current, "axe")
+	await wait_seconds(0.6)
+	assert_eq(_player.view.current, "idle")
+
+
+func test_a_hit_flinches_and_death_stays_down() -> void:
+	_player.health.take_damage(10.0)
+	assert_eq(_player.view.current, "hit")
+	_player.health.take_damage(1000.0)
+	assert_eq(_player.view.current, "death")
+	await wait_seconds(1.2)
+	assert_eq(_player.view.current, "death", "the dead do not get up")
+	var chest: Node3D = _player.view.get_node("Chest") as Node3D
+	assert_lt(chest.position.y, 0.6, "the body lies on the ground")

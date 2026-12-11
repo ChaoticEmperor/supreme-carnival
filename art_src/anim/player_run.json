@@ -1,0 +1,10 @@
+{
+  "length": 0.56,
+  "loop": true,
+  "keys": [
+    {"t": 0.0, "rot": {"chest": [14, -8, 0], "head": [-8, 4, 0], "left_upper_arm": [40, 0, 0], "left_lower_arm": [-60, 0, 0], "right_upper_arm": [-38, 0, 0], "right_lower_arm": [-85, 0, 0], "left_upper_leg": [-45, 0, 0], "left_lower_leg": [15, 0, 0], "right_upper_leg": [25, 0, 0], "right_lower_leg": [55, 0, 0]}, "pos": {"hips": [0, -0.05, 0]}},
+    {"t": 0.14, "rot": {"left_upper_leg": [-10, 0, 0], "left_lower_leg": [8, 0, 0], "right_upper_leg": [-10, 0, 0], "right_lower_leg": [85, 0, 0]}, "pos": {"hips": [0, 0.02, 0]}},
+    {"t": 0.28, "rot": {"chest": [14, 8, 0], "head": [-8, -4, 0], "left_upper_arm": [-45, 0, 0], "left_lower_arm": [-70, 0, 0], "right_upper_arm": [-26, 0, 0], "right_lower_arm": [-85, 0, 0], "left_upper_leg": [25, 0, 0], "left_lower_leg": [55, 0, 0], "right_upper_leg": [-45, 0, 0], "right_lower_leg": [15, 0, 0]}, "pos": {"hips": [0, -0.05, 0]}},
+    {"t": 0.42, "rot": {"left_upper_leg": [-10, 0, 0], "left_lower_leg": [85, 0, 0], "right_upper_leg": [-10, 0, 0], "right_lower_leg": [8, 0, 0]}, "pos": {"hips": [0, 0.02, 0]}}
+  ]
+}

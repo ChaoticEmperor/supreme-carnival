@@ -7,7 +7,7 @@ extends RefCounted
 
 ## Which bone each bone hangs from. A bone not listed hangs from nothing (the hips).
 const PARENTS: Dictionary[String, String] = {
-	"chest": "hips", "head": "chest",
+	"chest": "hips", "head": "chest", "backpack": "chest",
 	"left_upper_arm": "chest", "left_lower_arm": "left_upper_arm",
 	"right_upper_arm": "chest", "right_lower_arm": "right_upper_arm",
 	"left_upper_leg": "hips", "left_lower_leg": "left_upper_leg",

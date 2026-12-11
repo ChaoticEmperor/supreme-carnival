@@ -1,10 +1,9 @@
 class_name Player
 extends CharacterBody3D
-## The player: a capsule that runs around on the ground.
+## The player: runs around on the ground, fights and carries things.
 ##
-## The scene file holds only this node. The collision capsule, the grey
-## placeholder mesh, the health and the weapons are built here in code
-## (rule 15: grey shapes until phase 2).
+## The scene file holds only this node. The collision capsule, the model's view,
+## the health and the weapons are built here in code.
 
 signal died
 
@@ -20,7 +19,6 @@ signal died
 @export_range(0.0, 60.0, 0.5) var aim_turn_speed: float = 10.0
 @export_range(0.1, 2.0, 0.05, "suffix:m") var body_radius: float = 0.4
 @export_range(0.5, 3.0, 0.05, "suffix:m") var body_height: float = 1.8
-@export var body_colour: Color = Color(0.75, 0.75, 0.8)
 @export_range(1.0, 1000.0, 1.0) var max_health: float = 100.0
 ## After a shot the body keeps facing the target for this long before it turns to run.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var face_hold_time: float = 0.35
@@ -29,6 +27,7 @@ var health: HealthComponent
 var combat: PlayerCombat
 var inventory: Inventory
 var axe: AxeVisual
+var view: PlayerView
 
 var _body: Node3D
 var _face_hold_left: float = 0.0
@@ -41,6 +40,8 @@ func _ready() -> void:
 	health.max_health = max_health
 	add_child(health)
 	health.died.connect(died.emit)
+	health.died.connect(view.play_once.bind("death"))
+	health.damaged.connect(func(_amount: float, _left: float) -> void: view.play_once("hit"))
 	inventory = Inventory.new()
 	inventory.name = "Inventory"
 	add_child(inventory)
@@ -50,7 +51,7 @@ func _ready() -> void:
 	axe = AxeVisual.new()
 	axe.name = "Axe"
 	_body.add_child(axe)
-	combat.melee.swung.connect(func(_hits: Array[Node3D]) -> void: axe.swing())
+	combat.melee.swung.connect(_on_swung)
 
 
 func _physics_process(delta: float) -> void:
@@ -66,6 +67,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	move_and_slide()
 	_face_movement(delta)
+	view.set_speed(Vector2(velocity.x, velocity.z).length())
 
 
 ## The new ground velocity: the old one, pulled towards where the stick points.
@@ -123,23 +125,11 @@ func _build_body() -> void:
 	_body = Node3D.new()
 	_body.name = "Body"
 	add_child(_body)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = body_colour
-	var capsule: CapsuleMesh = CapsuleMesh.new()
-	capsule.radius = body_radius
-	capsule.height = body_height
-	capsule.material = material
-	var mesh: MeshInstance3D = MeshInstance3D.new()
-	mesh.name = "Capsule"
-	mesh.mesh = capsule
-	mesh.position.y = body_height / 2.0
-	_body.add_child(mesh)
-	# A small block on the front, so the facing direction can be seen.
-	var nose_mesh: BoxMesh = BoxMesh.new()
-	nose_mesh.size = Vector3(body_radius * 0.5, body_radius * 0.5, body_radius)
-	nose_mesh.material = material
-	var nose: MeshInstance3D = MeshInstance3D.new()
-	nose.name = "Nose"
-	nose.mesh = nose_mesh
-	nose.position = Vector3(0.0, body_height * 0.75, -body_radius)
-	_body.add_child(nose)
+	view = PlayerView.new()
+	view.name = "View"
+	_body.add_child(view)
+
+
+func _on_swung(_hits: Array[Node3D]) -> void:
+	axe.swing()
+	view.play_once("axe")

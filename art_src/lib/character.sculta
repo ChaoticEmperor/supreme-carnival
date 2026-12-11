@@ -1,0 +1,41 @@
+# The shared body of every character: eleven rigid parts, one per bone, each with its
+# origin at its joint (set with pivot). A character stands on z = 0 and faces -Y.
+# A generator names the parts <asset>_mesh_<bone> and chooses the colours.
+
+chr_z_hip = 0.92           # height of the hip joints
+chr_z_knee = 0.48
+chr_z_waist = 1.04
+chr_z_neck = 1.50
+chr_z_shoulder = 1.44
+chr_z_elbow = 1.12
+chr_leg_x = 0.11           # how far each leg is from the middle
+chr_arm_x = 0.29           # how far each arm is from the middle
+chr_overlap = 0.03         # how far parts reach into each other at a joint
+
+# Hips: the block the legs and the chest hang from.
+def chr_hips(c) = paint(box(0.36, 0.22, 0.2, z0=chr_z_hip - 0.06), c)
+  | pivot((0, 0, chr_z_hip))
+
+# Chest: wider at the shoulders than the hips.
+def chr_chest(c) = paint(box(0.46, 0.25, chr_z_neck - chr_z_waist + chr_overlap, z0=chr_z_waist - chr_overlap), c)
+  | pivot((0, 0, chr_z_waist))
+
+# Head: a big block, with hair or a hat on the faces that point up.
+def chr_head(skin, cap) = paint_top(paint(box(0.3, 0.3, 0.32, z0=chr_z_neck - chr_overlap), skin), cap)
+  | pivot((0, 0, chr_z_neck))
+
+# Arms: the upper arm, then the forearm with a blocky hand. side is 1 (left) or -1 (right).
+def chr_upper_arm(side, c) = paint(box(0.12, 0.13, chr_z_shoulder - chr_z_elbow + 0.08, z0=chr_z_elbow - chr_overlap, at=(side * chr_arm_x, 0, 0)), c)
+  | pivot((side * chr_arm_x, 0, chr_z_shoulder))
+def chr_lower_arm(side, c) = paint(box(0.1, 0.11, 0.36, z0=chr_z_elbow - 0.36 + chr_overlap, at=(side * chr_arm_x, 0, 0)) | add(box(0.12, 0.14, 0.12, z0=chr_z_elbow - 0.44, at=(side * chr_arm_x, -0.01, 0))), c)
+  | pivot((side * chr_arm_x, 0, chr_z_elbow))
+
+# Legs: the thigh, then the shin with a foot that points forward.
+def chr_upper_leg(side, c) = paint(box(0.16, 0.17, chr_z_hip - chr_z_knee + chr_overlap, z0=chr_z_knee - chr_overlap, at=(side * chr_leg_x, 0, 0)), c)
+  | pivot((side * chr_leg_x, 0, chr_z_hip))
+def chr_lower_leg(side, c) = paint(box(0.14, 0.15, chr_z_knee + chr_overlap, z0=0, at=(side * chr_leg_x, 0, 0)) | add(box(0.15, 0.26, 0.1, z0=0, at=(side * chr_leg_x, -0.07, 0))), c)
+  | pivot((side * chr_leg_x, 0, chr_z_knee))
+
+# A pack on the back, hanging from the chest (its own part, so it keeps its own colour).
+def chr_backpack(c) = paint(box(0.32, 0.16, 0.36, z0=chr_z_waist + 0.04, at=(0, 0.2, 0)), c)
+  | pivot((0, 0, chr_z_waist))
