@@ -2,7 +2,7 @@
   "mcpServers": {
     "sculta": {
       "command": "bash",
-      "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/sculta_mcp.sh"]
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/sculta_mcp.sh", "--root", "${CLAUDE_PROJECT_DIR:-.}"]
     }
   }
 }

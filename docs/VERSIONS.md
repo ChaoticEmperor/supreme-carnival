@@ -14,7 +14,7 @@ computer still needs the same check: see task 0.1 in `docs/PLAN.md`.
 | Sculta | 0.4.6, commit `739a894047181249f900253cc953dec98a517fd4` of `wrong-nebula/sculta` | `tools/setup_sculta.sh` |
 | GUT (test framework) | 9.7.1, commit `aeb5d4f3f7f0a6c9b5e178876d6c99b791fda605` of `bitwes/Gut` | Copied unchanged into `game/addons/gut/` |
 | Android target API | 36 | `game/export_presets.cfg` |
-| Android minimum API | 24 (Godot 4.8 refuses anything lower; see "Open decisions" in the plan about 29) | `game/export_presets.cfg` |
+| Android minimum API | 29, Android 10 (the owner's choice; Godot 4.8 refuses anything below 24 and expects 29 for the Mobile renderer) | `game/export_presets.cfg` |
 | Android architecture | arm64-v8a only | `game/export_presets.cfg` |
 
 Sculta's version number alone is not enough. The package `sculta-3d` on the npm registry also

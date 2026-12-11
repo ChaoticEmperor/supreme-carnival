@@ -80,8 +80,9 @@ tools/sculta.sh spec --topic scene  pivot, group and exporting all parts; not in
   its own two folders instead (`java-sdk-17` and `android-sdk` inside Godot's data folder),
   whether or not anything is in them. Set both paths in Godot's Editor Settings (Export,
   Android). `tools/export_android.sh check` says what is missing.
-- `tools/export_android.sh release` refuses to build while the package name is still the
-  placeholder `com.example.untitledzombiegame`.
+- `tools/export_android.sh release` refuses to build while the package name starts with
+  `com.example`. The package name is `com.davidson.game.one`; Google Play never lets it change
+  after the first upload.
 
 ## Where things are
 

@@ -69,10 +69,10 @@ The project uses Godot 4.8 with GDScript and Sculta driven by `.sculta` scripts,
 | Modelling tool | [Sculta](https://github.com/wrong-nebula/sculta) 0.4.6, pinned to commit `739a894` | A small headless modelling engine that builds meshes from short scripts. It is young and changes quickly, so move to a newer commit only on a Git branch |
 | Sculta install | `tools/setup_sculta.sh`: a native build with Rust (`cargo`), or the npm build when Rust is missing, which needs only Node.js 18 or later | Built into `.tools/`, which Git ignores; nothing is added to the PATH |
 | Asset production | Sculta from the command line, run for every asset by `tools/build_assets.sh` | Every asset is a script in Git, so it can be rebuilt exactly; the same script gives the same file byte for byte on the same Sculta build (the Rust build and the npm build differ in the last digits of a few numbers for round shapes) |
-| Asset exploration | Sculta's MCP server (`sculta-mcp`, set up for Claude Code in `.mcp.json`) and Sculta's skill file in `.claude/skills/sculta/` | For trying shapes interactively. It runs no code, but it can write and overwrite model and picture files in any folder it is told to, so use it only locally, with the project under Git and no personal files open. Anything worth keeping is copied into a script in `art_src/` |
+| Asset exploration | Sculta's MCP server (`sculta-mcp`, set up for Claude Code in `.mcp.json`) and Sculta's skill file in `.claude/skills/sculta/` | For trying shapes interactively. It runs no code, and `.mcp.json` starts it with `--root`, so it can write and overwrite model and picture files only inside this repository. Still use it only locally, with the project under Git and no personal files open. Anything worth keeping is copied into a script in `art_src/` |
 | Tests | GUT 9.7.1, run headless by `tools/run_tests.sh` | Copied unchanged into `game/addons/gut/`; its editor plugin stays switched off |
 | Android toolchain | OpenJDK 17 or newer, Android SDK Platform 36 with build-tools 36.1.0, Godot's Gradle build template | Set up as in Godot's [Exporting for Android](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) guide |
-| Android build | App bundle, target API 36, minimum API 24, arm64-v8a, landscape | Play requires [API 36](https://support.google.com/googleplay/android-developer/answer/11926878) and 16 KB page support. Godot 4.8 refuses a minimum below 24 (as 4.7.2 did), so the first choice of 23 is not possible; see "Open decisions" |
+| Android build | App bundle, target API 36, minimum API 29, arm64-v8a, landscape | Play requires [API 36](https://support.google.com/googleplay/android-developer/answer/11926878) and 16 KB page support. Godot 4.8 refuses a minimum below 24 (as 4.7.2 did), so the first choice of 23 is not possible. The owner chose 29 (Android 10), which Godot expects for the Mobile renderer |
 | Renderer | Mobile | Check the Compatibility renderer once per phase as the fallback |
 | Physics | Jolt, switched on in the project settings, `CharacterBody3D` for the player only | Zombies are not physics bodies; see "Hard problems" |
 | Camera | Fixed angled top-down view, about 55 degrees, following the player | Simplest touch controls and cheapest to render |
@@ -266,7 +266,7 @@ In Godot, a small state machine and an idle-to-walk-to-run blend drive the clips
 | Weapons (2) | Pistol, melee tool | Sculta script |
 | Building kit | Walls of 2 and 4 metres, door wall, window wall, corner, floor, gable roof pieces, porch, chimney | Kit generator |
 | Buildings (8 to 10) | Three small houses, two large houses, barn, chapel, shop, garage, shed | Assembly script using the kit |
-| Props (about 25) | Crate, barrel, two car wrecks, pallet, fence segments, gate, lamp post, power pole, mailbox, bench, well, haystack, tyre pile, sandbags, barricade, bin, sign, cart, logs, three rocks, two bushes, three trees, dead tree | Sculta script |
+| Props (29) | Crate, barrel, two car wrecks, pallet, fence segments, gate, lamp post, power pole, mailbox, bench, well, haystack, tyre pile, sandbags, barricade, bin, sign, cart, logs, three rocks, two bushes, three trees, dead tree | Sculta script |
 | Pickups (3) | Ammo box, medkit, paper note | Sculta script plus an outline shader |
 | Ground | 120 by 120 metre ground with dirt paths, a road strip, and a boundary of hills and trees | Sculta script |
 | Effects (8) | Muzzle flash, tracer, blood splat, hit spark, dust puff, zombie death puff, pickup sparkle, barrel fire | Godot particles with five or six script-drawn textures |
@@ -277,7 +277,7 @@ In Godot, a small state machine and an idle-to-walk-to-run blend drive the clips
 | Music (4) | Menu theme, day ambience, night tension loop, win and lose stings | Own composition |
 | Store graphics (4) | App icon with adaptive layers, 1024 by 500 feature graphic, at least four landscape screenshots, optional short trailer | Rendered in Godot, with Sculta's preview renders |
 
-That is roughly 85 models and kit pieces. With nine steps per model, eight per animation, and four per sound, version 1 comes to about 1,300 separate actions.
+That is about 57 models and kit pieces (2 characters, 2 weapons, about 10 kit pieces, up to 10 buildings, 29 props, 3 pickups and the ground). With nine steps per model, eight per animation, and four per sound, version 1 comes to about 740 separate actions. (Recounted on 11 December 2026 at the owner's request; the plan first said roughly 85 models and about 1,300 actions.)
 
 ## Hard problems and chosen approaches
 
@@ -347,7 +347,7 @@ Done when: on a fresh clone, `tools/build_assets.sh` and `tools/run_tests.sh` su
 
 - [ ] \[H\] Choose and obtain the low-end test phone (3 to 4 GB of memory, entry-level graphics chip, Android 13 or later)
 - [ ] \[H\] \[D\] Enable developer options and USB debugging, and confirm `adb devices` lists the phone
-- [ ] \[A\] Create the Android export preset: Gradle build on, arm64-v8a, target API 36, minimum API 24, landscape, Mobile renderer
+- [ ] \[A\] Create the Android export preset: Gradle build on, arm64-v8a, target API 36, minimum API 29, landscape, Mobile renderer
 - [ ] \[H\] Create the upload keystore, store its passwords in a password manager, and back the file up in two places
 - [ ] \[A\] \[D\] Export an empty 3D scene with a frame-rate label and install it on the phone
 
@@ -569,8 +569,8 @@ Ten choices are still the human's to make, and each has a default the plan uses 
 | Test phone | The cheapest suitable Android phone available; it sets the horde size | Phase 0 |
 | Game title | Untitled working name, checked for clashes | Phase 0 |
 | Play account type | Personal, accepting the 12-tester rule | Phase 0 |
-| Oldest Android version supported | Android 7.0 (API 24), the lowest Godot 4.8 will build for; the plan first said API 23. The Mobile renderer needs Vulkan, which Godot expects from Android 10 (API 29). With Godot's default settings, which this project uses, a phone on Android 7 to 9 or without Vulkan runs the game on the OpenGL renderer instead, and Godot shows no warning about it. The choice is 24 (more phones, but that range runs a renderer nobody has tested) or 29 (fewer phones, all on the Mobile renderer). The second line of the test scene's label shows which renderer is running | Phase 0, at the first build on the phone |
-| App package name | The placeholder `com.example.untitledzombiegame`. Google Play never lets it change after the first upload. `tools/export_android.sh release` refuses to build while the placeholder is still there; the debug build for the test phone only prints a note | Before the first upload to Play |
+| Oldest Android version supported | Decided on 11 December 2026: Android 10 (API 29). Godot 4.8 refuses anything below 24, and its Mobile renderer expects Vulkan, which Godot counts on from API 29. With 29 no phone falls back to the untested OpenGL renderer because of its Android version. The second line of the test scene's label shows which renderer is running | Decided |
+| App package name | Decided on 11 December 2026: `com.davidson.game.one`, set in both export presets. Google Play never lets it change after the first upload | Decided |
 | Shooting on touch | Auto-aim at the nearest zombie with a fire button | Phase 1 |
 | Character style | Rigid-segment low-poly; toy-figure look if gate 2 animation reads as robotic | Phase 2 |
 | Font | A self-made simple font, since an open-licensed font is still someone else's work | Phase 4 |

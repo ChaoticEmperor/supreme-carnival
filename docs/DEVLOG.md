@@ -291,6 +291,34 @@ written (a fresh clone) can only be done after these changes are pushed.
 
 ---
 
+## 11 December 2026: The owner's answers applied
+
+**What was done**
+
+- Minimum Android version set to API 29 (Android 10) in both export presets.
+- Package name set to `com.davidson.game.one` in both export presets. A test now pins both
+  values.
+- `.mcp.json` starts the Sculta MCP server with `--root`, so it can read and write only
+  inside this repository. Tried by hand: a write outside the repository is refused with
+  "outside the allowed --root folder(s)".
+- The plan's totals were recounted: about 57 models and kit pieces and about 740 actions.
+- The far-zombie order is confirmed (decision 16). All answers are recorded in decision 19.
+
+**How to test**
+
+1. `tools/run_tests.sh` ends with `RESULT: ALL CHECKS PASSED` (34 tests).
+2. `tools/export_android.sh check` no longer prints a note about a placeholder package name.
+3. In Claude Code, approve the Sculta MCP server again when asked: its start command changed.
+
+**Still open**
+
+- Where the validator and the preview script live (decision 17), before task 2.1.
+- Questions 1, 2, 4, 5 and the package name in the entry above are answered.
+
+**Suggested commit message:** `Apply the owner's decisions: API 29, package name, MCP root, recounted totals`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

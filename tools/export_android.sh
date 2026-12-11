@@ -9,7 +9,7 @@
 # Android SDK, and says in plain words what is missing.
 #
 # A release build is refused while the package name in game/export_presets.cfg is
-# still the placeholder com.example.untitledzombiegame: Google Play fixes the
+# still a com.example placeholder: Google Play fixes the
 # package name for ever at the first upload. A debug build only notes it.
 #
 # Signing the release build: the upload keystore is never stored in this

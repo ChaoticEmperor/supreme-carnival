@@ -9,6 +9,9 @@ const FORMAT_APK: int = 0
 const FORMAT_AAB: int = 1
 ## Godot 4.8 refuses anything lower ("needed by the Godot library").
 const LOWEST_MIN_SDK_GODOT_ALLOWS: int = 24
+## The owner chose Android 10 (API 29), so every phone runs the Mobile renderer.
+const MIN_SDK: String = "29"
+const PACKAGE_NAME: String = "com.davidson.game.one"
 const TARGET_SDK: String = "36"
 
 var _presets: ConfigFile
@@ -83,6 +86,8 @@ func test_presets_follow_the_plan() -> void:
 		var min_sdk: String = _option(preset_name, "gradle_build/min_sdk")
 		assert_true(min_sdk.is_valid_int(), "minimum API is written out, not left to a default")
 		assert_between(min_sdk.to_int(), LOWEST_MIN_SDK_GODOT_ALLOWS, TARGET_SDK.to_int())
+		assert_eq(min_sdk, MIN_SDK, "minimum API is the one the owner chose")
+		assert_eq(_option(preset_name, "package/unique_name"), PACKAGE_NAME, "package name is the one the owner chose")
 
 
 func test_presets_can_be_installed_and_share_one_package_name() -> void:

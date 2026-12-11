@@ -200,3 +200,22 @@ colours gave the same file byte for byte. A squashed sphere gave files that diff
 bytes. So a model rebuilt with the other build can show up as changed in Git although nothing
 visible changed. Rule: commit files in `art_out/` from the Rust build. If a machine has only
 the npm build, say so in the devlog entry.
+
+### 19. The owner's answers of 11 December 2026 (owner)
+
+- **Oldest Android version: API 29 (Android 10).** Both export presets now say 29. This
+  replaces decision 8. Godot 4.8 expects 29 for the Mobile renderer, so no phone uses the
+  OpenGL renderer because of its Android version.
+- **Far zombies:** the order in decision 16 stands. First one `MultiMesh` per body part,
+  then the animation texture.
+- **Package name: `com.davidson.game.one`.** Set in both export presets. Google Play never
+  lets it change after the first upload.
+- **Sculta MCP server:** `.mcp.json` now passes `--root` with the repository folder, so the
+  server can read and write only inside this repository. This replaces the exact text
+  approved in decision 4.
+- **Totals in the plan:** recounted at the owner's request. The inventory holds about 57
+  models and kit pieces, not roughly 85, and comes to about 740 actions, not about 1,300
+  (57 models at 9 steps, 13 animations at 8, 30 sounds at 4). Buildings are counted at the
+  top of their range (10) and props as 29, which is what the list names.
+
+Still open: where the validator and the preview script live (see decision 17).
