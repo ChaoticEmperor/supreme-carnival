@@ -34,6 +34,7 @@ var props: ArenaProps
 var horde: HordeManager
 var waves: WaveDirector
 var readout: DebugReadout
+var modular_view: ModularHordeView
 
 var _obstacles: Array[AABB] = []
 
@@ -85,6 +86,17 @@ func _build_horde() -> void:
 	readout = DebugReadout.new()
 	readout.name = "DebugReadout"
 	add_child(readout)
+	# The modular characters are built only when first asked for; then the two views swap.
+	readout.models_toggled.connect(func(modular: bool) -> void:
+		if modular and modular_view == null:
+			modular_view = ModularHordeView.new()
+			modular_view.name = "ModularHordeView"
+			add_child(modular_view)
+			modular_view.setup(horde)
+		if modular_view != null:
+			modular_view.visible = modular
+		view.visible = not modular
+		view.set_physics_process(not modular))
 	loot = LootSpawner.new()
 	loot.name = "Loot"
 	add_child(loot)

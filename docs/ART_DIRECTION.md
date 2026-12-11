@@ -90,3 +90,11 @@ much better than current". **Characters are box figures**: straight boxes, one c
 part, a pack on the back, no facets, no flared clothes. The two character sections above are
 kept as a record of what was tried and are not the standard. The pine, the rock and the warm
 low sun from build 25 stay until the owner says otherwise.
+
+## Characters: modular townspeople (owner, 11 December 2026, fourth decision)
+
+The owner chose the style of a reference picture of low-poly townspeople for characters:
+slim, slightly tapered boxes; head and hands a little large; clothes in layers and strong
+colour blocks; a hat or hair shape that tells the type at a glance; the face only a dark
+brow. Built as the part kit `chr_kit_base` (decision 31, `docs/CHARACTERS.md`). The box
+figures stay in the game until the owner has compared the two on the phone.

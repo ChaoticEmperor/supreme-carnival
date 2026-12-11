@@ -22,7 +22,7 @@ The timings are starting values, stored in one balance resource and tuned during
 
 - One map: a village of 8 to 10 buildings on a ground of roughly 100 by 100 metres
 - One player character, one pistol, one melee attack
-- One zombie type with two colour and shape variants, up to 50 on screen
+- One zombie type with two colour and shape variants, up to 50 on screen (widened by the owner on 11 December 2026 to modular villager zombies of several archetypes, decision 31)
 - Three pickups: ammo, medkits, story notes
 - Day and night cycle with a lighting and music change
 - Five story notes, plus a short text intro and ending

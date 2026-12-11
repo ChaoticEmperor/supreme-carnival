@@ -1067,6 +1067,46 @@ has rebuilt; the left picture of each model now matches the animation strips bel
 
 ---
 
+## 11 December 2026: Modular character system on a skeleton (build 28)
+
+The owner's decision 31. Everything is described in `docs/CHARACTERS.md`.
+
+- **Part kit** `chr_kit_base` (Sculta): 15 body parts and 14 pieces (brow, beard, two
+  hairs, straw hat, police cap, soft cap, open jacket, tie, badge, apron bib and skirt,
+  backpack, belt). Valid.
+- **In Godot** (`game/scripts/characters/`): `CharacterKit`, `CharacterGenerator` with
+  `assets/characters/archetypes.json` (farmer, policeman, shopkeeper, office worker,
+  resident), `PoseAnimations` (the existing pose tables as one shared animation library),
+  `ModularCharacter` (own `Skeleton3D`, `BoneAttachment3D` per bone, `AnimationPlayer`).
+- **In the game:** `ModularHordeView` and a debug button `ZOMBIES: BOX / MODULAR` under the
+  soak-test button. The default is still the box horde. The player is unchanged.
+- **Catalogue:** a line-up picture under `chr_kit_base` (box zombie beside the five
+  archetypes, as villagers and as walking zombies), drawn by `tools/render_lineup.gd`.
+
+**Checked:** asset build passes (12 models valid). `tools/run_tests.sh` passes, 178 tests
+(8 new: the kit, roles, archetypes, seeds, the skeleton, animation, the horde view). Looked
+at the line-up. One web-build screenshot in a headless browser with the soak test and
+`ZOMBIES: MODULAR`: 50 different zombies drawn, no page errors, **2,252 draw calls** where
+the box horde makes about 120 to 190.
+
+**Found on the way:** a pose set before a character's first frame does not reach the parts
+hanging from the bones; the line-up tool poses the characters on the second frame.
+
+**Not checked:** the frame rate on the phone, which is the point of the button. Also not
+done: modular player, death and hit animations for modular zombies, level of detail.
+`test_arena.gd` has grown to 173 lines, over the 150 the rules ask for.
+
+**Owner's test steps:**
+
+1. Open the asset catalogue (`/assets/`), find `chr_kit_base`, and look at the line-up.
+2. In the game (reload until `build 28`): press SOAK TEST, wait for `ZOMBIES 50`, note FPS
+   and DRAWS. Press `ZOMBIES: BOX` so it reads `ZOMBIES: MODULAR`, note FPS and DRAWS again.
+3. Say which look you want, and send both pairs of numbers.
+
+**Suggested commit message:** `Modular character system: part kit, skeleton, archetypes, seeded generator, horde comparison`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

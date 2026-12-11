@@ -1,0 +1,89 @@
+# chr_kit_base: the part kit for modular characters. Spec: art_src/specs/chr_kit_base.md
+# One file holds every part. A body part is named chr_kit_base_mesh_<bone>; an optional
+# piece (hair, hat, jacket ...) is named chr_kit_base_mesh_<bone>__<piece> and hangs
+# from that bone. Every part has its origin at its bone's joint. The colours here are
+# only defaults: the game colours each part from the character's own palette.
+# The character stands on z = 0, faces -Y, and its left is +X.
+
+kz_ankle = 0.10
+kz_knee = 0.50
+kz_hip = 0.92
+kz_waist = 1.04
+kz_shoulder = 1.42
+kz_elbow = 1.14
+kz_wrist = 0.88
+kz_neck = 1.47
+kz_crown = 1.77        # top of the head
+k_leg_x = 0.095        # how far each leg is from the middle
+k_arm_x = 0.275        # how far each arm is from the middle
+k_lap = 0.02           # how far parts reach into each other at a joint
+
+# A four-cornered ring, and a part that tapers from one ring to another.
+def k_rect(w, d, cx=0, cy=0) = [(cx + w/2, cy - d/2), (cx + w/2, cy + d/2), (cx - w/2, cy + d/2), (cx - w/2, cy - d/2)]
+def k_taper(z0, w0, d0, z1, w1, d1, cx=0, cy=0) = loft([(z0, k_rect(w0, d0, cx, cy)), (z1, k_rect(w1, d1, cx, cy))]) | flat()
+
+# ---- The body ----
+chr_kit_base_mesh_hips = paint(k_taper(kz_hip - 0.08, 0.33, 0.20, kz_waist + k_lap, 0.31, 0.19), pal_cloth_blue())
+  | pivot((0, 0, kz_hip))
+chr_kit_base_mesh_chest = paint(loft([(kz_waist - k_lap, k_rect(0.31, 0.19)), (kz_shoulder - 0.10, k_rect(0.44, 0.24)), (kz_shoulder + 0.05, k_rect(0.40, 0.22))]) | flat(), pal_cloth_green())
+  | pivot((0, 0, kz_waist))
+# The head: a short neck, a jaw, and a slightly larger brow.
+chr_kit_base_mesh_head = paint(loft([(kz_neck - 0.04, k_rect(0.11, 0.11)), (kz_neck + 0.02, k_rect(0.12, 0.12)), (kz_neck + 0.03, k_rect(0.21, 0.22)), (kz_neck + 0.16, k_rect(0.27, 0.27)), (kz_crown, k_rect(0.26, 0.26))]) | flat(), pal_skin())
+  | pivot((0, 0, kz_neck))
+
+def k_upper_arm(side) = paint(k_taper(kz_elbow - k_lap, 0.10, 0.11, kz_shoulder + 0.04, 0.13, 0.14, side * k_arm_x), pal_cloth_green())
+  | pivot((side * k_arm_x, 0, kz_shoulder))
+def k_lower_arm(side) = paint(k_taper(kz_wrist - k_lap, 0.085, 0.09, kz_elbow + k_lap, 0.10, 0.11, side * k_arm_x), pal_cloth_green())
+  | pivot((side * k_arm_x, 0, kz_elbow))
+def k_hand(side) = paint(k_taper(kz_wrist - 0.13, 0.085, 0.12, kz_wrist + 0.01, 0.10, 0.11, side * k_arm_x, -0.005), pal_skin())
+  | pivot((side * k_arm_x, 0, kz_wrist))
+chr_kit_base_mesh_left_upper_arm = k_upper_arm(1)
+chr_kit_base_mesh_right_upper_arm = k_upper_arm(-1)
+chr_kit_base_mesh_left_lower_arm = k_lower_arm(1)
+chr_kit_base_mesh_right_lower_arm = k_lower_arm(-1)
+chr_kit_base_mesh_left_hand = k_hand(1)
+chr_kit_base_mesh_right_hand = k_hand(-1)
+
+def k_upper_leg(side) = paint(k_taper(kz_knee - k_lap, 0.13, 0.14, kz_hip, 0.16, 0.17, side * k_leg_x), pal_cloth_blue())
+  | pivot((side * k_leg_x, 0, kz_hip))
+def k_lower_leg(side) = paint(k_taper(kz_ankle - k_lap, 0.11, 0.12, kz_knee + k_lap, 0.13, 0.14, side * k_leg_x), pal_cloth_blue())
+  | pivot((side * k_leg_x, 0, kz_knee))
+def k_foot(side) = paint(k_taper(0, 0.125, 0.27, kz_ankle + 0.02, 0.115, 0.20, side * k_leg_x, -0.05), pal_wood_dark())
+  | pivot((side * k_leg_x, 0, kz_ankle))
+chr_kit_base_mesh_left_upper_leg = k_upper_leg(1)
+chr_kit_base_mesh_right_upper_leg = k_upper_leg(-1)
+chr_kit_base_mesh_left_lower_leg = k_lower_leg(1)
+chr_kit_base_mesh_right_lower_leg = k_lower_leg(-1)
+chr_kit_base_mesh_left_foot = k_foot(1)
+chr_kit_base_mesh_right_foot = k_foot(-1)
+
+# ---- Pieces on the head ----
+def k_on_head(m, c) = paint(m, c) | pivot((0, 0, kz_neck))
+# The brow: one dark bar where the eyes are. All the face there is.
+chr_kit_base_mesh_head__brow = k_on_head(box(0.2, 0.02, 0.035, z0=kz_neck + 0.165, at=(0, -0.137, 0)), pal_hair())
+chr_kit_base_mesh_head__beard = k_on_head(k_taper(kz_neck + 0.01, 0.17, 0.05, kz_neck + 0.11, 0.25, 0.05, 0, -0.125), pal_hair())
+# Short hair: a slab on top and one down the back of the head.
+chr_kit_base_mesh_head__hair_short = k_on_head(k_taper(kz_crown - 0.05, 0.285, 0.285, kz_crown + 0.04, 0.25, 0.25, 0, 0.005) | add(box(0.285, 0.10, 0.2, z0=kz_crown - 0.2, at=(0, 0.1, 0))), pal_hair())
+# Long hair: the same top, and a wider fall down to the shoulders.
+chr_kit_base_mesh_head__hair_long = k_on_head(k_taper(kz_crown - 0.05, 0.29, 0.29, kz_crown + 0.04, 0.25, 0.25, 0, 0.005) | add(k_taper(kz_neck - 0.10, 0.26, 0.09, kz_crown - 0.02, 0.30, 0.12, 0, 0.11)), pal_hair())
+# A straw hat: a wide brim and a low crown.
+chr_kit_base_mesh_head__hat_straw = k_on_head(cyl(0.31, 0.025, segs=8) | align_z0(kz_crown - 0.03) | add(k_taper(kz_crown - 0.02, 0.27, 0.27, kz_crown + 0.09, 0.22, 0.22)), pal_cloth_tan())
+# A peaked police cap: wider at the top, with a visor.
+chr_kit_base_mesh_head__hat_police = k_on_head(loft([(kz_crown - 0.04, k_rect(0.28, 0.28)), (kz_crown + 0.05, k_rect(0.33, 0.32)), (kz_crown + 0.08, k_rect(0.30, 0.29))]) | flat() | add(box(0.24, 0.10, 0.02, z0=kz_crown - 0.04, at=(0, -0.18, 0))), pal_wall_blue())
+# A soft cap with a peak.
+chr_kit_base_mesh_head__hat_cap = k_on_head(k_taper(kz_crown - 0.05, 0.285, 0.285, kz_crown + 0.06, 0.24, 0.24) | add(box(0.2, 0.12, 0.02, z0=kz_crown - 0.05, at=(0, -0.19, 0))), pal_leaf_rust())
+
+# ---- Pieces on the chest ----
+def k_on_chest(m, c) = paint(m, c) | pivot((0, 0, kz_waist))
+# An open jacket: a shell a little larger than the chest, open down the front, longer than the shirt.
+chr_kit_base_mesh_chest__jacket = k_on_chest(loft([(kz_waist - 0.07, k_rect(0.36, 0.235)), (kz_shoulder - 0.10, k_rect(0.48, 0.275)), (kz_shoulder + 0.06, k_rect(0.43, 0.25))]) | flat() | cut(box(0.11, 0.2, 0.6, z0=kz_waist - 0.1, at=(0, -0.15, 0))), pal_wood())
+chr_kit_base_mesh_chest__tie = k_on_chest(k_taper(kz_waist + 0.10, 0.065, 0.02, kz_shoulder - 0.02, 0.04, 0.02, 0, -0.123), pal_blood())
+chr_kit_base_mesh_chest__badge = k_on_chest(box(0.055, 0.02, 0.06, z0=kz_shoulder - 0.13, at=(0.12, -0.127, 0)), pal_warning())
+chr_kit_base_mesh_chest__apron = k_on_chest(k_taper(kz_waist - 0.02, 0.28, 0.02, kz_shoulder - 0.08, 0.22, 0.02, 0, -0.127), pal_trim())
+chr_kit_base_mesh_chest__backpack = k_on_chest(k_taper(kz_waist + 0.04, 0.26, 0.12, kz_shoulder + 0.02, 0.22, 0.10, 0, 0.18), pal_cloth_green())
+
+# ---- Pieces on the hips ----
+def k_on_hips(m, c) = paint(m, c) | pivot((0, 0, kz_hip))
+chr_kit_base_mesh_hips__belt = k_on_hips(k_taper(kz_waist - 0.045, 0.335, 0.21, kz_waist + 0.01, 0.335, 0.21) | add(box(0.06, 0.02, 0.05, z0=kz_waist - 0.042, at=(0, -0.11, 0))), pal_wood_dark())
+# The apron's skirt, hanging in front of the thighs.
+chr_kit_base_mesh_hips__apron = k_on_hips(k_taper(kz_knee + 0.06, 0.34, 0.02, kz_waist, 0.28, 0.02, 0, -0.118), pal_trim())

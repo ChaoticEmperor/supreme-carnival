@@ -469,7 +469,7 @@ Done when: 50 animated zombie models hold at least 30 frames per second on the t
 **3.1 Characters and animation**
 
 - [x] \[A\] `chr_player` generator on the shared skeleton (`chr_player_base`; the shared body is `art_src/lib/character.sculta`)
-- [ ] \[A\] Two zombie variants from generator parameters
+- [ ] \[A\] Two zombie variants from generator parameters (replaced on the owner's word by the modular character system, decision 31: five archetypes exist; not yet the default in the game, waiting for the owner's frame-rate comparison)
 - [ ] \[A\] Pistol and melee tool models, with a hand attachment point on the skeleton
 - [ ] \[A\] Player animations through the animation steps: idle, walk, run, aim idle, shoot, melee, hit, death (idle, run, axe swing, hit and death are in, build 23; walk, aim idle and shoot wait for the pistol)
 - [ ] \[A\] Zombie animations through the animation steps: idle sway, hit, death (shamble and attack exist from phase 2)

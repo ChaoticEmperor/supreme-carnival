@@ -1,0 +1,107 @@
+{
+  "roles": {
+    "hips": "trousers", "chest": "shirt", "head": "skin",
+    "upper_arm": "upper_sleeve", "lower_arm": "sleeve", "hand": "skin",
+    "upper_leg": "trousers", "lower_leg": "trousers", "foot": "shoes",
+    "head__brow": "brow", "head__beard": "hair", "head__hair_short": "hair", "head__hair_long": "hair",
+    "head__hat_straw": "hat", "head__hat_police": "hat", "head__hat_cap": "hat",
+    "chest__jacket": "jacket", "chest__tie": "accent", "chest__badge": "badge",
+    "chest__apron": "apron", "chest__backpack": "pack",
+    "hips__belt": "belt", "hips__apron": "apron"
+  },
+  "zombie_skin": [[0.50, 0.58, 0.46], [0.42, 0.50, 0.40], [0.56, 0.60, 0.52]],
+  "colours": {
+    "skin": [[0.80, 0.62, 0.50], [0.66, 0.48, 0.36], [0.90, 0.74, 0.62], [0.50, 0.36, 0.27]],
+    "hair": [[0.22, 0.17, 0.14], [0.45, 0.30, 0.18], [0.75, 0.62, 0.35], [0.55, 0.55, 0.55], [0.62, 0.30, 0.22]],
+    "brow": [[0.16, 0.13, 0.12]],
+    "shirt": [[0.78, 0.72, 0.60], [0.36, 0.44, 0.52], [0.30, 0.36, 0.26]],
+    "trousers": [[0.26, 0.33, 0.45], [0.33, 0.24, 0.17], [0.34, 0.30, 0.34]],
+    "shoes": [[0.22, 0.17, 0.14], [0.13, 0.13, 0.14]],
+    "hat": [[0.62, 0.52, 0.38]],
+    "jacket": [[0.50, 0.36, 0.24], [0.30, 0.31, 0.33]],
+    "accent": [[0.55, 0.08, 0.08]],
+    "badge": [[0.90, 0.72, 0.14]],
+    "apron": [[0.88, 0.86, 0.80]],
+    "pack": [[0.30, 0.36, 0.26]],
+    "belt": [[0.33, 0.24, 0.17]]
+  },
+  "archetypes": {
+    "farmer": {
+      "sleeves": ["short", "long"],
+      "slots": {
+        "face": [["head__brow"], ["head__brow", "head__beard"]],
+        "hair": [["head__hair_short"], ["head__hair_long"], []],
+        "hat": [["head__hat_straw"], ["head__hat_straw"], []],
+        "layer": [[], ["chest__jacket"]],
+        "waist": [["hips__belt"]]
+      },
+      "colours": {
+        "shirt": [[0.38, 0.45, 0.30], [0.52, 0.22, 0.18], [0.62, 0.52, 0.38]],
+        "trousers": [[0.33, 0.24, 0.17], [0.26, 0.33, 0.45]],
+        "hat": [[0.72, 0.62, 0.40], [0.62, 0.52, 0.38]],
+        "jacket": [[0.50, 0.36, 0.24]]
+      }
+    },
+    "policeman": {
+      "sleeves": ["long", "short"],
+      "slots": {
+        "face": [["head__brow"], ["head__brow", "head__beard"]],
+        "hair": [["head__hair_short"]],
+        "hat": [["head__hat_police"], ["head__hat_police"], []],
+        "chest": [["chest__badge", "chest__tie"], ["chest__badge"]],
+        "waist": [["hips__belt"]]
+      },
+      "colours": {
+        "shirt": [[0.26, 0.38, 0.62], [0.30, 0.42, 0.66]],
+        "trousers": [[0.18, 0.22, 0.34]],
+        "hat": [[0.18, 0.22, 0.34]],
+        "accent": [[0.13, 0.13, 0.14]],
+        "belt": [[0.13, 0.13, 0.14]],
+        "shoes": [[0.13, 0.13, 0.14]]
+      }
+    },
+    "shopkeeper": {
+      "sleeves": ["short", "long"],
+      "slots": {
+        "face": [["head__brow"]],
+        "hair": [["head__hair_short"], ["head__hair_long"], ["head__hair_long"]],
+        "apron": [["chest__apron", "hips__apron"]]
+      },
+      "colours": {
+        "shirt": [[0.78, 0.72, 0.60], [0.52, 0.22, 0.18], [0.36, 0.44, 0.52]],
+        "apron": [[0.88, 0.86, 0.80], [0.30, 0.42, 0.30]]
+      }
+    },
+    "office_worker": {
+      "sleeves": ["long"],
+      "slots": {
+        "face": [["head__brow"], ["head__brow", "head__beard"]],
+        "hair": [["head__hair_short"], ["head__hair_long"]],
+        "chest": [["chest__tie"], ["chest__tie"], []],
+        "layer": [["chest__jacket"], []],
+        "waist": [["hips__belt"]]
+      },
+      "colours": {
+        "shirt": [[0.88, 0.86, 0.80], [0.70, 0.78, 0.86]],
+        "trousers": [[0.24, 0.25, 0.27], [0.30, 0.22, 0.36]],
+        "jacket": [[0.24, 0.25, 0.27], [0.30, 0.22, 0.36]],
+        "accent": [[0.55, 0.08, 0.08], [0.20, 0.42, 0.30]]
+      }
+    },
+    "resident": {
+      "sleeves": ["short", "long"],
+      "slots": {
+        "face": [["head__brow"], ["head__brow", "head__beard"]],
+        "hair": [["head__hair_short"], ["head__hair_long"], []],
+        "hat": [[], [], ["head__hat_cap"]],
+        "layer": [[], ["chest__jacket"]],
+        "back": [[], [], ["chest__backpack"]]
+      },
+      "colours": {
+        "shirt": [[0.62, 0.30, 0.22], [0.36, 0.44, 0.52], [0.30, 0.36, 0.26], [0.78, 0.72, 0.60], [0.45, 0.30, 0.50]],
+        "hat": [[0.52, 0.22, 0.18], [0.30, 0.22, 0.36]],
+        "jacket": [[0.30, 0.42, 0.30], [0.50, 0.36, 0.24], [0.30, 0.31, 0.33]]
+      }
+    }
+  }
+}

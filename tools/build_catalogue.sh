@@ -113,6 +113,9 @@ HEAD
 <dt>Changed on</dt><dd>$revisions</dd>
 </dl>
 CARD
+		if [ -f "art_out/${name}_lineup.png" ]; then
+			printf '<p class="clip">Characters put together from this kit. Far left: the box zombie, for comparison. Top row: one villager of each archetype. Bottom row: the same archetypes as zombies, other seeds, walking.</p>\n<img class="sheet" src="%s" alt="Line-up of modular characters" loading="lazy">\n' "${name}_lineup.png"
+		fi
 		for sheet in art_out/"$name"_anim_*.png; do
 			[ -f "$sheet" ] || continue
 			clip="$(basename "$sheet" .png)"

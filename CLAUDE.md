@@ -100,6 +100,7 @@ tools/sculta.sh spec --topic scene  pivot, group and exporting all parts; not in
 | `docs/RISKS.md` | Known risks and what would trigger a fallback |
 | `docs/VERSIONS.md` | The exact tool versions this project is locked to |
 | `docs/ART_DIRECTION.md` | The look the owner wants: camera, shapes, colour and light |
+| `docs/CHARACTERS.md` | The modular character system and how to add a piece or an archetype |
 | `docs/RESEARCH_NOTES.md` | What was read on the owner's request, and what the project takes from it |
 | `game/` | The Godot project (scenes, scripts, autoload, assets, tests) |
 | `art_src/`, `art_out/` | Sculta generator scripts and what they produce |

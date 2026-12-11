@@ -356,3 +356,22 @@ picks the clip itself (the attack while a zombie strikes, otherwise the shamble,
 faster zombies). Pose tables are JSON files in `art_src/anim/`, copied into the game by the
 build. The player character (group 3.1) can use the same rig. The owner can ask for the
 skeleton route instead; the model and the pose tables would not change.
+
+### 31. Modular characters on a real skeleton, in the style of the owner's reference (owner, 11 December 2026)
+
+The owner showed a picture of low-poly townspeople (reference only, nothing copied) and a
+write-up of a "procedural modular character system", and decided: "Build the modular system
+on the skeleton first and i want this style." The agent had recommended keeping the rigid
+part rig of decision 30 for the horde, because a skeleton per zombie costs far more draw
+calls, and offered a measurement. The owner chose the skeleton route first.
+
+What was built (`docs/CHARACTERS.md`): one part kit, a 15-bone `Skeleton3D` with
+`BoneAttachment3D` holders, one shared animation library made from the existing pose tables,
+archetypes as data, and a seeded generator. Five archetypes: farmer, policeman, shopkeeper,
+office worker, resident.
+
+What it does not replace yet: the game still draws the box zombies of decision 30 by
+default. A debug button swaps the horde to modular characters so the owner can measure both
+on the phone. The player is still the box figure. Version 1's scope said "one zombie type
+with two colour and shape variants"; five archetypes go beyond that on the owner's word.
+
