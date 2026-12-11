@@ -382,8 +382,9 @@ moved to the start of Phase 5 (decision 22). Phase 0 now ends when groups 0.1 to
 
 - Nobody has run the build on a phone, so group 0.3 is not done and its tasks stay unticked.
 - The release build (`.aab`) needs the owner's upload keystore; untested.
-- A new cloud session starts without the Android tools unless they are added to the cloud
-  setup script.
+- The cloud environment's setup script now installs the Android tools at session start. It
+  was run by hand from a clean state (about four minutes, and an APK built afterwards), but
+  it has not yet run in a fresh session.
 
 **Suggested commit message:** `Record the first Android debug build on the cloud machine`
 
