@@ -22,24 +22,24 @@ Not read: the pages on zone graphs, crowd avoidance, vertex-animation textures, 
 merging, state trees and the environment query system. The index did not link the first
 three; they can be read later if the horde needs more.
 
-## YouTube channel "Coding Quests" (looked at on 11 December 2026)
+## YouTube channel "Coding Quests" (11 December 2026)
 
-A Godot channel about why games feel good or bad. **Only the list of video titles could be
-read; no video was watched**, so nothing below is taken from a video's content. These titles
-match open questions in this project, and are worth the owner's time to watch:
+A Godot channel about why games feel good or bad. The automatic subtitles of **seven videos
+were read in full** (YouTube then refused this machine further downloads, so the others are
+known by title only). Ideas only; no code or asset is taken.
 
-| Title | Why it matters here |
-| --- | --- |
-| Why Your Character Feels Like a Sliding PNG | Movement feel; our player is still a capsule that slides |
-| Why Your Camera Makes Movement Feel Bad | The follow camera's smoothing and distance |
-| Why Games Ignore Buttons You Definitely Pressed | Input buffering: an axe press during the swing's pause is lost today |
-| Why Button Mashing Works So Well | The axe is the only weapon now |
-| Why Getting Hit in Your Game Feels Unfair | Zombie attacks have no warning and the player has no brief protection after a hit |
-| Why Your Enemies Look So Stupid / How to Make Simple Enemies Fun to Fight | The horde's behaviour |
-| Why More Effects Can Make Your Game Feel Worse | Before group 3.3 (effects and game feel) |
-| Why Good Animations Can Still Look Wrong | The zombie's shamble and attack |
-| Why 3D Games Look Bad in Godot / Is Godot Why Your Game Looks Bad? | Lighting, which is still a placeholder |
-| How Open World Games Fake Forests | The map's boundary of trees (group 3.2) |
-| How Games Teach You Without a Tutorial | First-day prompts (group 4.2) |
+| Video | What it says | What we do with it |
+| --- | --- | --- |
+| Why Your Camera Makes Movement Feel Bad | Shift the view a capped distance towards where the player aims or faces, so the next danger is seen before walking into it; keep enough view behind for retreating; do not zoom out until warnings are tiny; keep the view off empty space outside the level; change views before a fight, not during; snap on restart; tune smoothing last. | **Done (build 22):** the camera leads 1.8 m towards the facing direction, slowly, so a quick turn does not swing it. Level-edge limits wait for the village map (3.2). |
+| Why Getting Hit in Your Game Feels Unfair | An attack is warning, strike, recovery. Only the strike hurts, once per swing. The area that hurts must match what is seen; the player's own hit area can be a little smaller, so grazes miss. | **Done (build 22):** a zombie now stops and raises its arms for 0.4 s; the blow lands only if the player is still within 1.7 m. Before, damage came first and the animation after. |
+| How to Make Simple Enemies Fun to Fight | Once a warning starts it always ends in a swing, so it can miss. A new enemy is worth adding only if the player has to move or choose differently, not if it only has more health. A hit enemy stops steering for a moment (hit stun), so the push shows. Announce spawns; count each death once. | The committed wind-up is in. Runners already change how the player moves. For the two zombie variants (3.1): make them differ in what the player must do, not in numbers. Hit stun goes to 3.3. |
+| Why Your Enemies Look So Stupid | Enemies need a route, not a direction; the route must leave room for the body's width; refresh the destination only when the target moved enough; reaching the end of a route is not being in attack range; crowds jam in doorways even when each route is right. | Our flow field already covers the first four (walls are widened by the body radius, rebuilt every 0.35 s, attack checks real distance). Doorways: test a horde through the house door when the village is built (3.2). |
+| Why More Effects Can Make Your Game Feel Worse | Effects must not cover the next warning; line them up with the moment of contact; a very short freeze on contact; small reaction for small hits, large for heavy ones; test at the real attack rate, where shake and particles pile up; offer to turn shake down. | Rules for group 3.3. Our shake already cannot stack beyond the strongest hit. |
+| Why Good Animations Can Still Look Wrong (the subtitles were those of the camera video) | Same as the camera row. | Nothing more. |
+| Is Godot Why Your Game Looks Bad? | Start with the sun: low and from the side, warm, so walls differ in brightness and shadows are long. Then a sky that lights the shaded side in a cooler colour. Then tone mapping, contact shading, a little fog for depth, a small light on the player, lamps. Shadows were the most expensive part; lower shadow quality rather than remove the sun. Grass by the thousand as one `MultiMesh`, with no shadows and a distance limit. | For lighting (3.2, 3.3): warm low sun and cool sky light cost nothing and come first; the screen-space effects are not for the phone. |
 
-If the owner names a video and what it says, the agent can apply it.
+Not read (refused by YouTube): Why Your Combat Feels Weak, Why Most Top-Down Movement Feels
+Bad, Why Your Character Feels Like a Sliding PNG, Why Games Ignore Buttons You Definitely
+Pressed, Why Button Mashing Works So Well, the lighting video, How Open World Games Fake
+Forests, How Games Teach You Without a Tutorial. From the title of the fourth alone: an axe
+press made while the last swing recovers is now remembered for 0.25 s (build 22).

@@ -897,6 +897,44 @@ The browser is slower than the app, so 30 or more in the browser is a pass. If i
 
 ---
 
+## 11 December 2026: Gate 2 passed in the browser; ideas from seven videos applied (build 22)
+
+**Gate 2.** The owner ran the soak test of build 21 in the phone's browser and reported
+90 frames per second with 50 animated zombies. The screenshot sent with it shows 63 at one
+moment, with all 50 zombies bunched on the player, 122 draw calls, phone held upright. Both
+are far above the 30 the gate asks for, so the frame-rate part of gate 2 counts as passed.
+Not reported: how long the test ran, heat, and whether the shamble reads as a zombie or a
+robot. Not tested: the installed app.
+
+**Videos.** The owner allowed reading video subtitles. Seven were read in full; YouTube
+refused the rest. `docs/RESEARCH_NOTES.md` now says what each one says and what we do with it.
+
+**Changed in the game:**
+
+- Zombie attack (`horde_steering.gd`, `horde_manager.gd`): the zombie stops and raises its
+  arms for `attack_windup` (0.4 s), then the blow lands, and only if the player is still within
+  `attack_hit_range` (1.7 m). Before, the damage came the instant a zombie was in range.
+- Camera (`follow_camera.gd`): the view leads `look_ahead` (1.8 m) towards where the player
+  faces, with its own slow smoothing. 0 switches it off.
+- Axe (`player_combat.gd`): a press made while the last swing recovers is remembered for
+  `swing_buffer` (0.25 s).
+
+**Checked:** `tools/run_tests.sh` passes, 166 tests (4 new), launch OK. Not looked at on a
+screen by the agent; the feel is the owner's to judge.
+
+**Owner's test steps:**
+
+1. Reload until the screen says `build 22`.
+2. Let one zombie reach you and watch it: it should stop, raise its arms, then strike. Step
+   away while the arms are up; the blow should miss.
+3. Run in a circle: the view should sit a little ahead of the player. Say if it feels
+   seasick or lazy.
+4. Tap AXE quickly several times: no tap should feel swallowed.
+
+**Suggested commit message:** `Zombie wind-up, camera look-ahead, axe press buffer; video notes; gate 2 result`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

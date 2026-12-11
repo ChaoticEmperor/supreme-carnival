@@ -456,10 +456,10 @@ Done when: the grey-box village contains a real crate and house, and the zombie 
 
 **2.3 Animated horde (gate 2)**
 
-- [ ] \[H\] \[D\] Repeat the five-minute soak test with 50 animated zombie models
-- [ ] \[A\] If the frame rate drops: lower the animation update rate beyond 15 metres
-- [ ] \[A\] If still too slow: draw far zombies without skeletons, as one `MultiMesh` per body part posed from the pose tables (added)
-- [ ] \[A\] If that is still too slow: write the animation-texture baker as a Godot script and draw far zombies with one `MultiMesh`
+- [x] \[H\] \[D\] Repeat the five-minute soak test with 50 animated zombie models (owner, 11 December 2026: 90 frames per second in the phone's browser, build 21; how long it ran and the heat were not reported)
+- [x] \[A\] If the frame rate drops: lower the animation update rate beyond 15 metres (done ahead in build 21: far zombies are redrawn every fourth frame)
+- [x] \[A\] If still too slow: draw far zombies without skeletons, as one `MultiMesh` per body part posed from the pose tables (added; all zombies are drawn this way)
+- [ ] \[A\] (not needed, gate 2 passed) If that is still too slow: write the animation-texture baker as a Godot script and draw far zombies with one `MultiMesh`
 - [ ] \[H\] Judge the shamble at game camera distance; if it reads as robotic, switch to the toy-figure style
 
 Done when: 50 animated zombie models hold at least 30 frames per second on the test phone.

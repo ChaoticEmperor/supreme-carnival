@@ -174,3 +174,22 @@ func test_zombies_out_of_view_are_redrawn_only_every_few_steps() -> void:
 		least = mini(least, view.redrawn)
 	assert_gte(least, 4, "the four near zombies are redrawn on every step")
 	assert_lte(most, 4 + 4, "the eight far ones take turns, at most a few per step")
+
+
+func test_a_zombie_warns_before_its_blow_lands() -> void:
+	var index: int = _horde.spawn(Vector3(1.0, 0.0, 0.0))
+	_horde.attack_left[index] = 0.0
+	await wait_physics_frames(3)
+	assert_lt(_horde.since_attack[index], _horde.attack_windup, "the attack has begun")
+	assert_eq(_player.health.health, _player.max_health, "but nothing hurts during the wind-up")
+	await wait_seconds(_horde.attack_windup + 0.1)
+	assert_eq(_player.health.health, _player.max_health - _horde.attack_damage, "then the blow lands once")
+
+
+func test_stepping_away_during_the_wind_up_makes_the_blow_miss() -> void:
+	var index: int = _horde.spawn(Vector3(1.0, 0.0, 0.0))
+	_horde.attack_left[index] = 0.0
+	await wait_physics_frames(3)
+	_player.global_position = Vector3(-4.0, 0.0, 0.0)
+	await wait_seconds(_horde.attack_windup + 0.1)
+	assert_eq(_player.health.health, _player.max_health, "the player got out in time")

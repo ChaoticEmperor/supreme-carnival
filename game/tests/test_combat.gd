@@ -165,3 +165,18 @@ func test_without_the_pistol_the_fire_input_swings_the_axe() -> void:
 	assert_eq(deaths.size(), 1, "one axe blow kills an ordinary zombie")
 	assert_eq(_player.combat.pistol.magazine.rounds, _player.combat.pistol.magazine_size, "no shot was fired")
 	assert_true(_player.axe.is_swinging(), "the axe is seen swinging")
+
+
+func test_an_axe_press_during_the_recovery_is_not_lost() -> void:
+	_player.combat.pistol_enabled = false
+	var melee: Melee = _player.combat.melee
+	melee.cooldown = 0.2
+	melee.swing(Vector3.FORWARD, _player)
+	watch_signals(melee)
+	# A short tap while the first swing still recovers.
+	Input.action_press("melee")
+	await wait_physics_frames(2)
+	Input.action_release("melee")
+	assert_signal_emit_count(melee, "swung", 0, "not ready yet")
+	await wait_seconds(0.3)
+	assert_signal_emit_count(melee, "swung", 1, "the remembered press swings as soon as it can")

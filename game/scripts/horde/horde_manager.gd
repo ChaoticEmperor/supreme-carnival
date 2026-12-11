@@ -24,6 +24,10 @@ const GROUP: StringName = &"horde"
 @export_range(0.5, 5.0, 0.1, "suffix:m") var attack_range: float = 1.3
 @export_range(0.0, 200.0, 1.0) var attack_damage: float = 10.0
 @export_range(0.1, 10.0, 0.1, "suffix:s") var attack_cooldown: float = 1.0
+## A zombie stops and raises its arms for this long before the blow lands (the warning).
+@export_range(0.0, 2.0, 0.05, "suffix:s") var attack_windup: float = 0.4
+## The blow only hurts if the target is still this close when it lands.
+@export_range(0.5, 6.0, 0.1, "suffix:m") var attack_hit_range: float = 1.7
 ## Zombies closer than this push each other apart.
 @export_range(0.2, 4.0, 0.1, "suffix:m") var separation_radius: float = 1.0
 @export_range(0.0, 20.0, 0.1) var separation_strength: float = 3.0
@@ -42,7 +46,7 @@ var alive: PackedByteArray
 var _health: PackedFloat32Array
 var _speed: PackedFloat32Array
 var attack_left: PackedFloat32Array
-## Seconds since each zombie last struck (large if it never did). The view plays the attack from it.
+## Seconds since each zombie began its last attack (large if it never did). The view plays the attack from it.
 var since_attack: PackedFloat32Array
 var wanted: PackedVector3Array
 var push: PackedVector3Array

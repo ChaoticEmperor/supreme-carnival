@@ -33,7 +33,8 @@ static func wanted_velocity(
 	return way * speed + apart * horde.separation_strength
 
 
-## Moves one zombie for one physics step, slides it along walls, and lets it attack.
+## Moves one zombie for one physics step, slides it along walls, and lets it attack:
+## a wind-up the player can see and step away from, then the blow.
 static func move(horde: HordeManager, index: int, goal: Vector3, delta: float) -> void:
 	horde.velocities[index] = horde.velocities[index].move_toward(horde.wanted[index], horde.acceleration * delta)
 	horde.push[index] = horde.push[index].lerp(Vector3.ZERO, clampf(horde.push_fade * delta, 0.0, 1.0))
@@ -49,10 +50,17 @@ static func move(horde: HordeManager, index: int, goal: Vector3, delta: float) -
 		here.z += step.z
 	horde.positions[index] = here
 	horde.attack_left[index] = maxf(horde.attack_left[index] - delta, 0.0)
-	horde.since_attack[index] += delta
-	if horde.attack_left[index] <= 0.0 and here.distance_to(Vector3(goal.x, 0.0, goal.z)) <= horde.attack_range:
-		var victim: HealthComponent = HealthComponent.of(horde.target)
-		if victim != null and not victim.is_dead():
-			horde.attack_left[index] = horde.attack_cooldown
-			horde.since_attack[index] = 0.0
+	var before: float = horde.since_attack[index]
+	horde.since_attack[index] = before + delta
+	var gap: float = here.distance_to(Vector3(goal.x, 0.0, goal.z))
+	var victim: HealthComponent = HealthComponent.of(horde.target)
+	if victim == null or victim.is_dead():
+		return
+	if before < horde.attack_windup:
+		# Winding up: the zombie stands still, and the blow lands only if the target stayed close.
+		horde.velocities[index] = Vector3.ZERO
+		if horde.since_attack[index] >= horde.attack_windup and gap <= horde.attack_hit_range:
 			victim.take_damage(horde.attack_damage)
+	elif horde.attack_left[index] <= 0.0 and gap <= horde.attack_range:
+		horde.attack_left[index] = horde.attack_cooldown
+		horde.since_attack[index] = 0.0

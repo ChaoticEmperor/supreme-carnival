@@ -18,6 +18,8 @@ extends Node3D
 @export_range(0.2, 2.0, 0.05, "suffix:m") var muzzle_height: float = 1.1
 ## The aim stick is ignored below this tilt.
 @export_range(0.0, 1.0, 0.05) var aim_stick_threshold: float = 0.3
+## An axe press made while the last swing still recovers is remembered this long.
+@export_range(0.0, 1.0, 0.05, "suffix:s") var swing_buffer: float = 0.25
 ## Health given back by one medkit. The run director sets it from the balance resource.
 @export_range(1.0, 1000.0, 1.0) var heal_amount: float = 50.0
 
@@ -25,6 +27,7 @@ var pistol: Pistol
 var melee: Melee
 
 var _player: Player
+var _swing_wanted_left: float = 0.0
 
 
 func _ready() -> void:
@@ -38,7 +41,7 @@ func _ready() -> void:
 	add_child(melee)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _player == null or _player.is_dead():
 		return
 	var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
@@ -53,7 +56,12 @@ func _physics_process(_delta: float) -> void:
 				pistol.fire(direction, _player)
 		else:
 			wants_swing = true
-	if wants_swing and melee.is_ready():
+	# A press that came a moment too early still counts when the axe is ready again.
+	if Input.is_action_just_pressed("melee") or (not pistol_enabled and Input.is_action_just_pressed("fire")):
+		_swing_wanted_left = swing_buffer
+	_swing_wanted_left = maxf(_swing_wanted_left - delta, 0.0)
+	if (wants_swing or _swing_wanted_left > 0.0) and melee.is_ready():
+		_swing_wanted_left = 0.0
 		# Turn towards the nearest zombie in front, then swing where the body points.
 		_player.face(aim_direction())
 		melee.swing(_player.facing(), _player)

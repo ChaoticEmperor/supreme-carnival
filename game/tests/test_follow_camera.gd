@@ -46,3 +46,16 @@ func test_shake_starts_and_fades_out() -> void:
 	assert_true(camera.is_shaking())
 	await wait_seconds(0.3)
 	assert_false(camera.is_shaking(), "the shake ends by itself")
+
+
+func test_the_view_leads_towards_where_the_player_faces() -> void:
+	var player: Player = (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as Player
+	add_child_autofree(player)
+	player.face(Vector3.RIGHT, true)
+	var camera: FollowCamera = FollowCamera.new()
+	camera.target = player
+	add_child_autofree(camera)
+	assert_almost_eq(camera.wanted_lead(), Vector3.RIGHT * camera.look_ahead, Vector3.ONE * 0.01)
+	assert_almost_eq(camera.global_position.x, player.global_position.x + camera.look_ahead, 0.01)
+	camera.look_ahead = 0.0
+	assert_eq(camera.wanted_lead(), Vector3.ZERO, "and can be switched off")
