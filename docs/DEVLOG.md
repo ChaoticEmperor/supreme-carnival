@@ -669,6 +669,33 @@ camera's perspective, not a fault.
 
 ---
 
+## 11 December 2026: M2 review: too easy to escape
+
+**The owner's video (soak test, browser, on the phone)** showed two things.
+
+- **Frame rate:** 89 to 91 frames per second with 50 zombies, for the 34 seconds recorded.
+  That is three times the gate's 30, in the browser, which is slower than the app. The
+  agent counts gate 1 as passed on that evidence. Not done: the full five minutes and a
+  heat check. If the owner wants them, an `.apk` run settles it.
+- **The problem:** the player (6 m/s) simply outran the zombies (2.6 m/s), and all 50
+  followed in one tight pack behind.
+
+**What was done (build 15)**
+
+- Player speed 6 to 5 m/s. Ordinary zombies 2.6 to 3.4 m/s, each up to a quarter faster or
+  slower. 15 in 100 are runners at 5.4 m/s, a little faster than the player.
+- Zombies now appear in a ring 17 to 26 metres around the player, just out of view, so they
+  close in from every side. (The plan said "at the map edges"; an edge is still used when no
+  spot in the ring is free.)
+- Every number is exported. 2 new tests (128 in all).
+
+**How to test:** switch SOAK TEST on and try to run away. You should be cut off from the
+sides and caught by runners unless you fight.
+
+**Suggested commit message:** `Make the horde harder to escape: faster zombies, runners, spawning all around the player`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

@@ -64,7 +64,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	# Two a step at most, so the crowd fills up without a hitch.
 	for i: int in 2:
-		if horde.alive_count() >= mini(soak_zombies, horde.pool_size) or waves.spawn_at_edge() < 0:
+		if horde.alive_count() >= mini(soak_zombies, horde.pool_size) or waves.spawn_zombie() < 0:
 			break
 
 

@@ -111,3 +111,27 @@ func test_waves_spawn_at_the_edges() -> void:
 		var index: int = waves.spawn_at_edge()
 		var spot: Vector3 = _horde.positions[index]
 		assert_almost_eq(maxf(absf(spot.x), absf(spot.z)), 30.0 - waves.edge_inset, 0.01, "on an edge")
+
+
+func test_zombies_appear_in_a_ring_round_the_player_out_of_sight() -> void:
+	var waves: WaveDirector = WaveDirector.new()
+	add_child_autofree(waves)
+	waves.setup(_horde, 60.0)
+	var sides: Dictionary[int, bool] = {}
+	for i: int in 30:
+		var spot: Vector3 = _horde.positions[waves.spawn_zombie()]
+		var distance: float = spot.distance_to(_player.global_position)
+		assert_between(distance, waves.ring_min - 0.01, waves.ring_max + 0.01, "inside the ring")
+		sides[int(signf(spot.x)) * 2 + int(signf(spot.z))] = true
+	assert_eq(sides.size(), 4, "they come from every side")
+
+
+func test_some_zombies_are_runners_faster_than_the_player() -> void:
+	_horde.runner_share = 0.5
+	var runners: int = 0
+	for i: int in 40:
+		if _horde.speed_of(_horde.spawn(Vector3(20.0, 0.0, float(i) * 0.4))) > _player.move_speed:
+			runners += 1
+	assert_between(runners, 8, 32, "about half, as asked")
+	assert_gt(_horde.runner_speed, _player.move_speed, "a runner outruns the player")
+	assert_lt(_horde.move_speed * (1.0 + _horde.speed_variation), _player.move_speed, "an ordinary zombie does not")

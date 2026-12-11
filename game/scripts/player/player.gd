@@ -9,7 +9,7 @@ extends CharacterBody3D
 signal died
 
 ## Top running speed, in metres per second.
-@export_range(0.0, 20.0, 0.1, "suffix:m/s") var move_speed: float = 6.0
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var move_speed: float = 5.0
 ## How fast the player reaches top speed or stops, in metres per second squared.
 @export_range(0.0, 200.0, 1.0, "suffix:m/s²") var acceleration: float = 40.0
 ## Downward pull while in the air, in metres per second squared.

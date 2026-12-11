@@ -1,7 +1,9 @@
 class_name WaveDirector
 extends Node
 ## Sends the horde in waves. Each wave has a budget of zombies that rises with
-## its number, and they appear a few at a time at the edges of the map.
+## its number. They appear a few at a time in a ring around the player, just
+## out of sight, so they close in from every side (or at a map edge if no
+## spot in the ring is free).
 
 signal wave_started(number: int, budget: int)
 signal wave_cleared(number: int)
@@ -14,6 +16,9 @@ signal wave_cleared(number: int)
 @export_range(0.05, 10.0, 0.05, "suffix:s") var spawn_interval: float = 0.6
 ## Zombies appear this far inside the walls.
 @export_range(0.5, 20.0, 0.5, "suffix:m") var edge_inset: float = 2.5
+## The ring around the player in which zombies appear. The near side must be out of view.
+@export_range(5.0, 80.0, 0.5, "suffix:m") var ring_min: float = 17.0
+@export_range(5.0, 80.0, 0.5, "suffix:m") var ring_max: float = 26.0
 
 var horde: HordeManager
 var wave: int = 0
@@ -51,6 +56,20 @@ func is_wave_running() -> bool:
 	return wave > 0 and (_to_spawn > 0 or horde.alive_count() > 0)
 
 
+## Wakes one zombie at a free spot in the ring around the horde's target, or at an
+## edge if the ring has none. Returns its index or -1.
+func spawn_zombie() -> int:
+	var centre: Vector3 = horde.target.global_position
+	var limit: float = world_size / 2.0 - edge_inset
+	for attempt: int in 12:
+		var angle: float = _rng.randf_range(0.0, TAU)
+		var spot: Vector3 = centre + Vector3(cos(angle), 0.0, sin(angle)) * _rng.randf_range(ring_min, ring_max)
+		spot.y = 0.0
+		if absf(spot.x) <= limit and absf(spot.z) <= limit and not horde.field.is_blocked_at(spot):
+			return horde.spawn(spot)
+	return spawn_at_edge()
+
+
 ## Wakes one zombie at a free spot on a random edge. Returns its index or -1.
 func spawn_at_edge() -> int:
 	var half: float = world_size / 2.0 - edge_inset
@@ -70,7 +89,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if _to_spawn > 0:
 		_spawn_left -= delta
-		if _spawn_left <= 0.0 and spawn_at_edge() >= 0:
+		if _spawn_left <= 0.0 and spawn_zombie() >= 0:
 			_to_spawn -= 1
 			_spawn_left = spawn_interval
 	elif horde.alive_count() == 0:

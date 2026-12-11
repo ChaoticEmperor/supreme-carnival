@@ -410,7 +410,7 @@ Done when: a zombie can be killed with the gun and with melee, the player can di
 **1.3 Horde (gate 1)**
 
 - [x] \[A\] `HordeManager` with a pool of 60 zombies, the flow-field grid, spatial-hash separation, and staggered think groups
-- [x] \[A\] Spawners at the map edges and a wave director with a budget that rises each night
+- [x] \[A\] Spawners at the map edges and a wave director with a budget that rises each night (changed on 11 December 2026 after the owner's test: zombies appear in a ring around the player, out of view, and at an edge only as a fallback)
 - [x] \[A\] On-screen debug readout: frames per second, frame time, zombies alive
 - [ ] \[H\] \[D\] Five-minute soak test with 50 zombies; record frame rate and phone temperature in the devlog
 - [ ] \[A\] If below 30 frames per second: profile with Godot's profiler, then apply staggering, cheaper queries, and the count cap

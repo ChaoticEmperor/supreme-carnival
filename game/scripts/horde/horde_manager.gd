@@ -11,9 +11,13 @@ const GROUP: StringName = &"horde"
 
 @export_range(1, 500, 1) var pool_size: int = 60
 @export_range(1, 8, 1) var think_groups: int = 4
-@export_range(0.0, 20.0, 0.1, "suffix:m/s") var move_speed: float = 2.6
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var move_speed: float = 3.4
 ## Each zombie is this much faster or slower than the others, so they do not march in step.
-@export_range(0.0, 0.5, 0.01) var speed_variation: float = 0.15
+@export_range(0.0, 0.5, 0.01) var speed_variation: float = 0.25
+## Share of zombies that are runners, and how fast a runner is. Runners are a little
+## faster than the player, so running away alone does not work.
+@export_range(0.0, 1.0, 0.01) var runner_share: float = 0.15
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var runner_speed: float = 5.4
 @export_range(0.0, 200.0, 1.0, "suffix:m/s²") var acceleration: float = 14.0
 @export_range(1.0, 1000.0, 1.0) var max_health: float = 40.0
 @export_range(0.1, 2.0, 0.05, "suffix:m") var body_radius: float = 0.4
@@ -85,6 +89,8 @@ func spawn(at: Vector3) -> int:
 	_health[index] = max_health
 	_attack_left[index] = attack_cooldown * 0.5
 	_speed[index] = move_speed * (1.0 + _rng.randf_range(-speed_variation, speed_variation))
+	if _rng.randf() < runner_share:
+		_speed[index] = runner_speed
 	_alive_count += 1
 	count_changed.emit(_alive_count)
 	return index
@@ -103,6 +109,10 @@ func damage(index: int, amount: float, push: Vector3 = Vector3.ZERO) -> bool:
 	zombie_died.emit(index, positions[index])
 	count_changed.emit(_alive_count)
 	return true
+
+
+func speed_of(index: int) -> float:
+	return _speed[index]
 
 
 func health_of(index: int) -> float:
