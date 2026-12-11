@@ -20,7 +20,7 @@ static func pick_target(
 		var distance: float = offset.length()
 		if distance > best_distance:
 			continue
-		if distance > 0.001 and flat_forward.angle_to(offset) > half_angle:
+		if cone_degrees < 360.0 and distance > 0.001 and flat_forward.angle_to(offset) > half_angle:
 			continue
 		best = index
 		best_distance = distance

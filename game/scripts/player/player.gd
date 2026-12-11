@@ -16,6 +16,8 @@ signal died
 @export_range(0.0, 100.0, 0.5, "suffix:m/s²") var gravity: float = 20.0
 ## How quickly the body turns to face where it is going. Higher is snappier.
 @export_range(0.0, 60.0, 0.5) var turn_speed: float = 14.0
+## How quickly the body turns towards what it shoots at. Lower is gentler.
+@export_range(0.0, 60.0, 0.5) var aim_turn_speed: float = 10.0
 @export_range(0.1, 2.0, 0.05, "suffix:m") var body_radius: float = 0.4
 @export_range(0.5, 3.0, 0.05, "suffix:m") var body_height: float = 1.8
 @export var body_colour: Color = Color(0.75, 0.75, 0.8)
@@ -28,6 +30,7 @@ var combat: PlayerCombat
 
 var _body: Node3D
 var _face_hold_left: float = 0.0
+var _aim_angle: float = 0.0
 
 
 func _ready() -> void:
@@ -75,17 +78,21 @@ func facing() -> Vector3:
 	return Vector3(-sin(_body.rotation.y), 0.0, -cos(_body.rotation.y))
 
 
-## Turns the body at once (for aiming) and holds that for a moment.
-func face(direction: Vector3) -> void:
+## Turns the body towards a direction (for aiming) and holds it there for a moment.
+## The turn is eased, so aim assist looks natural; `at_once` skips the easing.
+func face(direction: Vector3, at_once: bool = false) -> void:
 	if Vector2(direction.x, direction.z).length() < 0.01:
 		return
-	_body.rotation.y = atan2(-direction.x, -direction.z)
+	_aim_angle = atan2(-direction.x, -direction.z)
 	_face_hold_left = face_hold_time
+	if at_once:
+		_body.rotation.y = _aim_angle
 
 
 func _face_movement(delta: float) -> void:
 	_face_hold_left = maxf(_face_hold_left - delta, 0.0)
 	if _face_hold_left > 0.0:
+		_body.rotation.y = lerp_angle(_body.rotation.y, _aim_angle, clampf(aim_turn_speed * delta, 0.0, 1.0))
 		return
 	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 	if flat.length() < 0.1:

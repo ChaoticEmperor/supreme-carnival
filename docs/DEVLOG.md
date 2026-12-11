@@ -544,6 +544,32 @@ want? Both are single numbers.
 
 ---
 
+## 11 December 2026: M1 review, first feedback
+
+**The owner said:** aim at the nearest zombie in any direction, but subtly; and things look
+blurred while moving fast, sharp while moving slowly.
+
+**What was done**
+
+- Aim assist now picks the nearest zombie that can be seen, in any direction, within 15
+  metres. The body eases round to it (`aim_turn_speed`) and no longer snaps.
+- Blur: the likely cause is that the player moved 60 times a second while the phone draws 90
+  or 120 pictures a second, and the camera followed the stepped position. Godot's physics
+  interpolation is now on, and the camera follows the smoothed position. This is the agent's
+  best explanation; it could not be seen here, because there is no phone on this machine.
+- 3 new tests (106 in all).
+
+**How to test:** install the new `.apk` or reload the web page. Run fast in a straight line
+and look at the capsule and the box edges: are they sharp now? Then hold FIRE with a zombie
+behind you: the body should turn round smoothly and the zombie should be hit.
+
+**If the blur is still there:** tell the agent whether it is on the web page, the `.apk` or
+both, and whether the whole picture blurs or only the player.
+
+**Suggested commit message:** `Aim at the nearest zombie in any direction, gently; smooth movement between physics steps`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

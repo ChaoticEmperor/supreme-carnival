@@ -124,3 +124,22 @@ func test_the_player_can_die_and_then_stops() -> void:
 	await wait_physics_frames(5)
 	Input.action_release("fire")
 	assert_eq(_player.combat.pistol.magazine.rounds, _player.combat.pistol.magazine_size, "the dead do not shoot")
+
+
+func test_aim_assist_finds_a_zombie_behind_the_player() -> void:
+	var zombie: Zombie = _zombie_at(Vector3(0.0, 0.0, 6.0))
+	await wait_physics_frames(3)
+	assert_gt(_player.combat.aim_direction().z, 0.9, "the shot goes backwards, at the zombie")
+	assert_not_null(zombie)
+
+
+func test_the_body_turns_to_the_target_gently_not_at_once() -> void:
+	_player.face(Vector3.BACK)
+	assert_gt(_player.facing().dot(Vector3.FORWARD), 0.99, "no jump in the same instant")
+	await wait_physics_frames(4)
+	var part_way: float = _player.facing().dot(Vector3.BACK)
+	assert_between(part_way, -0.99, 0.99, "part of the way after a few frames")
+	await wait_physics_frames(12)
+	_player.face(Vector3.BACK)
+	await wait_physics_frames(12)
+	assert_gt(_player.facing().dot(Vector3.BACK), 0.9, "and all the way soon after")

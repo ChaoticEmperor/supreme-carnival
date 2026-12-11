@@ -4,9 +4,10 @@ extends Node3D
 ## target with aim assist, and uses the pistol and the melee swing.
 ## It is a child of the Player and sits at the height the shots leave from.
 
-## Aim at the nearest visible zombie in front. The settings screen will switch this.
+## Aim at the nearest visible zombie. The settings screen will switch this.
 @export var aim_assist_enabled: bool = true
-@export_range(1.0, 180.0, 1.0, "degrees") var aim_cone_degrees: float = 30.0
+## 360 means any direction (the owner's choice); smaller limits it to a cone in front.
+@export_range(1.0, 360.0, 1.0, "degrees") var aim_cone_degrees: float = 360.0
 @export_range(1.0, 60.0, 0.5, "suffix:m") var aim_range: float = 15.0
 ## Height the shots leave from, and the height on a zombie that is aimed at.
 @export_range(0.2, 2.0, 0.05, "suffix:m") var muzzle_height: float = 1.1

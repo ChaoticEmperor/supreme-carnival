@@ -80,6 +80,8 @@ func _build_tracer() -> void:
 	_tracer.name = "Tracer"
 	_tracer.mesh = box
 	_tracer.top_level = true
+	# The shot line jumps to a new place each shot; it must not glide there.
+	_tracer.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_tracer.visible = false
 	add_child(_tracer)
 

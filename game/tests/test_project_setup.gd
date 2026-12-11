@@ -49,6 +49,11 @@ func test_android_texture_formats_are_imported() -> void:
 			"ETC2/ASTC import is needed for every Android export")
 
 
+func test_movement_is_smoothed_between_physics_steps() -> void:
+	# Without this, moving things look blurred on phones that draw 90 or 120 frames a second.
+	assert_true(_setting("physics/common/physics_interpolation"))
+
+
 func test_main_scene_exists() -> void:
 	var main_scene: String = _setting("application/run/main_scene")
 	assert_ne(main_scene, "", "a main scene is set")

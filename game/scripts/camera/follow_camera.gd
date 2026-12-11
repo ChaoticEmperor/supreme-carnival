@@ -23,12 +23,16 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 func _ready() -> void:
 	fov = view_angle
+	# The camera is moved every drawn frame, so Godot must not smooth it a second time.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	snap_to_target()
 
 
 func _process(delta: float) -> void:
 	if is_instance_valid(target):
-		_focus = smoothed(_focus, target.global_position, smoothing, delta)
+		# The smoothed position between two physics steps, so the target never looks blurred.
+		var target_now: Vector3 = target.get_global_transform_interpolated().origin
+		_focus = smoothed(_focus, target_now, smoothing, delta)
 	var jitter: Vector3 = Vector3.ZERO
 	if _shake_left > 0.0:
 		_shake_left = maxf(_shake_left - delta, 0.0)
