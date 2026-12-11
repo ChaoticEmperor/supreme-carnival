@@ -438,6 +438,25 @@ after that.
 
 ---
 
+## 11 December 2026: Milestones
+
+**What was done:** the plan has a "Milestones and reviews" section (decision 26) and
+`CLAUDE.md` tells the agent to work that way. The agent also keeps `main` up to date after
+each task (decision 25).
+
+**Milestone M0 hand-over (Tools ready).** For the owner to try:
+
+1. Install `zombie-game-debug.apk` (sent in the chat) on the phone and start it. Report both
+   label lines and whether the text is clear of the notch.
+2. Open `https://chaoticemperor.github.io/supreme-carnival/` in the phone's browser. Report
+   whether it loads and fills the screen in landscape.
+
+The agent goes on with milestone M1 (groups 1.1 and 1.2) meanwhile, and stops there.
+
+**Suggested commit message:** `Plan: add milestones and milestone reviews`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

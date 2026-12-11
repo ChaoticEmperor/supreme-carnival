@@ -191,6 +191,33 @@ Each later release is its own small plan with its own checklist, built only afte
 | 11. Mountains and river map | Terrain chunks, river shader, bridge chokepoints |
 | 12. Story expansion | More notes, radio messages recorded in your own voice, a chapter structure across maps |
 
+## Milestones and reviews
+
+Added on 11 December 2026, at the owner's request. The owner reviews the game at milestones, not after every task. Between milestones the agent steers: it picks the next unticked task, finishes it, tests it, logs it, pushes it, and goes on to the next without waiting.
+
+| Milestone | Task groups | What the owner reviews | Needs the phone |
+| --- | --- | --- | --- |
+| M0. Tools ready | Phase 0 | The test build installs and starts; the web page opens | Yes |
+| M1. Move and fight | 1.1, 1.2 | Running around the arena, shooting and hitting one zombie, dying | Yes, for the feel of the controls |
+| M2. Horde (gate 1) | 1.3 | Five-minute test with 50 zombies: frame rate and heat | Yes |
+| M3. Core loop | 1.4 | Several full three-night runs: can it be won and lost, is it fun | Either |
+| M4. Asset pipeline | 2.1, 2.2 | The palette, the asset catalogue page, the crate, the house and the walking zombie | Either |
+| M5. Animated horde (gate 2) | 2.3 | Five-minute test with 50 animated zombies; does the shamble look right | Yes |
+| M6. Characters and village | 3.1, 3.2 | The village layout and a night horde in it | Yes |
+| M7. Effects and sound | 3.3, 3.4 | Hits, kills and nightfall with the sound off, then with it on | Yes |
+| M8. Menus and story | 4.1, 4.2, 4.3 | Every screen, saving, the notes, the first-day prompts | Yes |
+| M9. Polish | 4.4 | A thirty-minute session; outside playtesters | Yes |
+| M10. Release | Phase 5 | The store listing and the closed test | Yes |
+
+How it works:
+
+- **Inside a milestone** every task still gets its tests, a devlog entry with test steps, a commit, and a push to the session branch and to `main`. The owner does not have to read these as they come.
+- **At a milestone** the agent stops and hands over a new test build (the `.apk` file in the chat, and the web page), a short list of what to try, what it could not check itself, and the questions it needs answered.
+- **The review is the gate.** The owner says "passed", or says what is wrong; the agent fixes that first.
+- **One milestone ahead at most.** While a review is waiting, the agent may work on the next milestone, but never on the one after it. It never builds content past a failed or unreviewed gate (M2 and M5).
+- **Tasks only the owner can do** (marked \[H\], such as recordings, music, story text and store forms) are listed in the hand-over of the milestone before they are needed.
+- **The owner can stop or redirect at any time.** New ideas still go to `docs/PARKING_LOT.md`.
+
 ## Asset pipeline
 
 Every model is produced by a Sculta script run from the command line, checked by a validator, previewed as images, and exported as a `.glb` file; nothing is downloaded. Sculta builds still meshes only, so skeletons and animations are added by script in Godot (see "Characters").

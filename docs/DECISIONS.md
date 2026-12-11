@@ -294,3 +294,14 @@ After each finished task the agent pushes the same commits to `main` as well as 
 session branch. The web test page is rebuilt from `main`, so it always shows the latest
 finished work. Only fast-forward pushes: if `main` has moved in another way, the agent stops
 and asks.
+
+### 26. Reviews happen at milestones; the agent steers in between (owner, 11 December 2026)
+
+The owner does not want to check every task. The plan has a new section, "Milestones and
+reviews", with eleven milestones (M0 to M10) built from the existing task groups. Inside a
+milestone the agent works task after task; at a milestone it hands over a test build and a
+review list. The agent may run one milestone ahead of the last review, but never past the
+two performance gates (M2, M5) without a passed review.
+
+This replaces the earlier reading of "a phase starts only when the previous phase's check
+is true": the check is now made at the milestone review. The 19 rules are unchanged.
