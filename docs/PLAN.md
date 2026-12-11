@@ -433,20 +433,20 @@ Done when: a three-night run can be won and lost, and it is fun with grey boxes.
 
 **2.1 Shared asset library**
 
-- [ ] \[A\] Write `lib/asset_lib.sculta` as described in "Asset pipeline"
-- [ ] \[A\] Write the validator (`tools/validate_asset.sh`) with every listed check
+- [x] \[A\] Write `lib/asset_lib.sculta` as described in "Asset pipeline"
+- [x] \[A\] Write the validator (`tools/validate_asset.sh`) with every listed check
 - [ ] \[A\] Write the preview script with fixed cameras, the scale silhouette, and animation contact sheets
-- [ ] \[A\] Write `lib/palette.sculta` and render the palette swatch sheet
-- [ ] \[A\] (added) Write the Godot import script described in "Asset pipeline" and check one colour against Sculta's preview
-- [ ] \[A\] (added) Write the asset catalogue page with `<model-viewer>`, built by `tools/build_assets.sh`; fix its viewer version in `docs/VERSIONS.md`
-- [ ] \[A\] (added) Follow `docs/ART_DIRECTION.md` (the owner's references of 11 December 2026) for the palette, the proof assets and the lighting
+- [x] \[A\] Write `lib/palette.sculta` and render the palette swatch sheet
+- [x] \[A\] (added) Write the Godot import script described in "Asset pipeline" and check one colour against Sculta's preview
+- [x] \[A\] (added) Write the asset catalogue page with `<model-viewer>`, built by `tools/build_assets.sh`; fix its viewer version in `docs/VERSIONS.md`
+- [x] \[A\] (added) Follow `docs/ART_DIRECTION.md` (the owner's references of 11 December 2026) for the palette, the proof assets and the lighting
 - [ ] \[H\] Approve the palette and collect five to ten reference screenshots of the target look
 
 Done when: running any generator produces a `.glb`, preview images, and a validator report with no failures.
 
 **2.2 Proof assets**
 
-- [ ] \[A\] `prop_crate_a` through all nine model steps
+- [x] \[A\] `prop_crate_a` through all nine model steps
 - [ ] \[A\] Four wall kit pieces, then `bld_house_small_a` assembled by script
 - [ ] \[A\] `chr_zombie_base`: segmented mesh from Sculta, then the Godot build script for the shared skeleton and rigid skinning
 - [ ] \[A\] `shamble_loop` and `attack` animations through all eight animation steps

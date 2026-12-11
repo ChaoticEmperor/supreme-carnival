@@ -32,6 +32,12 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
 
+[importer_defaults]
+
+scene={
+"import_script/path": "res://scripts/import/model_import.gd"
+}
+
 [physics]
 
 common/physics_interpolation=true

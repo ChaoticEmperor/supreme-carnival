@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset catalogue</title>
+<script type="module" src="https://unpkg.com/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 1rem; background: #23262b; color: #e8e8e8; }
+  h1 { margin: 0 0 0.25rem; font-size: 1.4rem; }
+  p.note { margin: 0 0 1rem; color: #a9adb5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+  .card { background: #2f333a; border-radius: 8px; padding: 0.75rem; }
+  .card h2 { margin: 0 0 0.5rem; font-size: 1.05rem; font-family: ui-monospace, monospace; }
+  .views { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .views img, model-viewer { width: 100%; aspect-ratio: 1; background: #e9ecf4; border-radius: 6px; display: block; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; margin: 0.6rem 0 0; font-size: 0.9rem; }
+  dt { color: #a9adb5; } dd { margin: 0; }
+</style>
+</head>
+<body>
+<h1>Asset catalogue</h1>
+<p class="note">2 models. Each is built from its script in art_src/. Drag a model on the right to turn it. Revisions are the changes to the model's script recorded in Git.</p>
+<div class="grid">
+<div class="card">
+<h2>prop_crate_a</h2>
+<div class="views">
+<img src="prop_crate_a.png" alt="Four views of prop_crate_a" loading="lazy">
+<model-viewer src="view/prop_crate_a.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="prop_crate_a, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Triangles</dt><dd>156</dd>
+<dt>Size</dt><dd>1.00 x 1.00 x 0.90 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
+</div>
+<div class="card">
+<h2>ref_palette</h2>
+<div class="views">
+<img src="ref_palette.png" alt="Four views of ref_palette" loading="lazy">
+<model-viewer src="view/ref_palette.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="ref_palette, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>reference sheet, not in the game</dd>
+<dt>Triangles</dt><dd>480</dd>
+<dt>Size</dt><dd>9.40 x 5.80 x 0.20 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
+</div>
+</div>
+</body>
+</html>

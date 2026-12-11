@@ -9,8 +9,8 @@ Git, the model can be rebuilt exactly, at any time, with the same Sculta build.
 
 | Path | What it is |
 | --- | --- |
-| `<name>.sculta` | One generator per model. None exist yet: models start in Phase 2. |
-| `lib/` | Shared pieces (colours, helper shapes) that every generator can use. |
+| `<name>.sculta` | One generator per model. |
+| `lib/` | Shared pieces that every generator can use: `asset_lib.sculta` (defaults and helper macros) and `palette.sculta` (every colour a model may use). |
 | `specs/` | One short description per model, `specs/<name>.md`, written before the generator. |
 | `selftest/` | A 1 metre cube that the build uses to check that the tools work. |
 | `anim/` | Pose tables, one per animation clip. Empty until Phase 2. |

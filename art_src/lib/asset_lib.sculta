@@ -1,0 +1,30 @@
+# Shared defaults and helper macros. The build puts this file in front of every
+# generator (files in lib/ are joined in alphabetical order, then the generator).
+#
+# Conventions (see art_src/README.md): metres, Z up, characters face -Y.
+# A model's visible parts are named <asset>_mesh or <asset>_mesh_<piece>;
+# its collision part is named <asset>_colonly.
+
+flat()            # faceted look for every part: flat faces, hard edges
+pivot("base")     # every part's origin is the centre of its bottom, unless it sets its own
+
+# Sizes that many models share.
+grid = 1.0              # the building kit snaps to this
+wall_height = 2.8
+wall_thick = 0.2
+door_width = 1.0
+door_height = 2.1
+human_height = 1.8      # the scale figure in previews, and the player
+
+# One colour for a whole shape. Always paint after the last add, cut, bevel or
+# mirror: those throw colours away without a warning.
+def paint(m, c) = m | vcolor(color=c)
+
+# A second colour on the faces that point up (tops of crates, roofs, snow).
+def paint_top(m, c) = m | vcolor(color=c, faces=top)
+
+# A plank or beam lying along X, standing on z = z0.
+def plank(length, width, thick, z0=0) = box(length, width, thick, z0=z0)
+
+# An upright post with few sides, for fence posts, poles and legs.
+def post(radius, height, sides=6) = cyl(radius, height, segs=sides)

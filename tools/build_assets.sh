@@ -15,7 +15,13 @@
 #        build/asset_reports/<name>.json     Sculta's report (triangles, size, watertight...)
 #      The shared files art_src/lib/*.sculta are put in front of every generator.
 #      build/asset_work/<name>.sculta holds the joined script, exactly as Sculta saw it.
+#      The picture leaves out collision and navigation parts, so they do not hide the
+#      model; art_out/view/<name>.glb is the same model without them, for the catalogue.
 #   4. Notes any model in art_out/ whose generator no longer exists.
+#   5. Runs the validator (tools/validate_asset.sh) on what was built. A model that
+#      fails is not done.
+#   6. Copies the models into game/assets/models/ for Godot (not the ref_ sheets) and
+#      writes the catalogue page art_out/index.html (tools/build_catalogue.sh).
 #
 # Sculta always runs in strict mode: a shape that is not a closed solid is refused.
 # The script ends with exit code 0 only when everything worked.
@@ -147,16 +153,28 @@ else
   generators=(art_src/*.sculta)
   rm -rf "$REPORT_DIR" "$WORK_DIR"   # start clean, so no report of a deleted generator stays behind
 fi
-mkdir -p art_out "$REPORT_DIR" "$WORK_DIR" || stop "cannot create the output folders"
+mkdir -p art_out/view "$REPORT_DIR" "$WORK_DIR" || stop "cannot create the output folders"
 built=0
 failed=0
+built_names=()
 for generator in ${generators[@]+"${generators[@]}"}; do
   name="$(basename "$generator" .sculta)"
   # Join the shared library files and the generator into one script for Sculta.
   for part in art_src/lib/*.sculta "$generator"; do cat "$part"; echo; done > "$WORK_DIR/$name.sculta"
   if build_model "$WORK_DIR/$name.sculta" "$name" art_out "$REPORT_DIR"; then
+    # The picture again, without the parts that are only for collision or navigation.
+    helpers="$(sed -n 's/^\('"$name"'_\(colonly\|navmesh\)\)[[:space:]]*=.*/del("\1")/p' "$WORK_DIR/$name.sculta")"
+    if [ -n "$helpers" ]; then
+      { cat "$WORK_DIR/$name.sculta"; printf '%s\n' "$helpers"; } > "$WORK_DIR/$name.view.sculta"
+      bash tools/sculta.sh eval --strict --scene --out "art_out/view/$name.glb" \
+          --render "art_out/$name.png" --view quad "$WORK_DIR/$name.view.sculta" > /dev/null \
+        || echo "  NOTE  could not draw $name without its collision part; the picture shows every part." >&2
+    else
+      cp "art_out/$name.glb" "art_out/view/$name.glb"
+    fi
     echo "  built $name"
     built=$((built + 1))
+    built_names+=("$name")
   else
     failed=$((failed + 1))
   fi
@@ -172,6 +190,22 @@ done
 if [ "$failed" -gt 0 ]; then
   stop "$failed generator(s) failed, $built built. Fix the errors above and run this again."
 fi
+# ---- 5. Validator ------------------------------------------------------------------------
+if [ "$built" -gt 0 ]; then
+  bash tools/validate_asset.sh "${built_names[@]}" || stop "the validator found problems (see above)."
+fi
+
+# ---- 6. Into the game, and the catalogue -------------------------------------------------
+mkdir -p game/assets/models || stop "cannot create game/assets/models"
+for name in ${built_names[@]+"${built_names[@]}"}; do
+  case "$name" in
+    ref_*) ;;                                   # reference sheets are not game models
+    *) cmp -s "art_out/$name.glb" "game/assets/models/$name.glb" \
+         || cp "art_out/$name.glb" "game/assets/models/$name.glb" || stop "cannot copy $name into the game" ;;
+  esac
+done
+bash tools/build_catalogue.sh || stop "the catalogue page could not be written."
+
 if [ -n "$ONLY" ]; then
   echo "Built art_out/$ONLY.glb and art_out/$ONLY.png (report: $REPORT_DIR/$ONLY.json)."
 elif [ "$built" -eq 0 ]; then

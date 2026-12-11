@@ -41,6 +41,11 @@ jobs:
         run: $GODOT_BIN --headless --path game --import
       - name: Build the web version
         run: tools/export_web.sh
+      - name: Add the asset catalogue (shown at /assets/)
+        run: |
+          mkdir -p build/web/assets/view
+          cp art_out/index.html art_out/*.png build/web/assets/
+          cp art_out/view/*.glb build/web/assets/view/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web

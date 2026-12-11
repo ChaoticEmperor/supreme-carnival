@@ -757,6 +757,46 @@ each swing should clear the ones in the arc. Is the reach and the pause between 
 
 ---
 
+## 11 December 2026: Group 2.1, the asset pipeline (first part), and the first model
+
+**What was done (build 18)**
+
+- `art_src/lib/asset_lib.sculta`: the shared defaults (faceted, origin at the bottom centre)
+  and helper macros. `art_src/lib/palette.sculta`: 40 named colours, following
+  `docs/ART_DIRECTION.md`. `art_src/ref_palette.sculta` builds the swatch sheet
+  (`art_out/ref_palette.png`).
+- The validator, `tools/validate_asset.sh`. It checks names, closed shapes, loose pieces,
+  triangle budget, size, origin, and that every face has a palette colour. The checks run
+  inside Godot (`tools/validate_asset.gd`), because Godot can read the model file as well as
+  Sculta's report; decision 21 called it a plain shell script. `tools/build_assets.sh` runs
+  it on every build and fails if a model fails.
+- Preview pictures now leave out the collision part.
+- The Godot import script (`game/scripts/import/model_import.gd`), set as the default for
+  every model: one palette material, a box collision shape where a box fits, and the colour
+  correction. Measured on the Compatibility renderer: the crate's lid shows (0.66, 0.54,
+  0.38), exactly the palette value; before the correction it showed (0.39, 0.25, 0.11).
+- The asset catalogue page (`art_out/index.html`, published at `/assets/` on the web page):
+  every model with its four-view picture, a viewer to turn it (`<model-viewer>` 4.4.0), its
+  triangles, size and revisions from Git.
+- The first model, `prop_crate_a`, through the model steps: spec, generator, colours,
+  collision part, validator, previews, export into the game. 156 triangles.
+- 6 new tests (151 in all).
+
+**How to test:** open `https://chaoticemperor.github.io/supreme-carnival/assets/`. You
+should see the crate and the palette sheet, and be able to turn the crate with a finger.
+
+**For the owner to decide (plan steps marked for the owner):** the palette, and the crate.
+Say "fine" or what to change; three rounds at most per model.
+
+**Still open in group 2.1:** the scale figure in the pictures and the animation contact
+sheets (they come with the zombie). **Could not be checked here:** the colours on the Mobile
+(Vulkan) renderer, which only the `.apk` uses. The material is set so that both renderers
+should agree, but only a phone can show it.
+
+**Suggested commit message:** `Asset pipeline: shared library, palette, validator, import script, catalogue, and the first crate`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

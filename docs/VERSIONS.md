@@ -90,3 +90,9 @@ Fill this in when the tools are installed (task 0.1).
 | Git / Git LFS | | |
 | Java | | |
 | Android SDK platform / build-tools | | |
+
+## Tools used only for looking at assets
+
+| Tool | Version | Where it is fixed |
+| --- | --- | --- |
+| `<model-viewer>` (Google, Apache 2.0) | 4.4.0, loaded from `unpkg.com` by the catalogue page; never part of the game | `tools/build_catalogue.sh` |
