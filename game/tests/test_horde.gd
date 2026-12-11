@@ -73,11 +73,12 @@ func test_the_pistol_hits_horde_zombies() -> void:
 
 func test_melee_hits_and_pushes_horde_zombies() -> void:
 	var index: int = _horde.spawn(Vector3(0.0, 0.0, -1.6))
+	_horde.damage(index, -160.0)
 	_player.health.invulnerable = true
 	await wait_physics_frames(2)
 	var melee: Melee = _player.combat.melee
 	melee.swing(Vector3.FORWARD, _player)
-	assert_eq(_horde.health_of(index), _horde.max_health - melee.damage)
+	assert_eq(_horde.health_of(index), _horde.max_health + 160.0 - melee.damage)
 	await wait_physics_frames(8)
 	assert_lt(_horde.positions[index].z, -1.75, "knocked back")
 

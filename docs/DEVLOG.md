@@ -734,6 +734,29 @@ agent what felt wrong and it changes the numbers; every one of them is in the ba
 
 ---
 
+## 11 December 2026: M3 reviewed; the axe replaces the gun for now (build 17)
+
+**The owner said:** the game should be mostly escaping from the zombies and killing them,
+like Days Gone; go on to the asset pipeline, because the feel can only be judged with real
+models; do not give the character a gun yet, give him a long lumberjack axe.
+
+**What was done**
+
+- The pistol is switched off (`pistol_enabled` in the balance resource). No ammunition is
+  placed, and the ammunition line and the FIRE and LOAD buttons are hidden.
+- The axe: 2.4 metre reach, 140 degree arc, one blow kills an ordinary zombie, 0.65 seconds
+  between swings, knockback. The big button is now AXE. The player turns towards the nearest
+  zombie in front before the swing.
+- A grey-box axe is carried over the shoulder and sweeps across the front on every swing.
+- Decision 29 records the direction. 2 new tests (145 in all).
+
+**How to test:** reload until the screen says `build 17`. Hold AXE with zombies in front:
+each swing should clear the ones in the arc. Is the reach and the pause between swings right?
+
+**Suggested commit message:** `Axe instead of the gun for now; record the escape-and-kill direction`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

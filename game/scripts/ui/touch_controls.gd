@@ -1,6 +1,7 @@
 class_name TouchControls
 extends CanvasLayer
-## On-screen controls for phones: a joystick on the left, four buttons on the right.
+## On-screen controls for phones: a joystick on the left, the buttons on the right
+## (AXE and HEAL; FIRE and LOAD as well when the pistol is switched on).
 ##
 ## The joystick appears where the thumb lands (dynamic mode). Every control presses
 ## the same input actions as the keyboard and gamepad, so the game code never knows
@@ -8,6 +9,8 @@ extends CanvasLayer
 
 ## Show the controls even without a touch screen (for testing on a computer).
 @export var always_show: bool = false
+## Show the pistol's buttons (FIRE and LOAD). Off while the player has only the axe.
+@export var pistol_buttons: bool = false
 @export_range(60.0, 400.0, 1.0, "suffix:px") var joystick_size: float = 200.0
 @export_range(40.0, 300.0, 1.0, "suffix:px") var fire_button_size: float = 170.0
 @export_range(40.0, 300.0, 1.0, "suffix:px") var small_button_size: float = 110.0
@@ -23,9 +26,12 @@ var _buttons: Dictionary[StringName, TouchScreenButton] = {}
 func _ready() -> void:
 	visible = always_show or wants_touch_controls()
 	_build_joystick()
-	_add_button(&"fire", tr("FIRE"), fire_button_size)
-	_add_button(&"melee", tr("HIT"), small_button_size)
-	_add_button(&"reload", tr("LOAD"), small_button_size)
+	if pistol_buttons:
+		_add_button(&"fire", tr("FIRE"), fire_button_size)
+		_add_button(&"melee", tr("AXE"), small_button_size)
+		_add_button(&"reload", tr("LOAD"), small_button_size)
+	else:
+		_add_button(&"melee", tr("AXE"), fire_button_size)
 	_add_button(&"heal", tr("HEAL"), small_button_size)
 	get_viewport().size_changed.connect(_place_controls)
 	_place_controls()
@@ -109,7 +115,10 @@ func _place_controls() -> void:
 	_joystick.size = Vector2(screen.x * 0.5, screen.y)
 	var fire: Vector2 = screen - Vector2(margin + fire_button_size, margin + fire_button_size)
 	var step: float = small_button_size + margin * 0.5
-	_buttons[&"fire"].position = fire
-	_buttons[&"melee"].position = fire + Vector2(-step, fire_button_size - small_button_size)
-	_buttons[&"reload"].position = fire + Vector2(fire_button_size - small_button_size, -step)
+	if pistol_buttons:
+		_buttons[&"fire"].position = fire
+		_buttons[&"melee"].position = fire + Vector2(-step, fire_button_size - small_button_size)
+		_buttons[&"reload"].position = fire + Vector2(fire_button_size - small_button_size, -step)
+	else:
+		_buttons[&"melee"].position = fire
 	_buttons[&"heal"].position = fire + Vector2(-step, -step)

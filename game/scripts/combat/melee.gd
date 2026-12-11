@@ -1,16 +1,17 @@
 class_name Melee
 extends Node3D
-## Close-range swing: hurts and pushes back everything in a short arc in front.
+## Close-range swing (the lumberjack axe): hurts and pushes back everything in an
+## arc in front.
 
 ## Sent for every swing, with the bodies it hit.
 signal swung(hits: Array[Node3D])
 
-@export_range(1.0, 500.0, 1.0) var damage: float = 25.0
-@export_range(0.5, 5.0, 0.1, "suffix:m") var reach: float = 2.0
-@export_range(10.0, 360.0, 5.0, "degrees") var arc_degrees: float = 120.0
+@export_range(1.0, 500.0, 1.0) var damage: float = 40.0
+@export_range(0.5, 5.0, 0.1, "suffix:m") var reach: float = 2.4
+@export_range(10.0, 360.0, 5.0, "degrees") var arc_degrees: float = 140.0
 ## How hard a hit body is pushed away, in metres per second.
 @export_range(0.0, 30.0, 0.5, "suffix:m/s") var knockback: float = 7.0
-@export_range(0.05, 5.0, 0.05, "suffix:s") var cooldown: float = 0.6
+@export_range(0.05, 5.0, 0.05, "suffix:s") var cooldown: float = 0.65
 
 var _cooldown_left: float = 0.0
 

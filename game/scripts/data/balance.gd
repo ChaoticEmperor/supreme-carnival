@@ -23,6 +23,11 @@ extends Resource
 ## Seconds between two zombies appearing during a night.
 @export_range(0.05, 30.0, 0.05, "suffix:s") var night_spawn_interval: float = 1.2
 
+@export_group("Weapons")
+## The pistol is switched off for now: the owner wants the axe only (11 December 2026).
+## When off, no ammunition is placed and the display and buttons for it are hidden.
+@export var pistol_enabled: bool = false
+
 @export_group("Loot")
 ## Pickups placed at the start of each day. The last number is used for later days.
 @export var ammo_boxes_per_day: Array[int] = [5, 6, 7]

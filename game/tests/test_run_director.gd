@@ -33,11 +33,11 @@ func after_each() -> void:
 func test_the_run_starts_with_a_quiet_day_and_loot() -> void:
 	assert_eq(GameState.phase, GameState.Phase.DAY)
 	assert_eq(_hud.message_text(), "DAY 1")
-	assert_eq(_loot.pickups_left(), 9, "day one's loot is out")
+	assert_eq(_loot.pickups_left(), 4, "day one's medkits and notes are out (no ammunition without the pistol)")
 	await wait_physics_frames(3)
 	assert_eq(_hud.clock_text(), "DAY 1  3:00")
 	assert_eq(_hud.items_text(), "MEDKITS 1   NOTES 0")
-	assert_eq(_hud.ammo_text(), "AMMO 12 / 24")
+	assert_eq(_hud.ammo_text(), "", "no ammunition line without the pistol")
 	assert_eq(_horde.alive_count(), 0, "no zombies by day")
 
 
@@ -54,7 +54,7 @@ func test_the_horde_comes_at_night_and_burns_off_at_dawn() -> void:
 	assert_eq(_horde.alive_count(), 0, "sunrise burned them off")
 	GameState.advance(5.0)
 	assert_eq(_hud.message_text(), "DAY 2")
-	assert_eq(_loot.pickups_left(), 9 + 10, "day two's loot was added")
+	assert_eq(_loot.pickups_left(), 4 + 4, "day two's loot was added")
 
 
 func test_surviving_three_nights_wins() -> void:

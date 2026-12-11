@@ -13,6 +13,7 @@ func before_each() -> void:
 	_player = PLAYER_SCENE.instantiate() as Player
 	add_child_autofree(_player)
 	_balance = Balance.new()
+	_balance.pistol_enabled = true
 	var field: FlowField = FlowField.new(60.0, 1.0)
 	field.block_box(AABB(Vector3(5.0, 0.0, 5.0), Vector3(10.0, 2.0, 10.0)), 0.0)
 	_loot = LootSpawner.new()

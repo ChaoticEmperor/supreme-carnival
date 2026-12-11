@@ -26,8 +26,9 @@ func setup(the_field: FlowField, the_player: Player, the_balance: Balance, size_
 
 ## Puts out the pickups for `day`. Uncollected ones from earlier days stay.
 func place_for_day(day: int) -> void:
-	for i: int in Balance.for_day(balance.ammo_boxes_per_day, day):
-		place(Pickup.Kind.AMMO)
+	if balance.pistol_enabled:
+		for i: int in Balance.for_day(balance.ammo_boxes_per_day, day):
+			place(Pickup.Kind.AMMO)
 	for i: int in Balance.for_day(balance.medkits_per_day, day):
 		place(Pickup.Kind.MEDKIT)
 	for i: int in Balance.for_day(balance.notes_per_day, day):

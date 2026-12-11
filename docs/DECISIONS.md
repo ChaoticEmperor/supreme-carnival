@@ -320,3 +320,19 @@ Phase 2.
 The owner tests mostly on the web page. The agent no longer builds and sends an `.apk` with
 every change, only when the owner asks. The web page says nothing about performance, so for
 the two performance gates (M2, M5) the agent will ask whether to build one.
+
+### 29. The game is about escaping the horde and cutting it down; axe first, no gun yet (owner, 11 December 2026)
+
+The owner wants the play to be mostly running from the zombies and killing them, in the
+spirit of Days Gone: a pack that keeps coming, a player who is nearly always moving. The
+plan already takes its mood from that game and copies none of its names, characters or
+designs; that stays so.
+
+For now the player has no gun. The weapon is a long lumberjack axe: one blow kills an
+ordinary zombie, with a wide arc, a 2.4 metre reach and a short pause between swings. The
+pistol code stays in the project, switched off by `pistol_enabled` in the balance resource;
+while it is off, no ammunition is placed and its display line and buttons are hidden. The
+plan's scope line "one pistol, one melee attack" is therefore on hold, not dropped.
+
+The owner will judge the feel once real models exist, so milestone M3 counts as reviewed and
+the asset pipeline (M4) starts.

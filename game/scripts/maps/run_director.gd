@@ -42,6 +42,7 @@ func start(
 	player.inventory.medkits = balance.starting_medkits
 	player.combat.heal_amount = balance.medkit_heal
 	player.combat.pistol.magazine.reserve = balance.starting_spare_rounds
+	player.combat.pistol_enabled = balance.pistol_enabled
 	player.died.connect(GameState.player_died)
 	horde.zombie_died.connect(func(_index: int, _at: Vector3) -> void: kills += 1)
 	horde.count_changed.connect(func(alive: int) -> void: readout.zombies_alive = alive)
@@ -82,7 +83,10 @@ func _physics_process(delta: float) -> void:
 func _show_status() -> void:
 	var magazine: Magazine = player.combat.pistol.magazine
 	hud.set_health(player.health.health, player.health.max_health)
-	hud.set_ammo(magazine.rounds, magazine.reserve, magazine.is_reloading())
+	if player.combat.pistol_enabled:
+		hud.set_ammo(magazine.rounds, magazine.reserve, magazine.is_reloading())
+	else:
+		hud.hide_ammo()
 	hud.set_items(player.inventory.medkits, player.inventory.notes)
 	hud.set_clock(GameState.phase, GameState.day, GameState.time_left)
 

@@ -18,6 +18,7 @@ func before_each() -> void:
 	add_child_autofree(floor_body)
 	_player = PLAYER_SCENE.instantiate() as Player
 	add_child_autofree(_player)
+	_player.combat.pistol_enabled = true
 	_player.face(Vector3.FORWARD)
 
 
@@ -92,8 +93,10 @@ func test_melee_hurts_and_pushes_back() -> void:
 	var zombie: Zombie = _zombie_at(Vector3(0.0, 0.0, -1.5))
 	await wait_physics_frames(3)
 	var melee: Melee = _player.combat.melee
+	zombie.health.max_health = 200.0
+	zombie.health.health = 200.0
 	assert_true(melee.swing(_player.facing(), _player))
-	assert_eq(zombie.health.health, zombie.max_health - melee.damage)
+	assert_eq(zombie.health.health, 200.0 - melee.damage)
 	assert_false(melee.swing(_player.facing(), _player), "cooling down")
 	await wait_physics_frames(12)
 	assert_lt(zombie.global_position.z, -1.8, "the zombie was knocked back")
@@ -148,3 +151,17 @@ func test_the_body_turns_first_and_the_gun_fires_after() -> void:
 	Input.action_release("fire")
 	assert_lt(pistol.magazine.rounds, pistol.magazine_size, "it fired once it was lined up")
 	assert_lt(zombie.health.health, zombie.max_health, "and hit")
+
+
+func test_without_the_pistol_the_fire_input_swings_the_axe() -> void:
+	_player.combat.pistol_enabled = false
+	var zombie: Zombie = _zombie_at(Vector3(0.6, 0.0, -1.6))
+	var deaths: Array[Zombie] = []
+	zombie.died.connect(func(dead: Zombie) -> void: deaths.append(dead))
+	await wait_physics_frames(3)
+	Input.action_press("fire")
+	await wait_physics_frames(6)
+	Input.action_release("fire")
+	assert_eq(deaths.size(), 1, "one axe blow kills an ordinary zombie")
+	assert_eq(_player.combat.pistol.magazine.rounds, _player.combat.pistol.magazine_size, "no shot was fired")
+	assert_true(_player.axe.is_swinging(), "the axe is seen swinging")

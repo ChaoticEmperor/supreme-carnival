@@ -28,6 +28,7 @@ signal died
 var health: HealthComponent
 var combat: PlayerCombat
 var inventory: Inventory
+var axe: AxeVisual
 
 var _body: Node3D
 var _face_hold_left: float = 0.0
@@ -46,6 +47,10 @@ func _ready() -> void:
 	combat = PlayerCombat.new()
 	combat.name = "Combat"
 	add_child(combat)
+	axe = AxeVisual.new()
+	axe.name = "Axe"
+	_body.add_child(axe)
+	combat.melee.swung.connect(func(_hits: Array[Node3D]) -> void: axe.swing())
 
 
 func _physics_process(delta: float) -> void:

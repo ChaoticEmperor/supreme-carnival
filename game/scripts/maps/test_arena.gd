@@ -53,6 +53,7 @@ func _ready() -> void:
 	camera.make_current()
 	touch_controls = TouchControlsScript.new()
 	touch_controls.name = "TouchControls"
+	touch_controls.pistol_buttons = GameState.balance.pistol_enabled
 	add_child(touch_controls)
 	hud = HudScript.new()
 	hud.name = "Hud"

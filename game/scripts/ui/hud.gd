@@ -50,10 +50,16 @@ func set_health(health: float, max_health: float) -> void:
 
 
 func set_ammo(rounds: int, reserve: int, reloading: bool) -> void:
+	_ammo.visible = true
 	if reloading:
 		_ammo.text = tr("RELOADING…  (%d spare)") % reserve
 	else:
 		_ammo.text = tr("AMMO %d / %d") % [rounds, reserve]
+
+
+## Hides the ammunition line (while the player has no gun).
+func hide_ammo() -> void:
+	_ammo.visible = false
 
 
 func set_items(medkits: int, notes: int) -> void:
@@ -87,7 +93,7 @@ func health_text() -> String:
 
 
 func ammo_text() -> String:
-	return _ammo.text
+	return _ammo.text if _ammo.visible else ""
 
 
 func items_text() -> String:

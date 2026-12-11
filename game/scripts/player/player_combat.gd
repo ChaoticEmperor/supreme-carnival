@@ -6,6 +6,8 @@ extends Node3D
 
 ## Aim at the nearest visible zombie. The settings screen will switch this.
 @export var aim_assist_enabled: bool = true
+## With the pistol off, the fire input swings the axe instead.
+@export var pistol_enabled: bool = false
 ## Aim assist only helps with zombies inside this cone in front of the player. The
 ## player has to turn roughly towards a zombie; the assist does the rest. 360 is any direction.
 @export_range(1.0, 360.0, 1.0, "degrees") var aim_cone_degrees: float = 120.0
@@ -42,14 +44,20 @@ func _physics_process(_delta: float) -> void:
 	var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 	if stick.length() > aim_stick_threshold:
 		_player.face(Vector3(stick.x, 0.0, stick.y))
+	var wants_swing: bool = Input.is_action_pressed("melee")
 	if Input.is_action_pressed("fire"):
-		var direction: Vector3 = aim_direction()
-		_player.face(direction)
-		if is_lined_up(direction):
-			pistol.fire(direction, _player)
-	if Input.is_action_just_pressed("melee"):
+		if pistol_enabled:
+			var direction: Vector3 = aim_direction()
+			_player.face(direction)
+			if is_lined_up(direction):
+				pistol.fire(direction, _player)
+		else:
+			wants_swing = true
+	if wants_swing and melee.is_ready():
+		# Turn towards the nearest zombie in front, then swing where the body points.
+		_player.face(aim_direction())
 		melee.swing(_player.facing(), _player)
-	if Input.is_action_just_pressed("reload"):
+	if pistol_enabled and Input.is_action_just_pressed("reload"):
 		pistol.reload()
 	if Input.is_action_just_pressed("heal"):
 		_player.inventory.use_medkit(_player.health, heal_amount)

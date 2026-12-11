@@ -7,6 +7,7 @@ var _controls: TouchControls
 func before_each() -> void:
 	_controls = TouchControls.new()
 	_controls.always_show = true
+	_controls.pistol_buttons = true
 	add_child_autofree(_controls)
 
 
@@ -60,3 +61,14 @@ func test_buttons_do_not_overlap() -> void:
 			)
 			var needed: float = (a.texture_normal.get_size().x + b.texture_normal.get_size().x) / 2.0
 			assert_gte(gap, needed, "%s and %s do not overlap" % [actions[i], actions[j]])
+
+
+func test_axe_only_layout_has_two_buttons() -> void:
+	var axe_only: TouchControls = TouchControls.new()
+	axe_only.always_show = true
+	add_child_autofree(axe_only)
+	assert_null(axe_only.button_for(&"fire"), "no FIRE button without the pistol")
+	assert_null(axe_only.button_for(&"reload"), "no LOAD button either")
+	var axe: TouchScreenButton = axe_only.button_for(&"melee")
+	assert_eq(axe.texture_normal.get_size().x, axe_only.fire_button_size, "the axe gets the big button")
+	assert_not_null(axe_only.button_for(&"heal"))
