@@ -412,7 +412,10 @@ moved to the start of Phase 5 (decision 22). Phase 0 now ends when groups 0.1 to
 
 **Still open**
 
-- The workflow is untested until its first run. If it fails, bring the log to the agent.
+- Update, same day: the owner switched Pages on and the work was merged into `main`. The
+  workflow run succeeded, and the page at `https://chaoticemperor.github.io/supreme-carnival/`
+  was opened in a headless browser: the scene and both label lines show. Not yet seen on
+  the phone's own browser.
 - The repository is public although the plan asks for a private remote (risk 18).
 
 **Suggested commit message:** `Add a web test build: preset, export script, tests and a GitHub Pages workflow`
