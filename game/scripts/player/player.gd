@@ -2,8 +2,11 @@ class_name Player
 extends CharacterBody3D
 ## The player: a capsule that runs around on the ground.
 ##
-## The scene file holds only this node. The collision capsule and the grey
-## placeholder mesh are built here in code (rule 15: grey shapes until phase 2).
+## The scene file holds only this node. The collision capsule, the grey
+## placeholder mesh, the health and the weapons are built here in code
+## (rule 15: grey shapes until phase 2).
+
+signal died
 
 ## Top running speed, in metres per second.
 @export_range(0.0, 20.0, 0.1, "suffix:m/s") var move_speed: float = 6.0
@@ -16,16 +19,32 @@ extends CharacterBody3D
 @export_range(0.1, 2.0, 0.05, "suffix:m") var body_radius: float = 0.4
 @export_range(0.5, 3.0, 0.05, "suffix:m") var body_height: float = 1.8
 @export var body_colour: Color = Color(0.75, 0.75, 0.8)
+@export_range(1.0, 1000.0, 1.0) var max_health: float = 100.0
+## After a shot the body keeps facing the target for this long before it turns to run.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var face_hold_time: float = 0.35
+
+var health: HealthComponent
+var combat: PlayerCombat
 
 var _body: Node3D
+var _face_hold_left: float = 0.0
 
 
 func _ready() -> void:
 	_build_body()
+	health = HealthComponent.new()
+	health.max_health = max_health
+	add_child(health)
+	health.died.connect(died.emit)
+	combat = PlayerCombat.new()
+	combat.name = "Combat"
+	add_child(combat)
 
 
 func _physics_process(delta: float) -> void:
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if is_dead():
+		input = Vector2.ZERO
 	var flat: Vector3 = next_flat_velocity(velocity, input, move_speed, acceleration, delta)
 	velocity.x = flat.x
 	velocity.z = flat.z
@@ -47,7 +66,27 @@ static func next_flat_velocity(
 	return flat.move_toward(wanted, accel * delta)
 
 
+func is_dead() -> bool:
+	return health != null and health.is_dead()
+
+
+## The direction the body points, flat on the ground.
+func facing() -> Vector3:
+	return Vector3(-sin(_body.rotation.y), 0.0, -cos(_body.rotation.y))
+
+
+## Turns the body at once (for aiming) and holds that for a moment.
+func face(direction: Vector3) -> void:
+	if Vector2(direction.x, direction.z).length() < 0.01:
+		return
+	_body.rotation.y = atan2(-direction.x, -direction.z)
+	_face_hold_left = face_hold_time
+
+
 func _face_movement(delta: float) -> void:
+	_face_hold_left = maxf(_face_hold_left - delta, 0.0)
+	if _face_hold_left > 0.0:
+		return
 	var flat: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 	if flat.length() < 0.1:
 		return

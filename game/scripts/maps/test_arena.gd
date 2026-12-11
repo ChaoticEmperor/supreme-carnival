@@ -1,10 +1,13 @@
 extends Node3D
 ## Grey test arena for the prototype: flat ground, walls, box obstacles, the
-## player, the follow camera and the touch controls. Everything is built in code.
+## player, the follow camera, the touch controls, the display and the director
+## that keeps one zombie in play. Everything is built in code.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const FollowCameraScript: GDScript = preload("res://scripts/camera/follow_camera.gd")
 const TouchControlsScript: GDScript = preload("res://scripts/ui/touch_controls.gd")
+const HudScript: GDScript = preload("res://scripts/ui/hud.gd")
+const DirectorScript: GDScript = preload("res://scripts/maps/prototype_director.gd")
 
 ## Length of each side of the square arena.
 @export_range(10.0, 400.0, 1.0, "suffix:m") var arena_size: float = 100.0
@@ -23,6 +26,8 @@ const TouchControlsScript: GDScript = preload("res://scripts/ui/touch_controls.g
 var player: Player
 var camera: FollowCamera
 var touch_controls: TouchControls
+var hud: Hud
+var director: PrototypeDirector
 
 
 func _ready() -> void:
@@ -40,6 +45,13 @@ func _ready() -> void:
 	touch_controls = TouchControlsScript.new()
 	touch_controls.name = "TouchControls"
 	add_child(touch_controls)
+	hud = HudScript.new()
+	hud.name = "Hud"
+	add_child(hud)
+	director = DirectorScript.new()
+	director.name = "Director"
+	add_child(director)
+	director.start(player, hud)
 
 
 ## Where the obstacles go: position (centre of the base) and size for each one.

@@ -488,6 +488,49 @@ sizes are all numbers that can be changed). Tasks stay unticked until the M1 rev
 
 ---
 
+## 11 December 2026: Group 1.2, combat (agent tasks), and the M1 hand-over
+
+**What was done**
+
+- `HealthComponent` with `damaged`, `healed` and `died` signals, used by the player and the
+  zombie.
+- Hitscan pistol: 12 rounds, 48 spare, 1.4 second reload, a short white shot line. It
+  reloads by itself when fired empty.
+- Aim assist: the nearest zombie that can be seen, inside a 30 degree cone and 15 metres.
+  Walls block it. It has an on/off switch for the settings screen later.
+- Melee: 120 degree arc, 2 metre reach, knockback, 0.6 second cooldown.
+- One placeholder zombie (green capsule): walks straight at the player, attacks when close,
+  dies. A new one appears 1.5 seconds after a kill.
+- The player can die: "YOU DIED" shows and the arena restarts after 3 seconds.
+- A small display: health and ammunition, top left.
+- 37 new tests (103 in all), covering damage, ammo and reload states, health limits, aim,
+  melee, the zombie and death. Checked in a headless browser with a simulated finger on FIRE.
+
+**One thing found while testing:** GUT crashed the whole test run when a test waited on a
+signal of a zombie that was freed during the wait. The game itself was fine. The test now
+connects to the signal directly.
+
+**Milestone M1 hand-over (Move and fight).** For the owner to try, on the web page or with
+the new `.apk`:
+
+1. Run around with the left thumb. Is the speed right? Is the camera too near or too far?
+2. A green zombie walks at you. Face it by running towards it, then hold FIRE. Does it die
+   in three shots? Does the ammunition count go down, and does it reload at zero?
+3. Let the zombie reach you. Health should drop by 10 a second, and at 0 "YOU DIED" shows.
+4. Press HIT next to a zombie: it should be pushed back and die on the second hit.
+5. Are the buttons the right size and in the right place for your thumbs?
+
+**Could not be checked here:** how the controls feel in the hand, and the real frame rate.
+
+**A question for the review:** on the phone there is no aim stick, so the player aims by
+running towards a zombie, and the 30 degree cone is narrow. If shooting feels fiddly, the
+cone can be widened, or aim assist can pick the nearest zombie in any direction. Both are
+one-number changes.
+
+**Suggested commit message:** `Add combat: health, pistol, aim assist, melee, a zombie, player death and a display`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

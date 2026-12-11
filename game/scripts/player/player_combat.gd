@@ -1,0 +1,71 @@
+class_name PlayerCombat
+extends Node3D
+## The player's fighting: reads the fire, melee, reload and aim inputs, picks a
+## target with aim assist, and uses the pistol and the melee swing.
+## It is a child of the Player and sits at the height the shots leave from.
+
+## Aim at the nearest visible zombie in front. The settings screen will switch this.
+@export var aim_assist_enabled: bool = true
+@export_range(1.0, 180.0, 1.0, "degrees") var aim_cone_degrees: float = 30.0
+@export_range(1.0, 60.0, 0.5, "suffix:m") var aim_range: float = 15.0
+## Height the shots leave from, and the height on a zombie that is aimed at.
+@export_range(0.2, 2.0, 0.05, "suffix:m") var muzzle_height: float = 1.1
+## The aim stick is ignored below this tilt.
+@export_range(0.0, 1.0, 0.05) var aim_stick_threshold: float = 0.3
+
+var pistol: Pistol
+var melee: Melee
+
+var _player: Player
+
+
+func _ready() -> void:
+	_player = get_parent() as Player
+	position.y = muzzle_height
+	pistol = Pistol.new()
+	pistol.name = "Pistol"
+	add_child(pistol)
+	melee = Melee.new()
+	melee.name = "Melee"
+	add_child(melee)
+
+
+func _physics_process(_delta: float) -> void:
+	if _player == null or _player.is_dead():
+		return
+	var stick: Vector2 = Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+	if stick.length() > aim_stick_threshold:
+		_player.face(Vector3(stick.x, 0.0, stick.y))
+	if Input.is_action_pressed("fire"):
+		var direction: Vector3 = aim_direction()
+		_player.face(direction)
+		pistol.fire(direction, _player)
+	if Input.is_action_just_pressed("melee"):
+		melee.swing(_player.facing(), _player)
+	if Input.is_action_just_pressed("reload"):
+		pistol.reload()
+
+
+## Where a shot goes now: at the chosen zombie, or straight ahead if there is none.
+func aim_direction() -> Vector3:
+	var forward: Vector3 = _player.facing()
+	if not aim_assist_enabled:
+		return forward
+	var seen: Array[Vector3] = []
+	for node: Node in get_tree().get_nodes_in_group(Zombie.GROUP):
+		var zombie: Node3D = node as Node3D
+		if zombie != null and _can_see(zombie):
+			seen.append(zombie.global_position + Vector3.UP * muzzle_height)
+	var index: int = AimAssist.pick_target(global_position, forward, seen, aim_cone_degrees, aim_range)
+	if index < 0:
+		return forward
+	return (seen[index] - global_position).normalized()
+
+
+## True if nothing solid stands between the muzzle and the zombie.
+func _can_see(zombie: Node3D) -> bool:
+	var to: Vector3 = zombie.global_position + Vector3.UP * muzzle_height
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(global_position, to)
+	query.exclude = [_player.get_rid()]
+	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	return result.is_empty() or result["collider"] == zombie
