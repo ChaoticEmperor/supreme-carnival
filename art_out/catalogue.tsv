@@ -1,6 +1,6 @@
 bld_house_small_a	492	7.00 x 5.00 x 5.20
-chr_player_base	240	0.70 x 0.48 x 1.79
-chr_zombie_base	228	0.70 x 0.35 x 1.79
+chr_player_base	2054	0.92 x 0.72 x 1.84
+chr_zombie_base	1732	0.92 x 0.45 x 1.80
 kit_wall_2m_a	12	2.00 x 0.20 x 2.80
 kit_wall_4m_a	12	4.00 x 0.20 x 2.80
 kit_wall_door_a	68	2.00 x 0.26 x 2.80

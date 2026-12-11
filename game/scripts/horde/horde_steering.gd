@@ -13,7 +13,8 @@ static func wanted_velocity(
 	var to_goal: Vector3 = Vector3(goal.x - here.x, 0.0, goal.z - here.z)
 	var distance: float = to_goal.length()
 	var way: Vector3 = Vector3.ZERO
-	if distance <= horde.attack_range * 0.8:
+	if distance <= horde.attack_range * 0.8 or horde.since_attack[index] < horde.attack_windup:
+		# Close enough, or winding up for a blow: stand, but still make room for the others.
 		way = Vector3.ZERO
 	elif distance <= DIRECT_DISTANCE:
 		way = to_goal / distance
@@ -57,8 +58,7 @@ static func move(horde: HordeManager, index: int, goal: Vector3, delta: float) -
 	if victim == null or victim.is_dead():
 		return
 	if before < horde.attack_windup:
-		# Winding up: the zombie stands still, and the blow lands only if the target stayed close.
-		horde.velocities[index] = Vector3.ZERO
+		# Winding up: the blow lands only if the target stayed close.
 		if horde.since_attack[index] >= horde.attack_windup and gap <= horde.attack_hit_range:
 			victim.take_damage(horde.attack_damage)
 	elif horde.attack_left[index] <= 0.0 and gap <= horde.attack_range:

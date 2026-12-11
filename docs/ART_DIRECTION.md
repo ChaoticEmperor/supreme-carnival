@@ -50,3 +50,21 @@ asset pack is reproduced.
   three pictures were given. They stay with the owner.
 - Shadow quality matters more than the plan assumed, because the look leans on long
   shadows. That costs frame time on a phone, so it is checked at gate 1 and gate 2.
+
+## Characters: the standard the owner set on 11 December 2026
+
+The owner showed two more pictures (a sheet of chunky faceted knights, and a folded-paper
+figure) and asked for characters "to this standard". Taken from them, as style only; neither
+design is copied:
+
+- **Chunky proportions.** A big head, wide shoulders over a narrow waist, short thick legs,
+  heavy forearms and boots. It reads from the high camera.
+- **Facets, not boxes.** Every part tapers and has cut corners, and is shaded flat, so each
+  facet catches the light differently.
+- **Layered pieces in their own colours.** A cap, a belt with a pouch, a pack with a bedroll:
+  separate parts that hang from a bone.
+- **No face.** As in both pictures.
+
+How it is built: `art_src/lib/character.sculta` lofts each part through a few eight-cornered
+rings. The price is triangles: about 1,700 for a zombie and 2,300 for the player, where the
+box figures had under 200.

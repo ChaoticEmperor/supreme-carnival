@@ -1,9 +1,9 @@
 # chr_player_base: the survivor the player controls. Spec: art_src/specs/chr_player_base.md
-# The body comes from art_src/lib/character.sculta; this file chooses the colours and adds a pack.
+# The body comes from art_src/lib/character.sculta; this file chooses the colours and adds a pack, a belt and a cap.
 
 chr_player_base_mesh_hips = chr_hips(pal_cloth_blue())
 chr_player_base_mesh_chest = chr_chest(pal_leaf_rust())
-chr_player_base_mesh_head = chr_head(pal_skin(), pal_warning())
+chr_player_base_mesh_head = chr_head(pal_skin(), pal_hair())
 chr_player_base_mesh_left_upper_arm = chr_upper_arm(1, pal_leaf_rust())
 chr_player_base_mesh_right_upper_arm = chr_upper_arm(-1, pal_leaf_rust())
 chr_player_base_mesh_left_lower_arm = chr_lower_arm(1, pal_skin())
@@ -13,3 +13,5 @@ chr_player_base_mesh_right_upper_leg = chr_upper_leg(-1, pal_cloth_blue())
 chr_player_base_mesh_left_lower_leg = chr_lower_leg(1, pal_wood_dark())
 chr_player_base_mesh_right_lower_leg = chr_lower_leg(-1, pal_wood_dark())
 chr_player_base_mesh_backpack = chr_backpack(pal_cloth_green())
+chr_player_base_mesh_belt = chr_belt(pal_wood_dark())
+chr_player_base_mesh_hat = chr_hat(pal_warning())

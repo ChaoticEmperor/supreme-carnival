@@ -962,6 +962,38 @@ Say whether the player is easy to find among zombies, and whether the run looks 
 
 ---
 
+## 11 December 2026: Characters rebuilt to the owner's new standard (build 24)
+
+The owner sent two reference pictures and asked: "Can we design our character to this
+standards". Yes; `docs/ART_DIRECTION.md` has a new section saying what was taken from them.
+
+- `art_src/lib/character.sculta` rewritten: every body part is now a loft through
+  eight-cornered rings (tapered, cut corners, flat shading), with chunkier proportions. The
+  joints moved (hips 0.80 m, neck 1.36 m), so the body is the same 1.8 m tall with a bigger head.
+- The player gained a cap, a belt with a pouch, and a bedroll on the pack (14 parts).
+- The zombie uses the same new body, in its old colours, with no extras yet.
+- Zombie steering: a zombie winding up no longer freezes; it stops approaching but still
+  makes room for others (a crowd test failed once with the freeze).
+- Specs: zombie 0.92 x 0.45 x 1.80 m, up to 2,000 triangles; player 0.92 x 0.72 x 1.84 m, up
+  to 2,500.
+
+**Checked:** asset build passes (9 models valid). `tools/run_tests.sh` passes twice, 170
+tests. Looked at the previews and the contact sheets; two rounds on the player (the first
+had a bald head with a yellow disc).
+
+**Not checked, and it matters:** a zombie now has about 1,700 triangles where it had under
+200. Fifty of them are about 87,000 triangles, drawn twice with shadows. Gate 2 was passed
+with the old model, so **the soak test has to be repeated on the phone with build 24**. If
+it drops, the zombies can use six-cornered rings.
+
+**Owner's test steps:** reload until `build 24`. Look at the player and the zombies. Open
+the asset catalogue (`/assets/` on the web page) to turn the models round. Press SOAK TEST
+and report FPS.
+
+**Suggested commit message:** `Characters rebuilt as faceted, chunky figures with layered pieces`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

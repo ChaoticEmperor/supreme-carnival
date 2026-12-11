@@ -14,7 +14,7 @@ which is +Z in Godot.
 Written by the agent on 11 December 2026.
 
 ```
-size: 0.72 x 0.36 x 1.82
+size: 0.92 x 0.45 x 1.80
 size_tolerance: 0.06
-tris_max: 1500
+tris_max: 2000
 ```
