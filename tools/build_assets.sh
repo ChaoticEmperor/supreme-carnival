@@ -215,6 +215,14 @@ done
 # <character>_<clip>.json, where the character model is chr_<character>_base.
 if command -v xvfb-run >/dev/null 2>&1 && . tools/godot_env.sh 2>/dev/null; then
   "$GODOT" --headless --path game --import > /dev/null 2>&1
+  # Four views of every game model, drawn by the game's engine (what the catalogue shows).
+  for name in ${built_names[@]+"${built_names[@]}"}; do
+    [ -f "game/assets/models/$name.glb" ] || continue
+    xvfb-run -a -s "-screen 0 1024x1024x24" "$GODOT" --path game --rendering-driver opengl3 \
+        --resolution 1024x1024 -s "$PWD/tools/render_views.gd" -- \
+        "res://assets/models/$name.glb" "$PWD/art_out/${name}_views.png" \
+        2>&1 | grep -q "views .*: OK" || echo "  NOTE  the game-engine views of $name could not be drawn." >&2
+  done
   for table in art_src/anim/*.json; do
     clip="$(basename "$table" .json)"
     model="chr_${clip%%_*}_base"

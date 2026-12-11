@@ -90,15 +90,23 @@ HEAD
 		fi
 		kind="game model"
 		case "$name" in ref_*) kind="reference sheet, not in the game" ;; esac
+		# The game engine's own picture where there is one; Sculta's preview otherwise.
+		views="$name.png"
+		views_note="Sculta's preview (this model is not in the game)"
+		if [ -f "art_out/${name}_views.png" ]; then
+			views="${name}_views.png"
+			views_note="drawn by the game engine: front, right side, top, three-quarter"
+		fi
 		cat <<CARD
 <div class="card">
 <h2>$name</h2>
 <div class="views">
-<img src="$name.png" alt="Four views of $name" loading="lazy">
+<img src="$views" alt="Four views of $name, $views_note" loading="lazy">
 <model-viewer src="view/$name.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="$name, turnable"></model-viewer>
 </div>
 <dl>
 <dt>Kind</dt><dd>$kind</dd>
+<dt>Left picture</dt><dd>$views_note</dd>
 <dt>Triangles</dt><dd>$tris</dd>
 <dt>Size</dt><dd>$size m</dd>
 <dt>Revisions</dt><dd>$changes</dd>

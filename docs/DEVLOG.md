@@ -1042,6 +1042,31 @@ again, among the pines in the new light.
 
 ---
 
+## 11 December 2026: The catalogue's four views are drawn by the game engine (build 27)
+
+The owner asked why the four small views and the turnable 3D view of a model look different.
+They came from two different programs (Sculta's preview and Google's model viewer), neither
+of them the game. On the owner's "Yes, do that":
+
+- `tools/render_views.gd` (new) draws front, right side, top and three-quarter views of a
+  model with Godot, through the game's own import and colours.
+- `tools/build_assets.sh` runs it for every game model and writes `art_out/<name>_views.png`.
+- The catalogue shows that picture and says so. `ref_palette` is not a game model and keeps
+  Sculta's preview. Sculta's preview is still made for every model (rule 17).
+
+The turnable 3D view is unchanged and still has the browser viewer's own light and colours.
+
+**Checked:** asset build passes (11 models valid, 10 view pictures); looked at the player's
+and the house's pictures (the first round's three-quarter view leaned over; fixed).
+`tools/run_tests.sh` passes, 170 tests. The game itself did not change.
+
+**Owner's test steps:** open the asset catalogue (`/assets/` on the web page) once the page
+has rebuilt; the left picture of each model now matches the animation strips below it.
+
+**Suggested commit message:** `Catalogue: four views drawn by the game engine`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
