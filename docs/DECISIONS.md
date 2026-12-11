@@ -219,3 +219,18 @@ the npm build, say so in the devlog entry.
   top of their range (10) and props as 29, which is what the list names.
 
 Still open: where the validator and the preview script live (see decision 17).
+
+### 20. An asset catalogue page with `<model-viewer>` (owner, 11 December 2026)
+
+The owner wants to see every asset, every time, and how many revisions each one went
+through. Phase 2 (group 2.1) gets a new task: `tools/build_assets.sh` writes one HTML page
+that lists every asset with its picture, triangle count, and revision count and dates from
+Git. Google's `<model-viewer>` (Apache 2.0) lets each model be turned in the browser.
+
+The owner approved `<model-viewer>`. It is a viewing tool, not a Godot plugin and not a game
+asset, so rules 12 and 14 are not touched: nothing from it ships in the game. Two things to
+settle when the task is built: the exact viewer version (to be locked in `docs/VERSIONS.md`),
+and whether its file is kept in the repository or loaded from the internet. Self-hosted
+asset libraries (Modelibr, Manyfold) were looked at and judged too heavy for one person.
+
+Nothing is built now: there are no assets before Phase 2.

@@ -319,6 +319,19 @@ written (a fresh clone) can only be done after these changes are pushed.
 
 ---
 
+## 11 December 2026: Asset catalogue added to the plan
+
+**What was done:** the owner asked to see all assets and their revisions at any time. The
+plan has a new Phase 2 task and a new shared-script bullet for an asset catalogue page with
+`<model-viewer>` (decision 20). Nothing was built; there are no assets yet.
+
+**How to test:** read the "(added)" asset catalogue lines in `docs/PLAN.md`, under "Shared
+scripts" and group 2.1.
+
+**Suggested commit message:** `Plan: add an asset catalogue page with model-viewer to Phase 2`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
