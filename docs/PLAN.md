@@ -293,7 +293,7 @@ Two problems decide whether the game ships: animating characters without any ani
 | Day and night lighting on mobile | Fully real-time: one sun or moon light animated by a script, short shadow range, ambient and fog colours blended over time, emissive windows and fires | A "Low" graphics setting with all shadows off |
 | Shader stutter on first use | Spawn every effect once off screen behind the loading screen | Fewer effect types |
 | Sound with no sample packs | Synth generators for guns and interface sounds, your own recordings for footsteps, cloth, paper, and zombie groans | Simpler, fewer sounds with more variation in pitch |
-| Play Store release steps | Open the account and recruit testers in phase 0; follow the phase 5 checklist | None; the waiting period is fixed |
+| Play Store release steps | Open the account and recruit testers during phase 4 (the plan first said phase 0); follow the phase 5 checklist | None; the waiting period is fixed |
 | Terrain for later maps | Heightmap meshes built by script in Sculta (its `sheet` shape takes a grid of heights), split into 25 to 50 metre chunks with simple collision | Flatter maps with cliffs as separate pieces |
 | One-time unlock (first expansion) | One non-consumable product through the official [Godot Google Play Billing plugin](https://github.com/godotengine/godot-google-play-billing/releases), with purchases queried at startup and acknowledged on purchase | Release the expansion free and add the purchase in a later update |
 
