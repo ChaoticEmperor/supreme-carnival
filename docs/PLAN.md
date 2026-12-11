@@ -166,7 +166,7 @@ Six phases take version 1 from an empty repository to a Play Store release, and 
 
 | Phase | What happens | Done when | Rough time |
 | --- | --- | --- | --- |
-| 0. Tooling, pipeline, accounts | Tools installed, repository and agent files set up, Android export working, Play account opened, testers recruited | A blank scene runs on the phone, Claude builds a cube with Sculta, the Play account is verified, and 15 testers are named | 2 to 3 weeks |
+| 0. Tooling, pipeline, accounts | Tools installed, repository and agent files set up, Android export working | A blank scene runs on the phone and Claude builds a cube with Sculta. (The Play account and testers moved to Phase 5 on 11 December 2026, at the owner's request) | 2 to 3 weeks |
 | 1. Grey-box prototype | Player, combat, horde, and the day and night loop, all with primitive shapes | **Gate 1:** 50 capsule zombies hold 30 frames per second for 5 minutes on the test phone, and a full three-night run can be won and lost | 4 to 8 weeks |
 | 2. Asset pipeline proof | Shared asset library, validator, and preview renders; one crate, one house, and one animated zombie taken from script to phone | **Gate 2:** 50 animated zombie models hold 30 frames per second on the test phone | 3 to 5 weeks |
 | 3. Version 1 content | All characters, animations, village pieces, effects, sound, and music | The full village holds 30 frames per second during a night horde, and no zombie gets stuck in 20 test runs | 8 to 14 weeks |
@@ -175,7 +175,7 @@ Six phases take version 1 from an empty repository to a Play Store release, and 
 
 The times are rough estimates for 10 to 15 hours a week, which puts version 1 at about 6 to 10 months.
 
-A new personal Play Console account needs [12 testers opted in for 14 continuous days](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) before production access, so tester recruitment starts in phase 0.
+A new personal Play Console account needs [12 testers opted in for 14 continuous days](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) before production access. The plan first started tester recruitment in phase 0; the owner moved it to Phase 5 on 11 December 2026, so allow at least three extra weeks there for the account check and the 14-day test.
 
 **After version 1**
 
@@ -354,14 +354,6 @@ Done when: on a fresh clone, `tools/build_assets.sh` and `tools/run_tests.sh` su
 
 Done when: the empty scene runs on the phone at the display's full frame rate.
 
-**0.4 Accounts and testers**
-
-- [ ] \[H\] Create a personal Google Play developer account, pay the 25 US dollar fee, and complete identity verification
-- [ ] \[H\] Recruit 15 to 20 people willing to stay opted in to a closed test for 14 days
-- [ ] \[H\] Choose a working title and search the Play Store, trademark databases, and the web for clashes
-
-Done when: the account is verified and at least 15 testers have agreed by name.
-
 ### Phase 1: Grey-box prototype
 
 **1.1 Player and camera**
@@ -533,6 +525,14 @@ Done when: every screen is usable on the three aspect ratios with no clipped or 
 Done when: a stranger installs the game and finishes or fails a run with no help.
 
 ### Phase 5: Play Store release
+
+**Accounts and testers** (moved here from Phase 0 on 11 December 2026, at the owner's request; until then the owner and the agent test the game themselves)
+
+- [ ] \[H\] Create a personal Google Play developer account, pay the 25 US dollar fee, and complete identity verification
+- [ ] \[H\] Recruit 15 to 20 people willing to stay opted in to a closed test for 14 days
+- [ ] \[H\] Choose a working title and search the Play Store, trademark databases, and the web for clashes
+
+Done when: the account is verified and at least 15 testers have agreed by name. Start these three tasks during Phase 4: they take weeks and need no finished game.
 
 - [ ] \[A\] Release export: app bundle, release keystore read from environment variables, version code and name scheme
 - [ ] \[H\] Create the app in Play Console and enable Play App Signing

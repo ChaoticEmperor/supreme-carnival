@@ -345,6 +345,17 @@ name these. Nothing was built.
 
 ---
 
+## 11 December 2026: Play account and testers moved to Phase 5
+
+**What was done:** at the owner's request, group 0.4 (Play account, testers, working title)
+moved to the start of Phase 5 (decision 22). Phase 0 now ends when groups 0.1 to 0.3 are done.
+
+**How to test:** read the Phase 0 and Phase 5 checklists in `docs/PLAN.md`.
+
+**Suggested commit message:** `Plan: move the Play account and testers to Phase 5`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
@@ -357,4 +368,4 @@ Phase 0 is **not** finished, so Phase 1 must not start. Still open, all for the 
 - **0.2** Read `CLAUDE.md`; confirm the remote is private; set up the weekly backup.
 - **0.3** Get the test phone, install the Android tools, create the upload keystore, build the
   `.apk` and run it on the phone.
-- **0.4** Open the Play developer account, recruit 15 to 20 testers, choose a working title.
+- (0.4, the Play account and testers, moved to Phase 5 on 11 December 2026.)

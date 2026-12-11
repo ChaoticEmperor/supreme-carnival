@@ -247,3 +247,11 @@ no Python now.
   the contact sheets from the game camera; it needs a screen or a virtual display.
 
 Both are written in Phase 2, group 2.1. Nothing is built now.
+
+### 22. Play account and testers moved from Phase 0 to Phase 5 (owner, 11 December 2026)
+
+The owner does not want to open the Play account or recruit testers yet. Until release the
+owner and the agent test the game themselves. Group 0.4 moved to the start of Phase 5, so it
+no longer blocks Phase 1. The cost: Google checks a new account and then wants 12 testers
+for 14 days, so Phase 5 takes at least three weeks longer unless these tasks start during
+Phase 4.
