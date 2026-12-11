@@ -457,6 +457,37 @@ The agent goes on with milestone M1 (groups 1.1 and 1.2) meanwhile, and stops th
 
 ---
 
+## 11 December 2026: Group 1.1, player and camera (agent tasks)
+
+**What was done**
+
+- `Player` scene: a `CharacterBody3D` with a capsule and a grey placeholder body, built in
+  code. Speed, acceleration, gravity and turn speed are exported numbers.
+- Input actions (move, aim, fire, melee, reload, heal, pause) for keyboard, mouse and
+  gamepad, registered in code by the autoload `InputSetup`.
+- Follow camera: angled top-down, smooth, with a `shake()` function.
+- Touch controls: Godot's `VirtualJoystick` in dynamic mode on the left half; FIRE, HIT,
+  LOAD and HEAL buttons on the right. They show only on touch devices. The buttons do
+  nothing yet; combat is group 1.2.
+- Grey test arena, 100 by 100 metres, with walls and 60 box obstacles from a fixed seed. It
+  is now the main scene. The Phase 0 label scene is still in the project.
+- 29 new tests (66 in all). Checked in a headless browser with a simulated finger: the
+  joystick appears under the touch and the player runs and stops at an obstacle.
+
+**How to test (at the M1 review)**
+
+1. Open the web page on the phone, or install the newest `.apk`.
+2. Put a thumb anywhere on the left half and drag: the capsule runs that way, the camera
+   follows, and obstacles and walls stop it.
+3. On a computer: W, A, S, D or the arrow keys, or a gamepad's left stick.
+
+**Still open:** the feel of the controls on a real phone (speed, camera distance, button
+sizes are all numbers that can be changed). Tasks stay unticked until the M1 review.
+
+**Suggested commit message:** `Add the player, input actions, follow camera, touch controls and the grey test arena`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
