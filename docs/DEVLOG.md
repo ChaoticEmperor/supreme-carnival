@@ -994,6 +994,33 @@ and report FPS.
 
 ---
 
+## 11 December 2026: Folded-paper look, first pine and rock, warm low sun (build 25)
+
+The owner's second request of the day on the look (`docs/ART_DIRECTION.md`, last section).
+
+- **Characters:** rings now have six corners with a crease front and back (also about a
+  quarter fewer triangles than build 24). The player wears a flared coat with a pale hem, a
+  short cape with a pale edge, and a pointed cap: 18 parts, 2.02 m to the cap's tip.
+- **New models:** `env_tree_pine_a` (6.4 m, only the trunk blocks) and `env_rock_a`. Both
+  valid. Nine pines and four rocks stand in the test arena.
+- **Light:** the sun is lower and warmer, the ambient cooler, the ground pale and warm.
+
+**Checked:** asset build passes (11 models valid). `tools/run_tests.sh` passes, 170 tests.
+One screenshot of the web build in a headless browser: pale ground, long violet shadows,
+rust pines, the player in coat and cap; no page errors.
+
+**Not checked:** frame rate on the phone (the soak test is still owed since build 24);
+night, dusk and dawn with the new light; white HUD text on the pale ground was not judged
+on a phone. The zombies have the creased body but no paper clothes yet. The houses, crates
+and grey boxes are still in the old look.
+
+**Owner's test steps:** reload until `build 25`. Walk among the pines. Say what is closest
+to what you want and what is furthest. Press SOAK TEST and report the FPS.
+
+**Suggested commit message:** `Folded-paper characters, a pine and a rock, warm low sun`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

@@ -1,20 +1,21 @@
 class_name DayNightLight
 extends Node3D
-## Placeholder day and night lighting: one sun that swings across the sky and
-## turns into a dim moon, and an ambient colour that blends with the time of day.
+## Day and night lighting: one low, warm sun that throws long shadows and turns into
+## a dim moon, and a cooler ambient colour that fills the shaded sides
+## (docs/ART_DIRECTION.md, "Colour and light").
 
-@export var day_colour: Color = Color(1.0, 0.96, 0.88)
+@export var day_colour: Color = Color(1.0, 0.86, 0.72)
 @export var dusk_colour: Color = Color(1.0, 0.55, 0.3)
 @export var night_colour: Color = Color(0.35, 0.45, 0.75)
-@export_range(0.0, 4.0, 0.05) var day_energy: float = 1.2
+@export_range(0.0, 4.0, 0.05) var day_energy: float = 1.35
 @export_range(0.0, 4.0, 0.05) var night_energy: float = 0.45
-@export var day_ambient: Color = Color(0.42, 0.45, 0.5)
+@export var day_ambient: Color = Color(0.52, 0.5, 0.62)
 @export var night_ambient: Color = Color(0.2, 0.24, 0.36)
 @export var day_sky: Color = Color(0.45, 0.6, 0.75)
 @export var night_sky: Color = Color(0.02, 0.03, 0.07)
 ## The sun's height above the horizon at midday and at the start and end of the day.
-@export_range(5.0, 90.0, 1.0, "degrees") var noon_height: float = 60.0
-@export_range(5.0, 90.0, 1.0, "degrees") var low_height: float = 22.0
+@export_range(5.0, 90.0, 1.0, "degrees") var noon_height: float = 34.0
+@export_range(5.0, 90.0, 1.0, "degrees") var low_height: float = 16.0
 ## How quickly the light follows a change, so that phases blend instead of jumping.
 @export_range(0.1, 20.0, 0.1) var blend_speed: float = 1.5
 
@@ -23,7 +24,7 @@ var environment: Environment
 
 var _darkness: float = 0.0
 var _warmth: float = 0.0
-var _height: float = 60.0
+var _height: float = 34.0
 
 
 func _ready() -> void:

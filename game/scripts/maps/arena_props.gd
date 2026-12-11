@@ -1,11 +1,13 @@
 class_name ArenaProps
 extends Node3D
-## Puts the first real models into the grey test arena (two houses and some
-## crates) and reports the ground each one covers, so that the grey boxes and the
+## Puts the first real models into the grey test arena (two houses, crates,
+## pines and rocks) and reports the ground each one covers, so that the grey boxes and the
 ## zombies keep clear of them.
 
 const HOUSE: PackedScene = preload("res://assets/models/bld_house_small_a.glb")
 const CRATE: PackedScene = preload("res://assets/models/prop_crate_a.glb")
+const PINE: PackedScene = preload("res://assets/models/env_tree_pine_a.glb")
+const ROCK: PackedScene = preload("res://assets/models/env_rock_a.glb")
 
 ## Where the models stand: the model, its position, and its turn in degrees.
 const LAYOUT: Array[Array] = [
@@ -17,6 +19,19 @@ const LAYOUT: Array[Array] = [
 	[CRATE, Vector3(8.5, 0.0, 3.0), 20.0],
 	[CRATE, Vector3(9.0, 0.0, 12.0), 0.0],
 	[CRATE, Vector3(4.0, 0.0, -9.0), 35.0],
+	[PINE, Vector3(-3.0, 0.0, -13.0), 0.0],
+	[PINE, Vector3(2.5, 0.0, -15.0), 40.0],
+	[PINE, Vector3(-16.0, 0.0, 2.0), 15.0],
+	[PINE, Vector3(-14.0, 0.0, 6.5), 70.0],
+	[PINE, Vector3(-7.0, 0.0, 9.0), 25.0],
+	[PINE, Vector3(5.0, 0.0, 14.0), 55.0],
+	[PINE, Vector3(16.0, 0.0, -6.0), 10.0],
+	[PINE, Vector3(9.0, 0.0, -4.0), 80.0],
+	[PINE, Vector3(-2.0, 0.0, 5.5), 35.0],
+	[ROCK, Vector3(-9.0, 0.0, 3.0), 20.0],
+	[ROCK, Vector3(6.5, 0.0, -12.0), 110.0],
+	[ROCK, Vector3(1.5, 0.0, 9.5), 200.0],
+	[ROCK, Vector3(15.0, 0.0, -1.0), 60.0],
 ]
 
 var footprints: Array[AABB] = []

@@ -20,7 +20,7 @@ const DirectorScript: GDScript = preload("res://scripts/maps/run_director.gd")
 @export var obstacle_max_size: Vector3 = Vector3(6.0, 3.0, 6.0)
 ## The same seed always gives the same arena.
 @export var layout_seed: int = 20261211
-@export var ground_colour: Color = Color(0.36, 0.38, 0.36)
+@export var ground_colour: Color = Color(0.74, 0.69, 0.66)
 @export var obstacle_colour: Color = Color(0.55, 0.55, 0.58)
 
 var player: Player

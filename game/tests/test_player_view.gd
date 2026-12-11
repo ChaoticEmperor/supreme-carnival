@@ -23,11 +23,11 @@ func after_each() -> void:
 	Input.action_release("move_right")
 
 
-func test_the_model_has_fourteen_parts_and_the_pack_hangs_from_the_chest() -> void:
+func test_the_model_has_eighteen_parts_and_the_pack_hangs_from_the_chest() -> void:
 	var rig: PartRig = _player.view.rig
-	assert_eq(rig.bones.size(), 14)
+	assert_eq(rig.bones.size(), 18)
 	assert_eq(rig.parents[rig.bones.find("backpack")], rig.bones.find("chest"))
-	assert_eq(_player.view.get_child_count(), 14, "one drawn part per bone")
+	assert_eq(_player.view.get_child_count(), 18, "one drawn part per bone")
 
 
 func test_it_stands_still_then_runs_then_stands_again() -> void:

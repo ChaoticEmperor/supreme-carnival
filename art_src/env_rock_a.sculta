@@ -1,0 +1,16 @@
+# env_rock_a: a boulder with flat, folded faces. Spec: art_src/specs/env_rock_a.md
+
+rock_w = 1.8
+rock_d = 1.4
+rock_h = 1.2
+
+# Five uneven rings, so no two faces are alike. The top is paler, as if lit.
+_rock = loft([
+  (0, [(0.9, -0.2), (0.5, 0.65), (-0.45, 0.7), (-0.9, 0.1), (-0.55, -0.6), (0.4, -0.7)]),
+  (0.45, [(0.8, 0.0), (0.35, 0.6), (-0.55, 0.55), (-0.8, -0.1), (-0.3, -0.65), (0.55, -0.5)]),
+  (0.9, [(0.5, 0.1), (0.15, 0.45), (-0.45, 0.3), (-0.5, -0.2), (-0.1, -0.45), (0.4, -0.3)]),
+  (rock_h, [(0.2, 0.05), (0.0, 0.2), (-0.25, 0.1), (-0.2, -0.1), (0.0, -0.2), (0.15, -0.1)])
+]) | flat()
+env_rock_a_mesh = paint_top(paint(_rock, pal_stone_dark()), pal_stone())
+
+env_rock_a_colonly = box(1.5, 1.2, rock_h, z0=0)

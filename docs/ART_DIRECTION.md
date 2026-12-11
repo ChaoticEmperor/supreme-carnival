@@ -68,3 +68,17 @@ design is copied:
 How it is built: `art_src/lib/character.sculta` lofts each part through a few eight-cornered
 rings. The price is triangles: about 1,700 for a zombie and 2,300 for the player, where the
 box figures had under 200.
+
+## Folded paper, and the warm low sun (owner, 11 December 2026, second request)
+
+The owner sent the folded-paper figure again with a screenshot of a snowy forest at sunset
+and asked to "make our character and assets to look something like this". Style only.
+
+- **Folded paper.** Parts come to a crease at the front and back (six-cornered rings, not
+  eight). Clothes flare like paper cones: a coat's skirt, a short cape, a pointed cap. A pale
+  band runs along each hem.
+- **Trees** are tall, slender stacks of overlapping six-sided skirts in two rust reds, on a
+  thin trunk (`env_tree_pine_a`). **Rocks** have a few large flat faces (`env_rock_a`).
+- **Light.** A low, warm sun (16 to 34 degrees up) so everything throws a long shadow; a
+  cooler, violet-grey ambient so the shadows are coloured, not black; pale warm ground so
+  the shadows and the characters stand out.

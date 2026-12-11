@@ -2,9 +2,10 @@
 # origin at its joint (set with pivot). A character stands on z = 0 and faces -Y.
 # A generator names the parts <asset>_mesh_<bone> and chooses the colours.
 #
-# The look (docs/ART_DIRECTION.md, "Characters"): chunky and faceted. Every part is a
-# loft through a few eight-cornered rings, so it tapers and catches the light on its
-# facets: a big head, wide shoulders over a narrow waist, heavy forearms and boots.
+# The look (docs/ART_DIRECTION.md, "Characters"): chunky, and folded like paper. Every part
+# is a loft through a few six-cornered rings that come to a point at the front and the
+# back, so a crease runs down the middle of each part and its flat faces catch the light:
+# a big head, wide shoulders over a narrow waist, heavy forearms and boots.
 
 chr_z_hip = 0.80           # height of the hip joints
 chr_z_knee = 0.42
@@ -16,9 +17,10 @@ chr_leg_x = 0.12           # how far each leg is from the middle
 chr_arm_x = 0.36           # how far each arm is from the middle
 chr_overlap = 0.03         # how far parts reach into each other at a joint
 
-# An eight-cornered ring, w wide (X) and d deep (Y), with its corners cut by k,
-# centred on (cx, cy).
-def chr_ring(w, d, k, cx=0, cy=0) = [(cx + w/2 - k, cy - d/2), (cx + w/2, cy - d/2 + k), (cx + w/2, cy + d/2 - k), (cx + w/2 - k, cy + d/2), (cx - w/2 + k, cy + d/2), (cx - w/2, cy + d/2 - k), (cx - w/2, cy - d/2 + k), (cx - w/2 + k, cy - d/2)]
+# A six-cornered ring, w wide (X) and d deep (Y), centred on (cx, cy): a point at the
+# front and at the back, and a flat side left and right. k is how far the side's corners
+# sit back from the points (larger k: sharper crease).
+def chr_ring(w, d, k, cx=0, cy=0) = [(cx, cy - d/2), (cx + w/2, cy - d/2 + k), (cx + w/2, cy + d/2 - k), (cx, cy + d/2), (cx - w/2, cy + d/2 - k), (cx - w/2, cy - d/2 + k)]
 
 # Hips: flares a little towards the belt line.
 def chr_hips(c) = paint(loft([(chr_z_hip - 0.12, chr_ring(0.34, 0.24, 0.07)), (chr_z_hip, chr_ring(0.42, 0.28, 0.07)), (chr_z_waist + 0.02, chr_ring(0.38, 0.26, 0.07))]), c) | flat()
@@ -52,6 +54,18 @@ def chr_backpack(c) = paint(loft([(chr_z_waist + 0.02, chr_ring(0.30, 0.16, 0.05
 # A belt with a pouch on the left hip (hangs from the hips).
 def chr_belt(c) = paint(loft([(chr_z_hip + 0.03, chr_ring(0.45, 0.31, 0.08)), (chr_z_hip + 0.10, chr_ring(0.44, 0.30, 0.08))]) | add(box(0.08, 0.12, 0.13, z0=chr_z_hip - 0.05, at=(0.23, -0.03, 0))), c) | flat()
   | pivot((0, 0, chr_z_hip))
-# A cap with a brim over the eyes (hangs from the head).
-def chr_hat(c) = paint(loft([(chr_z_neck + 0.29, chr_ring(0.48, 0.46, 0.11)), (chr_z_neck + 0.37, chr_ring(0.47, 0.45, 0.11)), (chr_z_neck + 0.48, chr_ring(0.34, 0.32, 0.10))]) | add(box(0.34, 0.16, 0.035, z0=chr_z_neck + 0.29, at=(0, -0.29, 0))), c) | flat()
+# A pointed cap, folded to a tip that leans back, with a peak over the eyes (hangs from the head).
+def chr_hat(c) = paint(loft([(chr_z_neck + 0.28, chr_ring(0.50, 0.62, 0.16, 0, -0.06)), (chr_z_neck + 0.36, chr_ring(0.46, 0.46, 0.11)), (chr_z_neck + 0.50, chr_ring(0.26, 0.26, 0.07, 0, 0.04)), (chr_z_neck + 0.66, chr_ring(0.05, 0.05, 0.015, 0, 0.14))]), c) | flat()
   | pivot((0, 0, chr_z_neck))
+# A coat's skirt that flares from the waist to the knees (hangs from the hips).
+def chr_coat(c) = paint(loft([(chr_z_knee + 0.10, chr_ring(0.74, 0.62, 0.16)), (chr_z_waist + 0.03, chr_ring(0.40, 0.30, 0.08))]), c) | flat()
+  | pivot((0, 0, chr_z_hip))
+# The band round the coat's hem (hangs from the hips).
+def chr_hem(c) = paint(loft([(chr_z_knee + 0.04, chr_ring(0.80, 0.67, 0.17)), (chr_z_knee + 0.11, chr_ring(0.755, 0.635, 0.163))]), c) | flat()
+  | pivot((0, 0, chr_z_hip))
+# A short cape over the shoulders (hangs from the chest).
+def chr_mantle(c) = paint(loft([(chr_z_shoulder - 0.16, chr_ring(0.92, 0.56, 0.14)), (chr_z_neck + 0.04, chr_ring(0.30, 0.26, 0.07))]), c) | flat()
+  | pivot((0, 0, chr_z_waist))
+# The band round the cape's edge (hangs from the chest).
+def chr_mantle_trim(c) = paint(loft([(chr_z_shoulder - 0.21, chr_ring(0.98, 0.60, 0.15)), (chr_z_shoulder - 0.15, chr_ring(0.93, 0.565, 0.141))]), c) | flat()
+  | pivot((0, 0, chr_z_waist))
