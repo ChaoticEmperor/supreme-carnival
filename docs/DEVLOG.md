@@ -4,6 +4,10 @@ One dated entry per finished task, newest last. Each entry says what was done, h
 can test it, and what is still open. The agent reads the last three entries at the start of
 every session.
 
+Older entries are not rewritten. Where a review found a statement that was wrong, the
+statement is fixed in place and marked "(corrected 11 December 2026)". The test steps in the
+last entry are the ones to use now.
+
 ---
 
 ## 11 December 2026: Sculta set up in place of Blender
@@ -26,8 +30,9 @@ every session.
 1. In a terminal in the repository folder, run `tools/sculta.sh --version`.
    Expected: `sculta 0.4.6` (the first run installs Sculta and takes about 2 minutes with Rust).
 2. Open Claude Code in this folder and approve the `sculta` MCP server when asked.
-3. Ask Claude: "Build a 1 metre cube with Sculta and tell me its triangle count."
-   Expected: 12 triangles.
+3. Ask Claude: "Use the sculta MCP server to build a 1 metre cube and paste the server's
+   reply." Expected: a line containing `V=8 F=6 WT=ok` (8 corners, 6 faces, a closed solid).
+   (corrected 11 December 2026) The step used to expect "12 triangles", but the server never reports a triangle count.
 
 **Still open:** the three steps above are the owner's part of task group 0.1.
 
@@ -48,7 +53,9 @@ every session.
 - `docs/SCOPE_V1.md` (copied from "The game"), `docs/PARKING_LOT.md`, `docs/DECISIONS.md`,
   `docs/RISKS.md`, `docs/VERSIONS.md`, and this log.
 - `tools/run_tests.sh`: imports the project, runs every test, starts the game for 60 frames,
-  and fails if any step prints an error.
+  and fails if the import or the start prints an error, if a test fails, or if a test file
+  does not load. (corrected 11 December 2026) At the time an error printed during the test step but outside
+  a test did not fail the run. Since the review fixes it does (see the last entry).
 - `tools/build_assets.sh`: installs Sculta if needed, builds a 1 metre test cube and checks it
   ten ways, then builds every generator in `art_src/` (none exist yet).
 - `tools/export_android.sh`: `check`, `debug` and `release`. It checks for Godot, the export
@@ -58,9 +65,12 @@ every session.
 
 **How to test**
 
-1. Make a fresh copy: `git clone <your repository address> fresh && cd fresh`
-2. If Godot is not on the PATH as `godot`, point to it:
-   `export GODOT_BIN="/full/path/to/Godot_v4.7.2-stable_..."`
+1. Make a fresh copy of the work branch (corrected 11 December 2026):
+   `git clone --branch claude/kind-dijkstra-rczcki <your repository address> fresh && cd fresh`
+   (once this branch is merged into `main`, leave out `--branch claude/kind-dijkstra-rczcki`).
+   A plain clone gives `main`, which holds only the first commit.
+2. If Godot is not on the PATH as `godot`, point to it (Godot 4.8 since the last entry):
+   `export GODOT_BIN="/full/path/to/Godot_v4.8-stable_..."`
 3. Run `tools/build_assets.sh`. Expected last line: `Asset build finished without errors.`
 4. Run `tools/run_tests.sh`. Expected last line: `RESULT: ALL CHECKS PASSED`
 
@@ -89,9 +99,10 @@ with a frame-rate label".
   minimum API 24, no signing data in the file.
 - `game/project.godot`: Mobile renderer, landscape, Jolt physics, 1280 by 720 base screen.
 - `game/scenes/maps/phone_test.tscn` with `game/scripts/maps/phone_test.gd`: an empty 3D
-  scene with a camera at the plan's 55 degree angle and a frame-rate label that stays clear
-  of notches and rounded corners.
-- 21 tests guard the scene and the settings above.
+  scene with a camera at the plan's 55 degree angle and a frame-rate label that is placed
+  inside the phone's safe area, so it should stay clear of notches and rounded corners (not
+  yet seen on a phone) (corrected 11 December 2026).
+- 21 tests guard the scene and the settings above (34 since the last entry).
 
 **What could not be done here**
 
@@ -102,9 +113,12 @@ with a frame-rate label".
 
 **How to test**
 
-1. Run `tools/run_tests.sh`. Expected: `21 tests in 2 files, all passed`.
-2. Open `game/` in Godot 4.7.2 and press F5. Expected: a grey empty scene with white text
-   `FPS: 60 (16.7 ms)` or similar at the top left.
+1. Run `tools/run_tests.sh`. Expected at the time: `21 tests in 2 files, all passed`. Now:
+   `34 tests in 4 files, all passed`.
+2. Open `game/` in Godot (4.7.2 at the time, 4.8 now) and press F5. Expected: a grey empty
+   scene with white text `FPS: 60  (16.7 ms)` or similar at the top left, with two spaces
+   before the bracket (corrected 11 December 2026). Since the last entry there is a second line that names
+   the renderer.
 3. After the Android tools are installed (task 0.1): run `tools/export_android.sh check`, fix
    whatever it lists, then run `tools/export_android.sh debug`.
 4. With the phone connected: `adb install -r build/game-debug.apk`, then start the game.
@@ -130,14 +144,19 @@ animation approach still works with Sculta, before Phase 2 depends on it.
   two clips (`shamble_loop`, looping, and `attack`) from pose tables.
 - Works: 50 zombies drawn as one `MultiMesh` per body part, with far fewer draw calls than 50
   skinned zombies (81 against 221 with shadows).
-- Works: Godot can save a picture from the game camera without a screen, which the animation
-  contact sheets need.
-- Watch out: vertex colours looked too dark until converted, a `_colonly` collision part must
-  be named with an underscore, and Sculta's `add` operation drops vertex colours.
+- Works (corrected 11 December 2026): Godot can save a picture from the game camera on a machine with no
+  monitor, but only through a virtual display (`xvfb-run`, Linux only). Here that also meant
+  the OpenGL renderer. With `--headless` it saves nothing. On Windows or macOS a Godot window
+  opens for a moment. The animation contact sheets need this.
+- Watch out (corrected 11 December 2026): vertex colours looked too dark until converted, a `_colonly`
+  collision part must carry the ending on the part's own name, not on a group, and Sculta's
+  `add`, `cut`, `bevel` and other shape-changing operations drop vertex colours.
 
-The plan's "Asset pipeline" and "Hard problems" sections were updated with these results, and
-`docs/RISKS.md` lists what is still unproven. All numbers come from the Compatibility
-renderer on a machine without a graphics card.
+(Corrected 11 December 2026.) The plan's "Asset pipeline" and "Hard problems" sections were updated with
+the collision naming and the character approach. The two colour problems were recorded only in
+`docs/RISKS.md` (risks 4 and 7) until the review; the plan now points to them. All numbers come
+from the Compatibility renderer on a machine without a graphics card. The draw-call numbers
+are for whole test scenes (50 zombies plus 3 more, a crate and the ground).
 
 **How to test:** nothing to test yet. Phase 2 rebuilds this properly.
 
@@ -145,12 +164,142 @@ renderer on a machine without a graphics card.
 
 ---
 
+## 11 December 2026: Review fixes and move to Godot 4.8
+
+**Task:** not in the checklist. The owner asked to move from Godot 4.7.2 to Godot 4.8. At the
+same time a review of the Phase 0 work (five reviewers, three of them checked by a second
+reviewer) produced a list of problems, and those were fixed. No plan task was ticked.
+
+**What was done**
+
+Godot 4.8
+
+- The project now expects Godot 4.8 stable (`4.8.stable.official.6b1d9928d`).
+  `tools/godot_env.sh`, `game/project.godot` and every document name it. There is no 4.8.1
+  yet. The reasons and what was checked are in `docs/DECISIONS.md`, decision 14.
+- For Android, Godot 4.8 wants the same SDK parts as before and a newer Gradle, which it
+  downloads itself. It looks for Java and the SDK in its own two folders unless told
+  otherwise. The details are in `docs/VERSIONS.md`.
+
+The game and its tests (34 tests in 4 files; there were 21 in 2)
+
+- The frame-rate label now measures with the real clock, so it is right at low frame rates
+  and when game time is slowed down or sped up.
+- The label has a second line that names the renderer, for example
+  `Renderer: mobile (vulkan)`.
+- A new test loads every script, scene and resource file of the game, so a broken or untyped
+  script fails the checks even when nothing uses it yet (`docs/DECISIONS.md`, decision 15).
+- More tests for the screen settings, the camera, the label and the export presets.
+
+The scripts in `tools/`
+
+- `tools/run_tests.sh` now also fails when an asset cannot be imported (on every run, not only
+  the first), when a file in `game/tests/` holds tests but its name does not start with
+  `test_`, when a test is marked as not finished, and when Godot prints an error during the
+  tests that no test expected. Its messages say what went wrong in each case.
+- `tools/build_assets.sh <name>` builds one model, for example
+  `tools/build_assets.sh prop_crate_a`. Only one asset build can run at a time in one folder.
+  A note is printed for a model in `art_out/` whose generator is gone.
+- `tools/setup_sculta.sh` writes down which Sculta commit it installed and installs again by
+  itself when the locked commit changes.
+- `tools/export_android.sh` knows Godot 4.8's folders, lists each missing part of the Android
+  SDK, and refuses a release build while the package name is still the placeholder.
+- `tools/run_tests.sh`, `tools/build_assets.sh` and `tools/setup_sculta.sh` explain themselves
+  with `--help`.
+- `.gitignore` ignores only the top-level `build/` folder, so a game folder named `build`
+  would still be tracked.
+
+The documents
+
+- `docs/PLAN.md`: Godot 4.8 throughout. Owner text that had been dropped without need is back
+  (the navigation-mesh name ending, the safety note on the MCP server, "heightmap", the
+  animation-texture fallback for far zombies). Statements that were wrong when tried are
+  corrected (what Sculta's strict check covers, pictures from Godot need a screen or a virtual
+  one, the command for building one model). Two additions are marked "(added)": the Godot
+  import script and its task in group 2.1.
+- `docs/DECISIONS.md`: decisions 2, 3, 7 and 9 corrected; decisions 14 to 18 are new.
+- `docs/RISKS.md`: risks 2, 4, 7, 8, 9, 10, 11 and 13 corrected; risks 14 to 17 are new.
+- `docs/VERSIONS.md`, `CLAUDE.md`, `README.md` and the two notes in `art_src/` updated to match.
+- Older entries of this log: wrong statements corrected and marked.
+
+**How to test**
+
+1. Install Godot 4.8 stable (Standard build). On each computer, once: `git lfs install`.
+2. Make a fresh copy of the work branch:
+   `git clone --branch claude/kind-dijkstra-rczcki <your repository address> fresh && cd fresh`
+3. If Godot is not on the PATH as `godot`, point to it:
+   `export GODOT_BIN="/full/path/to/Godot_v4.8-stable_..."`
+4. Run `tools/build_assets.sh`. Expected last line: `Asset build finished without errors.`
+   (The first run installs Sculta: about 2 minutes with Rust. Cargo's warnings about the PATH
+   and `--locked` can be ignored; the script says so.)
+5. Run `tools/run_tests.sh`. Expected: the first line names
+   `Godot 4.8.stable.official.6b1d9928d`, the test line says
+   `(34 tests in 4 files, all passed)`, and the last line is `RESULT: ALL CHECKS PASSED`.
+6. Open `game/` in Godot 4.8 and press F5. Expected: a grey empty scene with two lines of
+   white text at the top left, `FPS: 60  (16.7 ms)` or similar, and under it
+   `Renderer: mobile (vulkan)`. On a computer without Vulkan the second line reads
+   `Renderer: gl_compatibility (opengl3)`; that is normal there.
+   Note: when the editor saves the project it may remove two lines from `game/project.godot`
+   (`window/handheld/orientation=0` and `renderer/rendering_method.mobile="mobile"`). That is
+   expected and the tests still pass.
+7. Run `tools/export_android.sh check`. Expected: a list with `OK` and `MISSING` lines that
+   names the folder Godot looks in for the Android SDK, and a `NOTE` that the package name is
+   still the placeholder.
+8. Later, on the phone (task 0.3): the second line of the label must read
+   `Renderer: mobile (vulkan)`. If it reads `Renderer: gl_compatibility (opengl3)`, Godot fell
+   back to OpenGL and the Mobile renderer was not measured.
+
+**Result here:** steps 4 and 5 passed on Linux with Godot 4.8, in a private copy of the working
+folder. Step 6 was seen only on a virtual screen with the OpenGL renderer. Steps 1 to 3 as
+written (a fresh clone) can only be done after these changes are pushed.
+
+**What could not be tested**
+
+- macOS, Windows (Git Bash) and the old Bash on macOS. The scripts were written to avoid what
+  those lack, but they were run on Linux only.
+- A real Android build, the Mobile renderer on Vulkan, and a phone.
+- The Godot 4.8 editor itself (only the command line was used), including its Android SDK
+  Manager.
+- Installing Sculta from a different commit than the locked one.
+
+**Still open**
+
+- The preview picture of a model shows its collision part too, and a collision box hides the
+  model. This is a Phase 2 task for the preview script (`docs/RISKS.md`, risk 15).
+- `.mcp.json` was not changed. Limiting the Sculta MCP server to this repository needs the
+  owner's approval (`docs/DECISIONS.md`, decision 17).
+- `tools/run_tests.sh` does not yet recognise a Git LFS pointer file (`docs/RISKS.md`, risk 8).
+
+**Questions for the owner**
+
+1. **Oldest Android version: 24 or 29?** Godot 4.8 builds for 24, but phones on Android 7 to 9
+   would run the OpenGL renderer, not the Mobile one, and Godot gives no warning. See "Open
+   decisions" in the plan.
+2. **Far zombies:** the plan now tries one `MultiMesh` per body part first and your animation
+   texture second. Is that order right? (`docs/DECISIONS.md`, decision 16.)
+3. **The additions** listed in decision 17: the Godot import script, and where the validator
+   and the preview script should live now that there is no Python.
+4. **Your totals in the plan do not add up.** They are your words and were not changed. The
+   props row lists 29 items against "about 25". The inventory table adds up to about 57
+   models and kit pieces against "roughly 85". And 85 models at 9 steps, 13 animations at 8
+   and 30 sounds at 4 come to 989 actions, against "about 1,300". Tell the agent if the
+   estimate should be corrected.
+5. **`.mcp.json`:** may the agent add `--root` so the Sculta MCP server can only write inside
+   this repository?
+
+**Suggested commit message:** `Move to Godot 4.8 and apply the Phase 0 review fixes (34 tests, tool scripts, documents)`
+
+---
+
 ## Where the project stands after this session
+
+All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
+`main` holds only the first commit until the owner merges the branch.
 
 Phase 0 is **not** finished, so Phase 1 must not start. Still open, all for the owner:
 
-- **0.1** Install the tools on your own computer, approve the Sculta MCP server, and check the
-  versions.
+- **0.1** Install the tools on your own computer (Godot 4.8 now), run `git lfs install`,
+  approve the Sculta MCP server, and check the versions.
 - **0.2** Read `CLAUDE.md`; confirm the remote is private; set up the weekly backup.
 - **0.3** Get the test phone, install the Android tools, create the upload keystore, build the
   `.apk` and run it on the phone.

@@ -63,6 +63,17 @@ godot_env_resolve() {
 		return 1
 	fi
 
+	case "$version" in
+		[0-9]*.[0-9]*) ;;
+		*)
+			godot_env_fail "The program that was found is not Godot." \
+				"Tried: $found --version" \
+				"It answered: $version" \
+				"Set GODOT_BIN to the full path of the Godot $GODOT_WANTED_VERSION program."
+			return 1
+			;;
+	esac
+
 	GODOT="$found"
 	GODOT_VERSION="$version"
 	case "$version" in

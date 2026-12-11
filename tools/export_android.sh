@@ -8,6 +8,10 @@
 # Before building it checks for Godot, Godot's export templates, Java and the
 # Android SDK, and says in plain words what is missing.
 #
+# A release build is refused while the package name in game/export_presets.cfg is
+# still the placeholder com.example.untitledzombiegame: Google Play fixes the
+# package name for ever at the first upload. A debug build only notes it.
+#
 # Signing the release build: the upload keystore is never stored in this
 # repository. Godot reads it from three environment variables, which you set in
 # your own terminal just before a release build (get them from your password
@@ -129,7 +133,7 @@ check_java() {
 		java_program="$java_home/bin/java.exe"
 	fi
 	if [ -z "$java_program" ]; then
-		missing "Java (OpenJDK $WANTED_JAVA)" \
+		missing "Java (OpenJDK $WANTED_JAVA or newer)" \
 			"Godot needs a Java kit to build Android apps. Java folder from $from: ${java_home:-(empty)}" \
 			"Install OpenJDK $WANTED_JAVA, then open Godot and set:" \
 			"  Editor > Editor Settings > Export > Android > Java SDK Path" \
@@ -145,13 +149,13 @@ check_java() {
 			;;
 		*)
 			if [ "$major" -lt "$WANTED_JAVA" ]; then
-				missing "Java (OpenJDK $WANTED_JAVA)" \
+				missing "Java (OpenJDK $WANTED_JAVA or newer)" \
 					"Found Java $version at $java_home, which is too old." \
 					"Install OpenJDK $WANTED_JAVA and set it in Godot:" \
 					"  Editor > Editor Settings > Export > Android > Java SDK Path"
 			elif [ "$major" -ne "$WANTED_JAVA" ]; then
 				good "Java $version ($java_home)"
-				note "The plan names OpenJDK $WANTED_JAVA. Java $major is newer; if the build fails, try $WANTED_JAVA."
+				note "The plan names OpenJDK $WANTED_JAVA or newer. If the build fails with Java $major, try $WANTED_JAVA."
 			else
 				good "Java $version ($java_home)"
 			fi
@@ -167,8 +171,15 @@ check_sdk() {
 		if [ ! -f "$sdk/platform-tools/adb" ] && [ ! -f "$sdk/platform-tools/adb.exe" ]; then
 			lacking="platform-tools"
 		fi
-		if [ -z "$(ls -A "$sdk/build-tools" 2>/dev/null)" ]; then
-			lacking="${lacking:+$lacking, }build-tools"
+		# Godot 4.8 refuses to build unless these exact parts are in the SDK.
+		if [ ! -d "$sdk/build-tools/$WANTED_BUILD_TOOLS" ]; then
+			lacking="${lacking:+$lacking, }build-tools $WANTED_BUILD_TOOLS"
+		fi
+		if [ ! -d "$sdk/platforms/$WANTED_PLATFORM" ]; then
+			lacking="${lacking:+$lacking, }Platform 36 (platforms/$WANTED_PLATFORM)"
+		fi
+		if [ ! -d "$sdk/cmdline-tools/latest" ]; then
+			lacking="${lacking:+$lacking, }command-line tools (cmdline-tools/latest)"
 		fi
 	fi
 	if [ -n "$lacking" ]; then
@@ -176,22 +187,41 @@ check_sdk() {
 			"Android SDK folder from $from: ${sdk:-(empty)}" \
 			"Not found there: $lacking" \
 			"Install the Android SDK (Android Studio, or the command-line tools) with" \
-			"platform-tools, build-tools and Platform 36. Then open Godot and set:" \
+			"platform-tools, build-tools $WANTED_BUILD_TOOLS, Platform 36 and the command-line tools (latest)." \
+			"Then open Godot and set:" \
 			"  Editor > Editor Settings > Export > Android > Android SDK Path" \
 			"(Godot only reads the ANDROID_HOME variable the first time it ever runs on a computer.)"
 		return
 	fi
 	good "Android SDK ($sdk)"
-	if [ ! -d "$sdk/platforms/$WANTED_PLATFORM" ]; then
-		note "Android Platform 36 (platforms/$WANTED_PLATFORM) is not in the SDK yet."
-		note "The build will try to download it. If that fails, install it with the SDK manager."
-	fi
-	if [ ! -d "$sdk/build-tools/$WANTED_BUILD_TOOLS" ]; then
-		note "build-tools $WANTED_BUILD_TOOLS is not in the SDK yet. The build will try to download it."
-	fi
 	if [ ! -d "$sdk/licenses" ]; then
 		note "The Android SDK licences are not accepted yet (the SDK has no licenses folder)."
 		note "Accept them once, yourself, with the SDK manager:  sdkmanager --licenses"
+	fi
+}
+
+# The package name is the app's permanent identity on Google Play.
+check_package_name() {
+	local preset="$1" name
+	name="$(awk -v want="name=\"$preset\"" '
+		{ sub(/\r$/, "") }
+		/^name=/ { inside = ($0 == want) }
+		inside && /^package\/unique_name=/ { gsub(/^[^"]*"|"[[:space:]]*$/, ""); print; exit }' \
+		"$GAME_DIR/export_presets.cfg" 2>/dev/null | tr -d '\r')"
+	# Google Play refuses every package name that starts with com.example.
+	case "$name" in
+		''|com.example|com.example.*) ;;
+		*) return 0 ;;
+	esac
+	if [ "$MODE" = "release" ]; then
+		missing "Package name" \
+			"The package name is still a com.example placeholder (${name:-empty})." \
+			"Google Play fixes the package name for ever at the first upload, so choose the" \
+			"real one first (see 'App package name' in docs/PLAN.md) and put it into both presets in" \
+			"game/export_presets.cfg (the two lines that start with package/unique_name)."
+	else
+		note "The package name of preset \"$preset\" is still a com.example placeholder (${name:-empty})."
+		note "That is fine for the test phone. A release build is refused until it is changed."
 	fi
 }
 
@@ -239,18 +269,30 @@ run_checks() {
 		sdk="$(saved_editor_setting 'export/android/android_sdk_path')"
 	else
 		# First run on this computer: Godot will copy these variables into its settings.
-		java_from="the JAVA_HOME variable"
-		java_home="${JAVA_HOME:-}"
+		if [ -n "${JAVA_HOME:-}" ]; then
+			java_from="the JAVA_HOME variable"
+			java_home="$JAVA_HOME"
+		else
+			java_from="Godot's own folder (JAVA_HOME is not set)"
+			java_home="$GODOT_DATA_DIR/java-sdk-$WANTED_JAVA"
+		fi
 		if [ -n "${ANDROID_HOME:-}" ]; then
 			sdk_from="the ANDROID_HOME variable"
 			sdk="$ANDROID_HOME"
 		else
-			sdk_from="Godot's usual place (ANDROID_HOME is not set)"
-			sdk="$HOME/Android/Sdk"
+			# Godot 4.8 no longer looks in Android Studio's folder. Its own default is a
+			# folder inside Godot's data folder, the same on every kind of computer.
+			sdk_from="Godot's own folder (ANDROID_HOME is not set)"
+			sdk="$GODOT_DATA_DIR/android-sdk"
 		fi
 	fi
 	check_java "$java_home" "$java_from"
 	check_sdk "$sdk" "$sdk_from"
+	if [ "$MODE" = "check" ]; then
+		check_package_name "Android APK"
+	else
+		check_package_name "$PRESET"
+	fi
 	if [ "$MODE" = "release" ]; then
 		check_release_signing
 	fi
@@ -272,6 +314,11 @@ hide_secrets() {
 
 if [ "${EXPORT_SKIP_CHECKS:-0}" = "1" ] && [ "$MODE" != "check" ]; then
 	printf 'Checks skipped (EXPORT_SKIP_CHECKS=1).\n'
+	check_package_name "$PRESET"   # the one check that is never skipped for a release build
+	if [ "$PROBLEMS" -ne 0 ]; then
+		printf '\nNothing was built.\n'
+		exit 1
+	fi
 else
 	run_checks
 	if [ "$PROBLEMS" -ne 0 ]; then

@@ -21,9 +21,13 @@ extends Node3D
 ## label inwards. Stops a wrong value from the phone hiding the label.
 @export_range(0.0, 0.5, 0.01) var max_safe_inset_ratio: float = 0.2
 
+## One second, in the microseconds that Godot's clock counts.
+const USEC_PER_SECOND: float = 1000000.0
+
 var _camera: Camera3D
 var _fps_label: Label
-var _elapsed: float = 0.0
+var _fps_line: String = ""
+var _window_start_usec: int = 0
 var _frames: int = 0
 
 
@@ -31,18 +35,44 @@ func _ready() -> void:
 	_build_camera()
 	_build_label()
 	get_viewport().size_changed.connect(_apply_margins)
+	_window_start_usec = Time.get_ticks_usec()
 
 
-func _process(delta: float) -> void:
-	_elapsed += delta
+func _process(_delta: float) -> void:
+	# Real clock time, not delta: Godot caps delta at 8 physics steps and
+	# multiplies it by Engine.time_scale, which would make the number wrong.
 	_frames += 1
-	if _elapsed < update_interval:
+	var now_usec: int = Time.get_ticks_usec()
+	var elapsed_usec: int = now_usec - _window_start_usec
+	if float(elapsed_usec) < update_interval * USEC_PER_SECOND:
 		return
-	var fps: float = float(_frames) / _elapsed
-	var frame_ms: float = 1000.0 * _elapsed / float(_frames)
-	_fps_label.text = tr("FPS: %d  (%.1f ms)") % [roundi(fps), frame_ms]
-	_elapsed = 0.0
+	show_measurement(_frames, elapsed_usec)
+	_window_start_usec = now_usec
 	_frames = 0
+
+
+## Frames per second (x) and milliseconds per frame (y) for a number of
+## frames drawn in a stretch of real time. Zero when nothing was measured.
+static func frame_numbers(frames: int, elapsed_usec: int) -> Vector2:
+	if frames <= 0 or elapsed_usec <= 0:
+		return Vector2.ZERO
+	var seconds: float = float(elapsed_usec) / USEC_PER_SECOND
+	return Vector2(float(frames) / seconds, 1000.0 * seconds / float(frames))
+
+
+## Writes one measurement on the label.
+func show_measurement(frames: int, elapsed_usec: int) -> void:
+	var numbers: Vector2 = frame_numbers(frames, elapsed_usec)
+	_fps_line = tr("FPS: %d  (%.1f ms)") % [roundi(numbers.x), numbers.y]
+	_refresh_label()
+
+
+## The renderer Godot really started, which can differ from the project
+## setting: on a phone without Vulkan it quietly switches to OpenGL.
+func renderer_line() -> String:
+	return tr("Renderer: %s (%s)") % [
+			RenderingServer.get_current_rendering_method(),
+			RenderingServer.get_current_rendering_driver_name()]
 
 
 ## Turns the phone's safe area (the part of the screen with no notch or
@@ -74,7 +104,8 @@ func _build_label() -> void:
 
 	_fps_label = Label.new()
 	_fps_label.name = "FpsLabel"
-	_fps_label.text = tr("FPS: --")
+	_fps_line = tr("FPS: --")
+	_refresh_label()
 	_fps_label.add_theme_font_size_override("font_size", font_size)
 	_fps_label.add_theme_color_override("font_color", text_colour)
 	_fps_label.add_theme_color_override("font_outline_color", outline_colour)
@@ -83,7 +114,14 @@ func _build_label() -> void:
 	_apply_margins()
 
 
+func _refresh_label() -> void:
+	_fps_label.text = _fps_line + "\n" + renderer_line()
+
+
 func _apply_margins() -> void:
+	# The window can change size while this scene is outside the tree.
+	if not is_inside_tree():
+		return
 	var viewport: Viewport = get_viewport()
 	var inset: Vector2 = safe_inset(
 			DisplayServer.get_display_safe_area(), get_window().position,

@@ -13,6 +13,7 @@ This plan builds one small game to release first: a single village map where the
 - **Task labels:** \[H\] the human does it, \[A\] the agent does it, \[D\] it needs the real phone.
 - **New ideas:** these go into `docs/PARKING_LOT.md`. Nothing leaves that file until version 1 is live on Google Play.
 - **Changed on 11 December 2026:** Sculta replaced Blender for all model building, at the owner's request. This file is the working plan; the reasons and the knock-on changes are in `docs/DECISIONS.md`.
+- **Also changed on 11 December 2026:** Godot 4.8 replaced Godot 4.7.2, at the owner's request, and a review of the Phase 0 work corrected several statements in this file. Tasks and bullets that the owner did not write are marked "(added)". The reasons are in `docs/DECISIONS.md`, decisions 14 to 18.
 
 ## The game
 
@@ -59,23 +60,23 @@ The game takes its mood from Days Gone and Project Zomboid, but uses none of the
 
 ## Technical setup
 
-The project uses Godot 4.7.2 with GDScript and Sculta driven by `.sculta` scripts, targeting Android phones in landscape, and is developed and tested on PC first.
+The project uses Godot 4.8 with GDScript and Sculta driven by `.sculta` scripts, targeting Android phones in landscape, and is developed and tested on PC first.
 
 | Area | Choice | Notes |
 | --- | --- | --- |
-| Engine | Godot 4.7.2 stable, Standard build | Godot 4.8 is still a release candidate; move to it only after its first patch release, on a Git branch |
+| Engine | Godot 4.8 stable, Standard build | Godot 4.8 stable is out and has no patch release (4.8.1) yet, checked on 11 December 2026. The owner chose to move from 4.7.2 now, before any game code exists. Every automatic check passes on it; see `docs/DECISIONS.md`, decision 14 |
 | Language | GDScript with static typing | Godot 3 syntax is the most common AI mistake |
 | Modelling tool | [Sculta](https://github.com/wrong-nebula/sculta) 0.4.6, pinned to commit `739a894` | A small headless modelling engine that builds meshes from short scripts. It is young and changes quickly, so move to a newer commit only on a Git branch |
 | Sculta install | `tools/setup_sculta.sh`: a native build with Rust (`cargo`), or the npm build when Rust is missing, which needs only Node.js 18 or later | Built into `.tools/`, which Git ignores; nothing is added to the PATH |
-| Asset production | Sculta from the command line, run for every asset by `tools/build_assets.sh` | Every asset is a script in Git, so it can be rebuilt exactly; the same script gives the same file byte for byte |
-| Asset exploration | Sculta's MCP server (`sculta-mcp`, set up for Claude Code in `.mcp.json`) and Sculta's skill file in `.claude/skills/sculta/` | For trying shapes interactively; anything worth keeping is copied into a script in `art_src/` |
+| Asset production | Sculta from the command line, run for every asset by `tools/build_assets.sh` | Every asset is a script in Git, so it can be rebuilt exactly; the same script gives the same file byte for byte on the same Sculta build (the Rust build and the npm build differ in the last digits of a few numbers for round shapes) |
+| Asset exploration | Sculta's MCP server (`sculta-mcp`, set up for Claude Code in `.mcp.json`) and Sculta's skill file in `.claude/skills/sculta/` | For trying shapes interactively. It runs no code, but it can write and overwrite model and picture files in any folder it is told to, so use it only locally, with the project under Git and no personal files open. Anything worth keeping is copied into a script in `art_src/` |
 | Tests | GUT 9.7.1, run headless by `tools/run_tests.sh` | Copied unchanged into `game/addons/gut/`; its editor plugin stays switched off |
 | Android toolchain | OpenJDK 17 or newer, Android SDK Platform 36 with build-tools 36.1.0, Godot's Gradle build template | Set up as in Godot's [Exporting for Android](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html) guide |
-| Android build | App bundle, target API 36, minimum API 24, arm64-v8a, landscape | Play requires [API 36](https://support.google.com/googleplay/android-developer/answer/11926878) and 16 KB page support. Godot 4.7.2 refuses a minimum below 24, so the first choice of 23 is not possible; see "Open decisions" |
+| Android build | App bundle, target API 36, minimum API 24, arm64-v8a, landscape | Play requires [API 36](https://support.google.com/googleplay/android-developer/answer/11926878) and 16 KB page support. Godot 4.8 refuses a minimum below 24 (as 4.7.2 did), so the first choice of 23 is not possible; see "Open decisions" |
 | Renderer | Mobile | Check the Compatibility renderer once per phase as the fallback |
 | Physics | Jolt, switched on in the project settings, `CharacterBody3D` for the player only | Zombies are not physics bodies; see "Hard problems" |
 | Camera | Fixed angled top-down view, about 55 degrees, following the player | Simplest touch controls and cheapest to render |
-| Touch input | Godot 4.7's built-in `VirtualJoystick` node | No custom joystick code needed |
+| Touch input | Godot 4.8's built-in `VirtualJoystick` node | No custom joystick code needed |
 | Version control | Git, with Git LFS for `.png`, `.wav`, `.ogg`, `.glb` | Private remote plus a second off-site backup |
 | Performance target | 30 frames per second on a low-end Android phone | Starting budget per frame: 150,000 triangles and 120 draw calls, adjusted after profiling |
 
@@ -96,15 +97,18 @@ repo/
     autoload/        GameState, AudioManager, SaveManager
     assets/          imported .glb, textures, audio, ui
     tests/
+    addons/gut/      the GUT test framework (test code only, not shipped)
   art_src/           Sculta generators (one .sculta script per asset)
     lib/             shared macros and the palette, added to every generator
     specs/           one short spec file per asset
     anim/            pose tables, one per animation clip
+    selftest/        the 1 metre cube that tools/build_assets.sh checks first
   art_out/           exported .glb files and preview images
   audio_src/         recordings and synth project files
   tools/             run_tests.sh, build_assets.sh, export_android.sh,
                      setup_sculta.sh, sculta.sh, sculta_mcp.sh, godot_env.sh
   .tools/            Sculta built for this machine (ignored by Git)
+  build/             test logs, reports and exports (ignored by Git)
 ```
 
 **Commands the agent uses**
@@ -115,10 +119,14 @@ tools/run_tests.sh
 tools/build_assets.sh
 godot --headless --path game --export-release "Android" ../build/game.aab
 tools/sculta.sh spec
-tools/sculta.sh eval --scene --out <name>.glb --render <name>.png art_src/<name>.sculta
+tools/sculta.sh spec --topic uv
+tools/sculta.sh spec --topic scene
+tools/build_assets.sh <name>
 ```
 
 The export preset name in the command must match the name in `export_presets.cfg`.
+
+The two `--topic` commands print what the plain `spec` command leaves out: vertex colours (`vcolor`) and `flat()` under `uv`, and pivots, groups and parts under `scene`. The last command builds one generator, for example `tools/build_assets.sh prop_crate_a`. It puts the shared files from `art_src/lib/` in front and writes `art_out/<name>.glb` and `art_out/<name>.png`. Running Sculta directly on a generator does not work once the generator uses the shared library, because Sculta reads one file only.
 
 ## Rules for the agent
 
@@ -134,7 +142,7 @@ These rules apply to every session and take priority over any single request.
 
 **Code**
 
-6. Use Godot 4.7 GDScript only. Never use Godot 3 names: `KinematicBody`, `yield`, `export var`, `onready var`. Use `CharacterBody3D`, `await`, `@export`, `@onready`.
+6. Use Godot 4.8 GDScript only. Never use Godot 3 names: `KinematicBody`, `yield`, `export var`, `onready var`. Use `CharacterBody3D`, `await`, `@export`, `@onready`.
 7. Add static types to every variable, parameter, and return value.
 8. Give every scene one script with one job, under about 150 lines. Connect scenes with signals, not hard-coded paths into other scenes.
 9. Do not hand-edit `.tscn` files beyond small property changes. Build scenes in code or keep scene files small, because resource IDs break easily.
@@ -193,8 +201,8 @@ Every model is produced by a Sculta script run from the command line, checked by
 - **Export:** glTF binary (`.glb`), Y up, triangulated, with every named part kept (Sculta's `--scene` option).
 - **Origins:** props at bottom centre; modular wall pieces at the bottom-left corner on a 1 metre grid (set with Sculta's `pivot`).
 - **Names:** category, name, variant, as in `prop_crate_a`, `bld_house_small_a`, `chr_zombie_base`.
-- **Collision:** each generator builds a simple collision part named after the asset with the ending `_colonly`, as in `prop_crate_a_colonly`, and names the part you see `prop_crate_a_mesh`. Godot turns the `_colonly` part into a static body on import ([Godot import suffixes](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html)). The ending must be part of the part's name; putting it on a Sculta group does nothing. A small Godot import script swaps in a plain box shape where a box fits.
-- **Colour:** one shared palette of 32 to 64 named colours and one material for almost everything. Sculta exports no textures, so each face carries its palette colour as a vertex colour and the one Godot material reads it.
+- **Collision:** each generator builds a simple collision part named after the asset with the ending `_colonly`, as in `prop_crate_a_colonly`, and names the part you see `prop_crate_a_mesh`. Godot turns the `_colonly` part into a static body on import ([Godot import suffixes](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/node_type_customization.html)). The ending must be part of the part's name; putting it on a Sculta group does nothing. A small Godot import script swaps in a plain box shape where a box fits. Navigation-only geometry can use the ending `_navmesh` in the same way (Godot turns the part into a navigation region), but Sculta only builds closed shapes, so the underside and the sides of such a part count as walkable too. The plan therefore bakes navigation in Godot from the village scene (task 3.2) and uses `_navmesh` parts only if that is not enough.
+- **Colour:** one shared palette of 32 to 64 named colours and one material for almost everything. Sculta exports no textures, so each face carries its palette colour as a vertex colour and the one Godot material reads it. Godot 4.8 does not do all of this by itself: an imported model gets a separate material for every part, and its colours come out much darker than in Sculta's preview (measured on the Compatibility renderer), so the Godot import script below sets the one material and corrects the colours. Sculta's written reference still says vertex colours are not exported; the locked build does export them, and `tools/build_assets.sh` checks that on every run. Two known colour traps are in `docs/RISKS.md`, risks 4 and 7.
 - **Looping animations:** names end in `loop`, as in `walk_loop`, and the script that builds the clip sets its loop flag. Check the flag in Godot.
 - **Style:** boxy, faceted low-poly built from boxes, low-segment cylinders, cones, and squashed low-segment spheres. Silhouette first, detail second.
 
@@ -212,9 +220,10 @@ Every model is produced by a Sculta script run from the command line, checked by
 **Shared scripts in `art_src/`** (written in phase 2)
 
 - `lib/asset_lib.sculta`: unit constants, reusable part macros, and the shared defaults (faceted normals, origin at bottom centre). The build adds it to the front of every generator, and the export settings are locked in `tools/build_assets.sh`.
-- The validator: checks triangle count against budget, bounding-box size against the spec, origin position, a closed mesh with faces pointing outward and no loose pieces (Sculta's strict check), the name pattern, and that every face has a palette colour and no separate material.
-- The preview script: renders front, side, three-quarter, and top images from fixed cameras beside a 1.8 metre human silhouette, plus contact sheets for animations. Model images come from Sculta's own renderer; contact sheets are rendered by Godot without a window, because animations exist only there.
+- The validator: checks triangle count against budget, bounding-box size against the spec, origin position, a closed mesh with faces pointing outward (Sculta's strict check), no loose pieces (the `components` number in Sculta's report is 1; strict mode does not check this), the name pattern, and that every face has a palette colour and no separate material. A face that lost its colour comes out plain white, it does not go missing, so the colour check compares every face with the palette.
+- The preview script: renders front, side, three-quarter, and top images from fixed cameras beside a 1.8 metre human silhouette, plus contact sheets for animations. Model images come from Sculta's own renderer; contact sheets are rendered by Godot, because animations exist only there. Godot cannot draw pictures in `--headless` mode, so this step opens a Godot window for a moment; on a machine without a screen it needs a virtual one (`xvfb-run` on Linux). Collision and navigation parts must be left out of the pictures. Today `tools/build_assets.sh` draws every part, so a collision box hides the model, and Sculta has no option to leave a part out; the preview step therefore renders a second time from a copy of the script with `del("<name>_colonly")` added at the end.
 - `lib/palette.sculta`: the palette as one macro per named colour, in muted post-apocalyptic tones with blood red and warning yellow, plus a swatch sheet image for approval.
+- (added) The Godot import script (in `game/`, because Godot runs it when a model is imported): gives every imported model the one palette material, converts the vertex colours so they look as they do in Sculta's preview, and swaps in a plain box collision shape where a box fits.
 
 **Steps for every model**
 
@@ -284,7 +293,7 @@ Two problems decide whether the game ships: animating characters without any ani
 | Shader stutter on first use | Spawn every effect once off screen behind the loading screen | Fewer effect types |
 | Sound with no sample packs | Synth generators for guns and interface sounds, your own recordings for footsteps, cloth, paper, and zombie groans | Simpler, fewer sounds with more variation in pitch |
 | Play Store release steps | Open the account and recruit testers in phase 0; follow the phase 5 checklist | None; the waiting period is fixed |
-| Terrain for later maps | Terrain meshes built by script in Sculta, split into 25 to 50 metre chunks with simple collision | Flatter maps with cliffs as separate pieces |
+| Terrain for later maps | Heightmap meshes built by script in Sculta (its `sheet` shape takes a grid of heights), split into 25 to 50 metre chunks with simple collision | Flatter maps with cliffs as separate pieces |
 | One-time unlock (first expansion) | One non-consumable product through the official [Godot Google Play Billing plugin](https://github.com/godotengine/godot-google-play-billing/releases), with purchases queried at startup and acknowledged on purchase | Release the expansion free and add the purchase in a later update |
 
 **Horde design**
@@ -295,7 +304,7 @@ Two problems decide whether the game ships: animating characters without any ani
 - **Staggered thinking:** split zombies into three or four groups and run the decision step for one group per frame; movement is smoothed every frame.
 - **Hits:** the player's shots are hitscan tests against a simple list of zombie capsules kept by the manager.
 - **Pooling:** create 60 zombies at load and reuse them; never free one during a night.
-- **Animation level of detail:** zombies within about 15 metres use a real skeleton; farther ones animate at a lower rate. If that is still too slow, far zombies have no skeleton at all: each body part is drawn for every far zombie in one batch (a `MultiMesh` per part), posed from the same pose tables.
+- **Animation level of detail:** zombies within about 15 metres use a real skeleton; farther ones animate at a lower rate. If that is still too slow, far zombies have no skeleton at all: each body part is drawn for every far zombie in one batch (a `MultiMesh` per part), posed from the same pose tables. If that is still too slow, bake the animation into a texture and draw far zombies with one `MultiMesh`, as the plan first said.
 
 There is no reliable public benchmark for zombie counts on phones in Godot, so the 50-zombie target is a goal that gate 1 tests, not a promise.
 
@@ -314,11 +323,11 @@ The checklists below are the working task list for version 1; tick each task whe
 
 **0.1 Machine setup**
 
-- [ ] \[H\] Install Godot 4.7.2 Standard and record the exact version in `docs/VERSIONS.md`
+- [ ] \[H\] Install Godot 4.8 Standard and record the exact version in `docs/VERSIONS.md`
 - [ ] \[H\] Install Rust (for the native Sculta build) or Node.js 18 or later (for the npm build), and add `godot` to the PATH
-- [ ] \[H\] Install Git and Git LFS
-- [ ] \[H\] Install OpenJDK 17 or newer and the Android SDK (Platform 36, build-tools 36.1.0, platform-tools, command-line tools), accept the SDK licences, and set both paths in Godot's Editor Settings
-- [ ] \[H\] Download the Godot 4.7.2 Android export templates and install the Android build template in the project
+- [ ] \[H\] Install Git and Git LFS, and run `git lfs install` once on each computer
+- [ ] \[H\] Install OpenJDK 17 or newer and the Android SDK (Platform 36, build-tools 36.1.0, platform-tools, command-line tools), accept the SDK licences, and set both paths in Godot's Editor Settings (`docs/VERSIONS.md` says which folders Godot 4.8 looks in by itself)
+- [ ] \[H\] Download the Godot 4.8 Android export templates and install the Android build template in the project
 - [ ] \[H\] Approve the Sculta MCP server when Claude Code first asks, and confirm Claude can list the parts in a Sculta scene
 
 Done when: `godot --version` and `tools/sculta.sh --version` print the locked versions, and Claude creates a cube with Sculta.
@@ -406,6 +415,7 @@ Done when: a three-night run can be won and lost, and it is fun with grey boxes.
 - [ ] \[A\] Write the validator with every listed check
 - [ ] \[A\] Write the preview script with fixed cameras, the scale silhouette, and animation contact sheets
 - [ ] \[A\] Write `lib/palette.sculta` and render the palette swatch sheet
+- [ ] \[A\] (added) Write the Godot import script described in "Asset pipeline" and check one colour against Sculta's preview
 - [ ] \[H\] Approve the palette and collect five to ten reference screenshots of the target look
 
 Done when: running any generator produces a `.glb`, preview images, and a validator report with no failures.
@@ -424,7 +434,8 @@ Done when: the grey-box village contains a real crate and house, and the zombie 
 
 - [ ] \[H\] \[D\] Repeat the five-minute soak test with 50 animated zombie models
 - [ ] \[A\] If the frame rate drops: lower the animation update rate beyond 15 metres
-- [ ] \[A\] If still too slow: draw far zombies without skeletons, as one `MultiMesh` per body part posed from the pose tables
+- [ ] \[A\] If still too slow: draw far zombies without skeletons, as one `MultiMesh` per body part posed from the pose tables (added)
+- [ ] \[A\] If that is still too slow: write the animation-texture baker as a Godot script and draw far zombies with one `MultiMesh`
 - [ ] \[H\] Judge the shamble at game camera distance; if it reads as robotic, switch to the toy-figure style
 
 Done when: 50 animated zombie models hold at least 30 frames per second on the test phone.
@@ -558,8 +569,8 @@ Ten choices are still the human's to make, and each has a default the plan uses 
 | Test phone | The cheapest suitable Android phone available; it sets the horde size | Phase 0 |
 | Game title | Untitled working name, checked for clashes | Phase 0 |
 | Play account type | Personal, accepting the 12-tester rule | Phase 0 |
-| Oldest Android version supported | Android 7.0 (API 24), the lowest Godot 4.7.2 will build for; the plan first said API 23. Godot may warn that the Mobile renderer wants a newer minimum, so read its export warnings on the first real build | Phase 0, at the first build on the phone |
-| App package name | The placeholder `com.example.untitledzombiegame`. Google Play never lets it change after the first upload | Before the first upload to Play |
+| Oldest Android version supported | Android 7.0 (API 24), the lowest Godot 4.8 will build for; the plan first said API 23. The Mobile renderer needs Vulkan, which Godot expects from Android 10 (API 29). With Godot's default settings, which this project uses, a phone on Android 7 to 9 or without Vulkan runs the game on the OpenGL renderer instead, and Godot shows no warning about it. The choice is 24 (more phones, but that range runs a renderer nobody has tested) or 29 (fewer phones, all on the Mobile renderer). The second line of the test scene's label shows which renderer is running | Phase 0, at the first build on the phone |
+| App package name | The placeholder `com.example.untitledzombiegame`. Google Play never lets it change after the first upload. `tools/export_android.sh release` refuses to build while the placeholder is still there; the debug build for the test phone only prints a note | Before the first upload to Play |
 | Shooting on touch | Auto-aim at the nearest zombie with a fire button | Phase 1 |
 | Character style | Rigid-segment low-poly; toy-figure look if gate 2 animation reads as robotic | Phase 2 |
 | Font | A self-made simple font, since an open-licensed font is still someone else's work | Phase 4 |

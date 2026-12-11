@@ -47,18 +47,20 @@ func test_creates_an_fps_label_on_a_canvas_layer() -> void:
 	var label: Label = _scene.get_node_or_null("Hud/FpsLabel") as Label
 	assert_not_null(label, "a Label called FpsLabel exists on the Hud")
 	assert_ne(label.text, "", "the label shows placeholder text straight away")
-	assert_false(_has_digit(label.text), "no number is shown before the first measurement")
+	assert_false(_has_digit(_first_line(label)),
+			"no number is shown before the first measurement")
 
 
 func test_label_shows_a_number_after_some_frames() -> void:
 	add_child_autofree(_scene)
 	var label: Label = _scene.get_node("Hud/FpsLabel") as Label
 	var first_text: String = label.text
-	await wait_until(func() -> bool: return _has_digit(label.text), MAX_WAIT_SECONDS)
+	await wait_until(func() -> bool: return _has_digit(_first_line(label)), MAX_WAIT_SECONDS)
 	assert_ne(label.text, first_text, "the label text changed")
-	assert_true(_has_digit(label.text), "the label now contains a number: '%s'" % label.text)
-	assert_string_contains(label.text, "FPS")
-	assert_string_contains(label.text, "ms")
+	assert_true(_has_digit(_first_line(label)),
+			"the label now contains a number: '%s'" % label.text)
+	assert_string_contains(_first_line(label), "FPS")
+	assert_string_contains(_first_line(label), "ms")
 
 
 func test_exported_settings_reach_the_label() -> void:
@@ -79,30 +81,37 @@ func test_default_label_is_big_enough_for_a_phone() -> void:
 	assert_gt(share, 0.05, "text is taller than 5% of the screen height")
 
 
-func test_safe_inset_is_zero_without_a_safe_area() -> void:
-	var inset: Vector2 = PhoneTest.safe_inset(
-			Rect2i(), Vector2i.ZERO, Vector2.ONE, Vector2(1280.0, 720.0), 0.2)
-	assert_eq(inset, Vector2.ZERO)
+func test_label_is_placed_again_when_the_window_size_changes() -> void:
+	add_child_autofree(_scene)
+	var label: Label = _scene.get_node("Hud/FpsLabel") as Label
+	_scene.set("margin", 100)
+	_scene.get_viewport().size_changed.emit()
+	assert_gt(label.position.x, 99.0, "the new margin is used after a resize")
 
 
-func test_safe_inset_converts_a_notch_to_base_pixels() -> void:
-	# A 120 pixel notch on the left of a 2400 x 1080 phone, drawn at 1.5x scale.
-	var inset: Vector2 = PhoneTest.safe_inset(
-			Rect2i(120, 0, 2280, 1080), Vector2i.ZERO, Vector2(1.5, 1.5),
-			Vector2(1600.0, 720.0), 0.2)
-	assert_eq(inset, Vector2(80.0, 0.0))
+func test_no_error_when_the_window_changes_while_outside_the_tree() -> void:
+	add_child(_scene)
+	var label: Label = _scene.get_node("Hud/FpsLabel") as Label
+	var position_before: Vector2 = label.position
+	_scene.set("margin", 100)
+	remove_child(_scene)
+	get_viewport().size_changed.emit()
+	assert_eq(label.position, position_before, "nothing moves and no script error is printed")
 
 
-func test_safe_inset_never_goes_negative_or_too_far() -> void:
-	# On a desktop the window sits inside the screen, so the raw value is negative.
-	var desktop: Vector2 = PhoneTest.safe_inset(
-			Rect2i(0, 30, 1920, 1050), Vector2i(200, 200), Vector2.ONE,
-			Vector2(1280.0, 720.0), 0.2)
-	assert_eq(desktop, Vector2.ZERO, "a negative value is treated as no inset")
-	var absurd: Vector2 = PhoneTest.safe_inset(
-			Rect2i(5000, 5000, 10, 10), Vector2i.ZERO, Vector2.ONE,
-			Vector2(1280.0, 720.0), 0.2)
-	assert_eq(absurd, Vector2(256.0, 144.0), "a wrong value cannot push the label off screen")
+func test_camera_uses_the_exported_pose() -> void:
+	assert_almost_eq(float(_scene.get("camera_pitch_degrees")), -55.0, 0.01,
+			"the plan's 55 degree top-down view is the default")
+	_scene.set("camera_pitch_degrees", -30.0)
+	_scene.set("camera_position", Vector3(1.0, 2.0, 3.0))
+	add_child_autofree(_scene)
+	var camera: Camera3D = _scene.get_node("Camera") as Camera3D
+	assert_almost_eq(camera.rotation_degrees.x, -30.0, 0.01, "pitch comes from the export")
+	assert_eq(camera.position, Vector3(1.0, 2.0, 3.0), "position comes from the export")
+
+
+func _first_line(label: Label) -> String:
+	return label.text.get_slice("\n", 0)
 
 
 func _has_digit(text: String) -> bool:

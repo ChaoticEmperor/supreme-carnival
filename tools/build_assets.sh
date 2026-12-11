@@ -1,20 +1,26 @@
 #!/usr/bin/env bash
-# Builds every 3D model of the game from its Sculta script. Run it with no arguments:
+# Builds the 3D models of the game from their Sculta scripts.
 #
-#   tools/build_assets.sh
+#   tools/build_assets.sh                 builds every model
+#   tools/build_assets.sh prop_crate_a    builds only art_src/prop_crate_a.sculta
+#   tools/build_assets.sh --help          prints this explanation
 #
 # What it does:
 #   1. Makes sure Sculta is installed (tools/setup_sculta.sh).
 #   2. Self-test: builds a 1 metre cube into build/asset_selftest/ and checks the result.
 #      If this fails, the tool chain is broken and nothing else is built.
-#   3. Builds every generator art_src/<name>.sculta into
+#   3. Builds every generator art_src/<name>.sculta (or only the one you named) into
 #        art_out/<name>.glb                  the model
 #        art_out/<name>.png                  a preview picture with 4 views
 #        build/asset_reports/<name>.json     Sculta's report (triangles, size, watertight...)
 #      The shared files art_src/lib/*.sculta are put in front of every generator.
+#      build/asset_work/<name>.sculta holds the joined script, exactly as Sculta saw it.
+#   4. Notes any model in art_out/ whose generator no longer exists.
 #
 # Sculta always runs in strict mode: a shape that is not a closed solid is refused.
 # The script ends with exit code 0 only when everything worked.
+# Only one asset build can run at a time in one copy of the repository.
+
 set -u
 shopt -s nullglob          # a pattern like art_src/*.sculta that matches nothing gives an empty list
 export LC_ALL=C            # same file order on every machine
@@ -26,6 +32,26 @@ REPORT_DIR="build/asset_reports"
 WORK_DIR="build/asset_work"     # each generator joined with the shared library, as Sculta sees it
 
 stop() { echo "BUILD FAILED: $*" >&2; exit 1; }
+
+# ---- Which generator? (nothing = all of them) -----------------------------------------
+ONLY=""
+case "${1:-}" in
+  '') ;;
+  -h|--help|help) sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -*) echo "Unknown option: $1. Run tools/build_assets.sh --help to read what this script does." >&2; exit 2 ;;
+  *)
+    [ "$#" -eq 1 ] || { echo "Give one generator name, or none to build everything." >&2; exit 2; }
+    ONLY="$(basename "$1" .sculta)"      # accepts prop_crate_a, prop_crate_a.sculta or art_src/prop_crate_a.sculta
+    if [ ! -f "art_src/$ONLY.sculta" ]; then
+      echo "There is no generator art_src/$ONLY.sculta." >&2
+      echo "Generators in art_src/:" >&2
+      found_any=0
+      for generator in art_src/*.sculta; do echo "  $(basename "$generator" .sculta)" >&2; found_any=1; done
+      [ "$found_any" -eq 1 ] || echo "  (none yet)" >&2
+      exit 2
+    fi
+    ;;
+esac
 
 # build_model <script> <name> <model folder> <report folder>
 # Runs Sculta on one script. Writes <name>.glb and <name>.png into the model folder and
@@ -72,6 +98,15 @@ expect() {
   if "$@"; then echo "  ok    $what"; else echo "  FAIL  $what" >&2; selftest_failed=1; fi
 }
 
+# ---- One build at a time ---------------------------------------------------------------
+# Two builds in one folder would delete each other's working files.
+LOCK_DIR="build/asset_build.lock"
+mkdir -p build || stop "cannot create the folder build"
+mkdir "$LOCK_DIR" 2>/dev/null || stop "another asset build seems to be running in this folder. Wait for it to finish." \
+  "If none is running, delete the folder $LOCK_DIR and try again."
+trap 'rmdir "$LOCK_DIR" 2>/dev/null' EXIT
+trap 'exit 130' INT TERM
+
 # ---- 1. Sculta installed? -------------------------------------------------------------
 bash tools/setup_sculta.sh || stop "Sculta is not installed. Read the messages above."
 echo "Using $(bash tools/sculta.sh --version)"
@@ -104,12 +139,18 @@ expect "building twice gives the identical file"   cmp -s "$SELFTEST_DIR/pipelin
 [ "$selftest_failed" -eq 0 ] || stop "the self-test found a problem (see the FAIL lines above)."
 echo "Self-test passed."
 
-# ---- 3. Build every generator ---------------------------------------------------------
-rm -rf "$REPORT_DIR" "$WORK_DIR"     # start clean, so no report of a deleted generator stays behind
+# ---- 3. Build the generators -----------------------------------------------------------
+if [ -n "$ONLY" ]; then
+  generators=("art_src/$ONLY.sculta")
+  rm -f "$REPORT_DIR/$ONLY.json" "$WORK_DIR/$ONLY.sculta"
+else
+  generators=(art_src/*.sculta)
+  rm -rf "$REPORT_DIR" "$WORK_DIR"   # start clean, so no report of a deleted generator stays behind
+fi
 mkdir -p art_out "$REPORT_DIR" "$WORK_DIR" || stop "cannot create the output folders"
 built=0
 failed=0
-for generator in art_src/*.sculta; do
+for generator in ${generators[@]+"${generators[@]}"}; do
   name="$(basename "$generator" .sculta)"
   # Join the shared library files and the generator into one script for Sculta.
   for part in art_src/lib/*.sculta "$generator"; do cat "$part"; echo; done > "$WORK_DIR/$name.sculta"
@@ -121,10 +162,19 @@ for generator in art_src/*.sculta; do
   fi
 done
 
+# ---- 4. Models whose generator is gone -------------------------------------------------
+for model in art_out/*.glb; do
+  name="$(basename "$model" .glb)"
+  [ -f "art_src/$name.sculta" ] \
+    || echo "  NOTE  art_out/$name.glb has no generator art_src/$name.sculta any more. Delete it and its .png if the model is gone."
+done
+
 if [ "$failed" -gt 0 ]; then
   stop "$failed generator(s) failed, $built built. Fix the errors above and run this again."
 fi
-if [ "$built" -eq 0 ]; then
+if [ -n "$ONLY" ]; then
+  echo "Built art_out/$ONLY.glb and art_out/$ONLY.png (report: $REPORT_DIR/$ONLY.json)."
+elif [ "$built" -eq 0 ]; then
   echo "No generators in art_src/ yet (files like art_src/prop_crate_a.sculta), so there is nothing to build."
 else
   echo "Built $built model(s) into art_out/."

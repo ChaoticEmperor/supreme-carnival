@@ -1,6 +1,6 @@
 # Standing instructions for the agent
 
-This repository holds a low-poly zombie survival game for Android, built in Godot 4.7.2 with
+This repository holds a low-poly zombie survival game for Android, built in Godot 4.8 with
 GDScript. Models are built from scripts with Sculta. The owner works with an AI agent, one small
 task at a time. The full plan is `docs/PLAN.md`; if this file and the plan ever disagree, stop
 and ask the owner.
@@ -28,7 +28,7 @@ These rules apply to every session and take priority over any single request.
 
 **Code**
 
-6. Use Godot 4.7 GDScript only. Never use Godot 3 names: `KinematicBody`, `yield`, `export var`, `onready var`. Use `CharacterBody3D`, `await`, `@export`, `@onready`.
+6. Use Godot 4.8 GDScript only. Never use Godot 3 names: `KinematicBody`, `yield`, `export var`, `onready var`. Use `CharacterBody3D`, `await`, `@export`, `@onready`.
 7. Add static types to every variable, parameter, and return value.
 8. Give every scene one script with one job, under about 150 lines. Connect scenes with signals, not hard-coded paths into other scenes.
 9. Do not hand-edit `.tscn` files beyond small property changes. Build scenes in code or keep scene files small, because resource IDs break easily.
@@ -51,11 +51,21 @@ These rules apply to every session and take priority over any single request.
 ```
 tools/run_tests.sh                  import the project, run every test, do a headless launch
 tools/build_assets.sh               install Sculta if needed, self-test it, build every asset
+tools/build_assets.sh <name>        build one generator, such as prop_crate_a
 tools/export_android.sh debug       APK for the test phone (needs the Android tools)
 tools/export_android.sh release     app bundle for Google Play
 tools/sculta.sh spec                Sculta's language reference (read it before modelling)
-tools/sculta.sh eval --scene --out <name>.glb --render <name>.png art_src/<name>.sculta
+tools/sculta.sh spec --topic uv     vertex colours (vcolor) and flat(); not in the plain spec
+tools/sculta.sh spec --topic scene  pivot, group and exporting all parts; not in the plain spec
 ```
+
+- To build one model by hand, use `tools/build_assets.sh <name>`. It puts the shared files from
+  `art_src/lib/` in front of the generator and writes `art_out/<name>.glb` and
+  `art_out/<name>.png`. Do not run `tools/sculta.sh eval` directly on a file in `art_src/`:
+  Sculta reads one file only, so the shared macros are missing, and the output lands wherever
+  the command was started.
+- `tools/run_tests.sh` also loads every `.gd`, `.tscn` and `.tres` file outside `addons/`, so a
+  broken or untyped script fails it even when nothing uses the script yet.
 
 - Godot is found through the `GODOT_BIN` environment variable first, then `godot` on the PATH.
   The locked versions are in `docs/VERSIONS.md`; do not swap in another version.
@@ -65,10 +75,13 @@ tools/sculta.sh eval --scene --out <name>.glb --render <name>.png art_src/<name>
 - Never run `npx sculta-3d`, although Sculta's own skill file suggests it. The package of that
   name on the npm registry is an older build with no vertex colours and no pivots, and it
   prints the same version number.
-- Android builds: if Godot was started on a machine before Java and the Android SDK were
-  installed, it has saved empty paths and ignores `JAVA_HOME` and `ANDROID_HOME` afterwards.
-  Set both paths in Godot's Editor Settings (Export, Android). `tools/export_android.sh check`
-  says what is missing.
+- Android builds: Godot reads `JAVA_HOME` and `ANDROID_HOME` only the first time it ever runs
+  on a computer, and ignores them afterwards. If they were not set then, Godot 4.8 has saved
+  its own two folders instead (`java-sdk-17` and `android-sdk` inside Godot's data folder),
+  whether or not anything is in them. Set both paths in Godot's Editor Settings (Export,
+  Android). `tools/export_android.sh check` says what is missing.
+- `tools/export_android.sh release` refuses to build while the package name is still the
+  placeholder `com.example.untitledzombiegame`.
 
 ## Where things are
 

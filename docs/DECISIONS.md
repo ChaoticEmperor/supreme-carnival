@@ -1,7 +1,8 @@
 # Decisions
 
 Each entry says what was decided, why, and who decided. Newest last. When a decision changes,
-add a new entry instead of rewriting the old one.
+add a new entry instead of rewriting the old one. A sentence that turned out to be wrong is
+corrected in place and marked "(corrected)".
 
 ## 11 December 2026
 
@@ -25,18 +26,22 @@ What changed because of it:
 The owner's answers to Sculta's setup questions:
 
 - **Build:** native Rust build first. If Rust is missing or the build fails, the npm
-  (WebAssembly) build is used instead, as the owner asked. Both come from the same commit and
-  produced identical model files in our tests.
+  (WebAssembly) build is used instead, as the owner asked. Both come from the same commit.
+  (Corrected on 11 December 2026.) They made identical files for the test cube and for a
+  box, but round shapes (a squashed sphere was tried) differ in the last digits of a few
+  numbers, far too small to see. See decision 18.
 - **Integrations:** command line, MCP server, and Sculta's skill file.
 - **Where the configuration lives:** this repository (`.mcp.json`, `.claude/skills/sculta/`).
 - **Unit:** metres.
 
 ### 3. Sculta is locked to one commit, not to a version number (agent)
 
-The version tag `v0.4.6` is older than the project's rename and does not build, and the npm
-registry package with the same version number is an older build. So `tools/setup_sculta.sh`
-installs exactly commit `739a894`, checks that vertex colours work, and never touches the
-PATH. Everything calls Sculta through `tools/sculta.sh`.
+(Corrected on 11 December 2026.) The version tag `v0.4.6` is from before the project was
+renamed: it builds a program called `forma`, has no `sculta-cli` package, and has no vertex
+colours or pivots. The npm registry package with the same version number is also an older
+build. So `tools/setup_sculta.sh` installs exactly commit `739a894`, checks that vertex colours
+and pivots work, writes down which commit it installed, and never touches the PATH. Everything
+calls Sculta through `tools/sculta.sh`.
 
 ### 4. `.mcp.json` starts the server through a launcher script (owner approved)
 
@@ -59,26 +64,35 @@ A trial showed that characters can be made without Blender:
 - A Godot script, run without a window, builds the skeleton, joins the parts into one skinned
   mesh, and writes the animation clips from pose tables in GDScript.
 - If 50 skinned zombies are too slow, far zombies are drawn without skeletons, as one
-  `MultiMesh` per body part.
+  `MultiMesh` per body part. (The owner's plan named a different fallback; see decision 16.)
 
 The trial code is not in the repository. It is rebuilt properly in Phase 2.
 
 ### 7. Collision parts are named `<asset>_colonly`, visible parts `<asset>_mesh` (agent, tested)
 
-Godot only reads the ending from a part's name with an underscore. A hyphen or a Sculta group
-name does nothing. If the visible part has the plain asset name, Godot renames it, so it gets
-the ending `_mesh`.
+(Corrected on 11 December 2026.) Godot reads the ending only from the name of the part that
+holds the mesh; putting it on a Sculta group does nothing. A Sculta part name cannot contain a
+hyphen, so use the underscore form `_colonly`. If the visible part has the plain asset name,
+the collision body ends up with a made-up name and the scene's top node is renamed (for
+example `prop_crate_a2`), so the visible part gets the ending `_mesh`.
+
+The plan's `-navmesh` rule was reduced to an option for a related reason: Sculta only builds
+closed shapes, so a test box named `_navmesh` gave 12 navigation polygons in Godot 4.8, on the
+top, the underside and the sides. Navigation is baked in Godot instead (task 3.2).
 
 ### 8. Android minimum API is 24, not 23 (forced by Godot; owner to confirm)
 
 Godot 4.7.2 stops with "Min SDK cannot be lower than 24". Both export presets use 24, the
-lowest value that works. This is listed under "Open decisions" in the plan.
+lowest value that works. This is listed under "Open decisions" in the plan. Godot 4.8 has the
+same limit (decision 14).
 
 ### 9. Untyped GDScript is an error (agent)
 
 `project.godot` sets `debug/gdscript/warnings/untyped_declaration` to "error", so a variable,
-parameter or return value without a type stops the script from loading and `tools/run_tests.sh`
-fails. This enforces rule 7. Godot does not apply it to `addons/`.
+parameter or return value without a type stops the script from loading. (Corrected on
+11 December 2026.) By itself that made `tools/run_tests.sh` fail only when a test or the main
+scene loaded the script; a script or scene that nothing loaded yet was not caught. Decision 15
+closes that gap. Godot does not apply the setting to `addons/`.
 
 ### 10. Two export presets (agent)
 
@@ -101,3 +115,88 @@ done together and committed separately. From Phase 1 on, the rule is one task pe
 The plan says to suggest a commit message. A cloud machine is thrown away after the session, so
 there the agent commits and pushes to the session's branch. On the owner's computer it commits
 only when asked.
+
+### 14. Godot 4.8 replaces Godot 4.7.2 (owner, 11 December 2026)
+
+The owner asked to move to Godot 4.8. The plan had said to wait for the first patch release
+and to move on a Git branch. Godot 4.8 stable is out; no 4.8.1 exists yet (the list of
+Godot's release tags was checked on 11 December 2026). The owner chose to move now, because
+no game code exists yet and little can break.
+
+What was checked on 4.8:
+
+- `tools/run_tests.sh` passes: 34 tests in 4 files, the import and the 60-frame start.
+- The things the plan relies on still exist: the `VirtualJoystick` node with its dynamic
+  mode, and "Jolt Physics" as a choice for the 3D physics engine.
+- Collision parts named `_colonly` still import as static bodies.
+
+What changed because of it:
+
+- `tools/godot_env.sh` expects 4.8, `game/project.godot` names 4.8, and the export templates
+  folder is `4.8.stable`.
+- Godot's Android build now uses Gradle 8.14.5 (4.7.2 used 8.11.1) and the Android Gradle
+  plugin 8.13.2. Minimum API 24, target API 36, build-tools 36.1.0 and Java 17 are unchanged.
+  These were read in Godot's source at the tag `4.8-stable`; no Android build has been made.
+- When Java and the Android SDK are not found on its first run, Godot 4.8 saves its own two
+  folders instead of an empty path (see `docs/VERSIONS.md`).
+- The first time the Godot 4.8 editor saves the project settings it removes two lines from
+  `project.godot` (`window/handheld/orientation=0` and
+  `renderer/rendering_method.mobile="mobile"`), because they equal Godot's defaults. That is
+  expected, and the tests still pass afterwards.
+
+The risk of using a release this new is in `docs/RISKS.md`, risk 14.
+
+### 15. A test loads every script, scene and resource (agent)
+
+`game/tests/test_all_scripts_load.gd` loads every `.gd`, `.tscn` and `.tres` file in `game/`,
+outside `addons/`, `.godot/` and `android/`. A script with a syntax mistake or a missing
+type, and a scene or resource that points at a file that does not exist, now fail
+`tools/run_tests.sh` with the file's name, even when nothing in the game uses the file yet.
+This is what makes rule 7 enforced (decision 9 alone did not).
+
+Limits: add-ons are not checked. Godot accepts some meaningless lines in a `.tres` file
+without any error, so no test can see those. A scene whose script path is wrong but whose
+script id (uid) is still right loads normally and is not reported.
+
+### 16. Far-zombie fallback has two steps (agent; the owner should confirm)
+
+The owner's plan said: if lower animation rates are still too slow, bake the animation into a
+texture and draw far zombies with one `MultiMesh`. Only the tool for the baker (Blender
+Python) had to change when Blender was dropped. The agent also changed the technique, to one
+`MultiMesh` per body part posed from the pose tables, because that worked in the character
+trial. That was more than the switch needed.
+
+The plan now keeps both, in this order: first one `MultiMesh` per body part; if that is still
+too slow, the owner's animation texture, with the baker written as a Godot script. The owner
+can reverse the order or drop the first step.
+
+### 17. Additions to the plan that the owner did not write (agent; owner can object)
+
+A review compared the plan with the owner's original. These additions stay, marked "(added)"
+in the plan where they are tasks or bullets:
+
+- **A Godot import script** (a new shared script and a new task in group 2.1). Godot 4.8
+  gives an imported model a separate material for every part, and the colours come out much
+  darker than in Sculta's preview, so something must set the one material and correct the
+  colours. The same script swaps in a plain box collision shape where a box fits.
+- **Task 0.1 names the SDK licence step**, because only the owner may accept it, and now also
+  `git lfs install`.
+- **The validator** also checks that a model is one piece and compares face colours with the
+  palette. Sculta's strict check does neither.
+- **The MCP server note** was restored in a new form. The owner's note said the Blender
+  server runs generated code. Sculta's server runs no code, but it can write and overwrite
+  model and picture files in any folder. Starting it with `--root` would limit it to this
+  repository; that changes `.mcp.json`, which the owner approved word for word (decision 4),
+  so it waits for the owner.
+
+Not decided yet: where the validator and the preview script live and what they are written
+in. The owner's plan named `validate.py` and `preview.py`; there is no Python now. Decide and
+record it here before task 2.1.
+
+### 18. Model files are committed from one kind of Sculta build only (agent, tested)
+
+The Rust build and the npm build of the locked commit were compared. A box with vertex
+colours gave the same file byte for byte. A squashed sphere gave files that differ in a few
+bytes. So a model rebuilt with the other build can show up as changed in Git although nothing
+visible changed. Rule: commit files in `art_out/` from the Rust build. If a machine has only
+the npm build, say so in the devlog entry.

@@ -14,14 +14,34 @@
 # Optional settings (environment variables):
 #   GODOT_BIN       path to the Godot program (see tools/godot_env.sh)
 #   LAUNCH_FRAMES   how many frames step 3 runs for (default 60)
-#   STEP_TIMEOUT    seconds before a stuck step is stopped (default 300)
+#   STEP_TIMEOUT    seconds before a stuck step is stopped (default 300). This needs
+#                   the "timeout" command, which macOS does not have; without it a
+#                   stuck step has to be stopped by hand with Ctrl+C.
 
 set -euo pipefail
+
+case "${1:-}" in
+	'') ;;
+	-h | --help | help)
+		sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+		exit 0
+		;;
+	*)
+		echo "This script takes no arguments. Run it with --help to read what it does." >&2
+		exit 2
+		;;
+esac
 
 . "$(dirname "${BASH_SOURCE[0]}")/godot_env.sh"
 
 LAUNCH_FRAMES="${LAUNCH_FRAMES:-60}"
 STEP_TIMEOUT="${STEP_TIMEOUT:-300}"
+case "$LAUNCH_FRAMES$STEP_TIMEOUT" in
+	*[!0-9]*)
+		echo "LAUNCH_FRAMES and STEP_TIMEOUT must be whole numbers, for example 60 and 300." >&2
+		exit 2
+		;;
+esac
 LOG_DIR="$REPO_ROOT/build/test_logs"
 IMPORT_LOG="$LOG_DIR/1_import.log"
 TESTS_LOG="$LOG_DIR/2_tests.log"
@@ -79,6 +99,15 @@ count_matches() {
 	printf '%s' "${n:-0}"
 }
 
+# Lists the files Godot could not import. Godot prints the error only the first time
+# it tries; after that the only trace is "valid=false" in the .import file next to
+# the asset, so that is what this looks for.
+bad_imports() {
+	(cd "$GAME_DIR" && find . -name '.godot' -prune -o -type f -name '*.import' \
+		-exec grep -l '^valid=false' {} + 2>/dev/null || true) \
+		| sed -e 's|^\./||' -e 's|\.import$||'
+}
+
 # Reads one number from GUT's summary, for example "Passing Tests   21".
 summary_number() {
 	local n
@@ -87,7 +116,12 @@ summary_number() {
 }
 
 mkdir -p "$LOG_DIR"
-printf 'Automatic checks for the game (Godot %s)\n\n' "$GODOT_VERSION"
+printf 'Automatic checks for the game (Godot %s)\n' "$GODOT_VERSION"
+if ! command -v timeout >/dev/null 2>&1; then
+	printf 'NOTE: this computer has no "timeout" command, so a step that hangs is not stopped\n'
+	printf '      after %ss. If a step seems stuck, press Ctrl+C.\n' "$STEP_TIMEOUT"
+fi
+printf '\n'
 
 # ---------------------------------------------------------------- 1. import
 step "[1/3] Importing the project"
@@ -100,6 +134,11 @@ if [ "$code" -ne 0 ]; then
 elif [ "$(count_matches "$ERROR_PATTERN" "$IMPORT_LOG")" -ne 0 ]; then
 	fail "Godot reported errors while importing. Full log: $IMPORT_LOG"
 	show_errors "$IMPORT_LOG"
+elif [ -n "$(bad_imports)" ]; then
+	fail "Godot could not import these files (it prints the reason only the first time it tries):"
+	bad_imports | sed 's|^|game/|' | show_lines
+	printf '    %s\n' "Fix or replace each file. To see Godot's reason again, delete the file" \
+		"with the same name plus .import next to it and run this again."
 else
 	ok
 fi
@@ -110,15 +149,32 @@ test_files="$(find "$GAME_DIR/tests" -type f -name 'test_*.gd' | wc -l | tr -d '
 code=0
 run_godot "$TESTS_LOG" --headless --path "$GAME_DIR" \
 	-s res://addons/gut/gut_cmdln.gd -gexit || code=$?
+# A file that holds tests but is not called test_*.gd is never run by GUT.
+misnamed="$({ cd "$REPO_ROOT" && grep -r -l -E '^func[[:space:]]+test_' --include='*.gd' game/tests || true; } \
+	| { grep -v -E '/test_[^/]*\.gd$' || true; })"
 scripts_run="$(summary_number 'Scripts')"
 tests_run="$(summary_number 'Tests')"
 tests_passed="$(summary_number 'Passing Tests')"
 tests_failed="$(summary_number 'Failing Tests')"
 tests_summary="$tests_run tests, $tests_passed passed, $tests_failed failed"
-if [ "$code" -ne 0 ] && [ "$tests_failed" -ne 0 ]; then
-	fail "$tests_summary. Full log: $TESTS_LOG"
+# GUT fails a test that prints an error, unless the test said it expected one. It
+# does not notice errors printed outside a test (before_all, before_each, after_all,
+# or while the game's own scripts start), so those are counted here.
+errors_printed="$(count_matches '^ERROR:|^SCRIPT ERROR:' "$TESTS_LOG")"
+errors_expected="$(count_matches '^\[ExpectedError\]' "$TESTS_LOG")"
+# Prints the part of GUT's summary that names the tests and says what is wrong.
+show_summary() {
 	sed -n '/^= Run Summary/,/^Totals/p' "$TESTS_LOG" \
 		| { grep -v -E '^(=|Totals|-+$|$)' || true; } | show_lines
+}
+if [ "$code" -ne 0 ] && grep -q '^= Run Summary' "$TESTS_LOG"; then
+	if [ "$tests_failed" -ne 0 ]; then
+		fail "$tests_summary. Full log: $TESTS_LOG"
+	else
+		fail "GUT reported a problem outside the tests themselves ($tests_summary)." \
+			"Full log: $TESTS_LOG"
+	fi
+	show_summary
 elif [ "$code" -ne 0 ]; then
 	fail "The test run stopped with exit code $code (124 means it took longer than ${STEP_TIMEOUT}s)." \
 		"Full log: $TESTS_LOG"
@@ -128,14 +184,27 @@ elif [ "$(count_matches "$LOAD_ERROR_PATTERN" "$TESTS_LOG")" -ne 0 ]; then
 		"GUT skips a test file that does not load, so this counts as a failure." \
 		"Full log: $TESTS_LOG"
 	show_errors "$TESTS_LOG" "$LOAD_ERROR_PATTERN"
-elif [ "$tests_run" -eq 0 ] || ! grep -q 'All tests passed' "$TESTS_LOG"; then
-	fail "No tests ran, or GUT did not report success. Full log: $TESTS_LOG"
+elif [ "$tests_run" -eq 0 ]; then
+	fail "No tests ran. Full log: $TESTS_LOG"
+	show_errors "$TESTS_LOG"
+elif [ -n "$misnamed" ]; then
+	fail "A file with tests is never run, because its name does not start with test_:"
+	printf '%s\n' "$misnamed" | show_lines
 elif [ "$scripts_run" -lt "$test_files" ]; then
 	fail "game/tests has $test_files test files but GUT ran only $scripts_run." \
 		"A test file was skipped. Full log: $TESTS_LOG"
 	{ grep -E 'GUT (WARNING|ERROR)' "$TESTS_LOG" || true; } | show_lines
 elif [ "$tests_passed" -ne "$tests_run" ]; then
-	fail "$tests_summary; some tests were skipped or are unfinished. Full log: $TESTS_LOG"
+	fail "$tests_summary; a test is marked as not finished (pending) or checks nothing." \
+		"Full log: $TESTS_LOG"
+	show_summary
+elif ! grep -q 'All tests passed' "$TESTS_LOG"; then
+	fail "GUT did not report success ($tests_summary). Full log: $TESTS_LOG"
+	show_errors "$TESTS_LOG"
+elif [ "$errors_printed" -gt "$errors_expected" ]; then
+	fail "All $tests_run tests passed, but Godot printed errors outside a test" \
+		"(for example in before_all, before_each or after_all). Full log: $TESTS_LOG"
+	show_errors "$TESTS_LOG"
 else
 	ok "($tests_run tests in $scripts_run files, all passed)"
 fi

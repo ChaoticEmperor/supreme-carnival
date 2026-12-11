@@ -30,6 +30,13 @@ func test_phone_orientation_is_landscape() -> void:
 			DisplayServer.SCREEN_LANDSCAPE)
 
 
+func test_screen_stretch_settings() -> void:
+	assert_eq(_setting("display/window/stretch/mode"), "canvas_items",
+			"the label and menus scale with the phone's screen")
+	assert_eq(_setting("display/window/stretch/aspect"), "expand",
+			"wide phones get more view, not black bars")
+
+
 func test_physics_engine_is_jolt() -> void:
 	assert_eq(_setting("physics/3d/physics_engine"), "Jolt Physics")
 
@@ -76,6 +83,17 @@ func test_presets_follow_the_plan() -> void:
 		var min_sdk: String = _option(preset_name, "gradle_build/min_sdk")
 		assert_true(min_sdk.is_valid_int(), "minimum API is written out, not left to a default")
 		assert_between(min_sdk.to_int(), LOWEST_MIN_SDK_GODOT_ALLOWS, TARGET_SDK.to_int())
+
+
+func test_presets_can_be_installed_and_share_one_package_name() -> void:
+	var names: Array[String] = []
+	for preset_name: String in PRESET_NAMES:
+		assert_true(_option(preset_name, "package/signed"),
+				"signed, or the phone and Google Play refuse it")
+		assert_gt(int(_option(preset_name, "version/code")), 0, "version code starts at 1")
+		names.append(str(_option(preset_name, "package/unique_name")))
+	assert_ne(names[0], "", "a package name is set")
+	assert_eq(names[0], names[1], "the phone build and the Play build are the same app")
 
 
 func test_presets_leave_tests_and_gut_out_of_the_game() -> void:

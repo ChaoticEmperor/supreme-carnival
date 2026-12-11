@@ -8,13 +8,15 @@ export_credentials.cfg
 # Android build template (installed per machine by the export script)
 game/android/
 
-# Mono (not used, kept so a stray C# build never gets committed)
+# Mono (not used, kept so a stray C# build never gets committed).
+# "/data_*/" is the folder a C# export puts next to the program; only at the top level,
+# so a game folder such as game/data_tables/ is still tracked.
 .mono/
-data_*/
+/data_*/
 mono_crash.*.json
 
-# Build and export output
-build/
+# Build and export output (only the top-level folder, so game/scripts/build/ is still tracked)
+/build/
 *.apk
 *.aab
 *.exe
