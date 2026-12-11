@@ -351,6 +351,8 @@ Done when: on a fresh clone, `tools/build_assets.sh` and `tools/run_tests.sh` su
 - [ ] \[A\] Create the Android export preset: Gradle build on, arm64-v8a, target API 36, minimum API 29, landscape, Mobile renderer
 - [ ] \[H\] Create the upload keystore, store its passwords in a password manager, and back the file up in two places
 - [ ] \[A\] \[D\] Export an empty 3D scene with a frame-rate label and install it on the phone
+- [ ] \[A\] (added) Web test build: a "Web" export preset, `tools/export_web.sh`, and a GitHub Actions workflow that puts the build on GitHub Pages. For quick looks in a browser only; it uses the OpenGL renderer, so it never answers a performance question
+- [ ] \[H\] (added) Switch GitHub Pages on for the repository (Settings, Pages, Source: GitHub Actions) and merge the work into `main`
 
 Done when: the empty scene runs on the phone at the display's full frame rate.
 

@@ -1,0 +1,56 @@
+# Builds the web test version of the game and puts it on GitHub Pages.
+# Runs when the main branch changes, or by hand from the Actions tab.
+# The web version is for quick looks only; judge performance with the Android APK.
+name: Web test build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  GODOT_RELEASE: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_BIN: /opt/godot/Godot_v4.8-stable_linux.x86_64
+  TEMPLATES: /home/runner/.local/share/godot/export_templates/4.8.stable
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Godot 4.8 and its web export templates
+        run: |
+          sudo mkdir -p /opt/godot && sudo chown "$USER" /opt/godot
+          curl -sSL --retry 3 -o /opt/godot/godot.zip "$GODOT_RELEASE/Godot_v4.8-stable_linux.x86_64.zip"
+          unzip -q /opt/godot/godot.zip -d /opt/godot
+          curl -sSL --retry 5 --retry-all-errors -C - -o /opt/godot/tpl.tpz "$GODOT_RELEASE/Godot_v4.8-stable_export_templates.tpz"
+          mkdir -p "$TEMPLATES"
+          unzip -q -j /opt/godot/tpl.tpz 'templates/web_nothreads_*' 'templates/version.txt' -d "$TEMPLATES"
+      - name: Import the project
+        run: $GODOT_BIN --headless --path game --import
+      - name: Build the web version
+        run: tools/export_web.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

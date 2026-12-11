@@ -390,6 +390,35 @@ moved to the start of Phase 5 (decision 22). Phase 0 now ends when groups 0.1 to
 
 ---
 
+## 11 December 2026: Web test build
+
+**What was done**
+
+- New "Web" export preset, `tools/export_web.sh`, and three tests for the preset (37 tests).
+- Built headlessly with Godot 4.8 and opened in a headless Chromium at a phone-like
+  landscape size: the grey scene and both label lines show (`Renderer: gl_compatibility
+  (opengl3)`), with no page errors.
+- `.github/workflows/web.yml` builds the copy on `main` and publishes it to GitHub Pages. It
+  has never run: it starts only on `main` or by hand, and Pages is not switched on yet.
+
+**How to test (owner)**
+
+1. On GitHub: Settings, Pages, Source: "GitHub Actions".
+2. Merge the branch `claude/kind-dijkstra-rczcki` into `main` (the agent can open a pull
+   request if asked).
+3. Wait for the "Web test build" run in the Actions tab, then open
+   `https://chaoticemperor.github.io/supreme-carnival/` on the phone. Expected: the grey scene
+   with the two label lines.
+
+**Still open**
+
+- The workflow is untested until its first run. If it fails, bring the log to the agent.
+- The repository is public although the plan asks for a private remote (risk 18).
+
+**Suggested commit message:** `Add a web test build: preset, export script, tests and a GitHub Pages workflow`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

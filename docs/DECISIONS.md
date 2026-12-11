@@ -270,3 +270,20 @@ cloud machine; that still needs a safe place of the owner's.
 Others build Godot games the same way: a machine without a screen runs
 `godot --headless --export-debug`, usually inside a ready-made container such as
 `barichello/godot-ci`, started by GitHub Actions or GitLab CI on every push.
+
+### 24. A web test build on GitHub Pages (owner, 11 December 2026)
+
+The owner wants a quick way to look at the game without installing an APK each time.
+`tools/export_web.sh` builds the game for the browser, and `.github/workflows/web.yml`
+publishes the copy on `main` to GitHub Pages.
+
+- It is for controls, rules, menus and general feel. Godot always uses the Compatibility
+  (OpenGL) renderer on the web, so frame rate, horde size and exact looks are judged only
+  with the APK.
+- The build has no threads, because GitHub Pages cannot send the headers a threaded build
+  needs.
+- The page is public: anyone with the link can play the current build. The repository
+  itself is also public today, although task 0.2 asks for a private remote. The owner decides
+  whether that stays.
+- The agent can only push to its session branch, and cannot change repository settings. So
+  the owner switches Pages on and merges into `main`.

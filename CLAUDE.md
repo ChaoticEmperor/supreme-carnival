@@ -54,6 +54,7 @@ tools/build_assets.sh               install Sculta if needed, self-test it, buil
 tools/build_assets.sh <name>        build one generator, such as prop_crate_a
 tools/export_android.sh debug       APK for the test phone (needs the Android tools)
 tools/export_android.sh release     app bundle for Google Play
+tools/export_web.sh                 web test build in build/web/ (quick looks only, not performance)
 tools/sculta.sh spec                Sculta's language reference (read it before modelling)
 tools/sculta.sh spec --topic uv     vertex colours (vcolor) and flat(); not in the plain spec
 tools/sculta.sh spec --topic scene  pivot, group and exporting all parts; not in the plain spec
