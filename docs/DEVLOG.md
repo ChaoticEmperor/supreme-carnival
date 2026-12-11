@@ -356,6 +356,39 @@ moved to the start of Phase 5 (decision 22). Phase 0 now ends when groups 0.1 to
 
 ---
 
+## 11 December 2026: First Android build (task 0.3, agent part)
+
+**What was done**
+
+- The owner accepted the Android SDK licence. Installed on the cloud machine: the SDK
+  (platform-tools, build-tools 36.1.0, platform android-36) and the Android files of Godot's
+  4.8 export templates. Godot's Android SDK path was set in its editor settings.
+- `tools/export_android.sh debug` built `build/game-debug.apk` on the first try, in 1 minute
+  30 seconds, with Java 21. The file is 74 MB.
+- Checked with the SDK's own tools: package `com.davidson.game.one`, version 1.0.0, minimum
+  API 29, target API 36, arm64-v8a only, landscape, signed with Godot's debug key (signature
+  verifies). The tests and the GUT add-on are not inside it.
+- The file was sent to the owner in the chat. It is not in the repository (`*.apk` is ignored).
+
+**How to test (owner, needs the phone)**
+
+1. Download `zombie-game-debug.apk` from the chat onto the phone.
+2. Open it. Android asks to allow installing from this source; allow it, then install.
+3. Start "Untitled Zombie Game". Expected: a grey empty scene in landscape with two lines of
+   text at the top left, such as `FPS: 60  (16.7 ms)` and `Renderer: mobile (vulkan)`.
+4. Tell the agent both lines exactly, and whether the text is clear of the notch and corners.
+
+**Still open**
+
+- Nobody has run the build on a phone, so group 0.3 is not done and its tasks stay unticked.
+- The release build (`.aab`) needs the owner's upload keystore; untested.
+- A new cloud session starts without the Android tools unless they are added to the cloud
+  setup script.
+
+**Suggested commit message:** `Record the first Android debug build on the cloud machine`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

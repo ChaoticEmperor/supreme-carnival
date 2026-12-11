@@ -74,6 +74,8 @@ For reference only. These are not requirements.
 | Rust (`cargo`) | 1.97.0, used for the native Sculta build |
 | Node.js / npm | 22.23.5 / 10.9.9, used to test the npm fallback (18 or newer is enough) |
 | Java | OpenJDK 21.0.13 |
+| Android SDK | platform-tools, build-tools 36.1.0, platform android-36, command-line tools, in `/opt/gamedev/android-sdk` (no NDK, no CMake; the debug build did not need them) |
+| Godot export templates | 4.8.stable, Android files only |
 | Git / Git LFS | 2.43.0 / 3.4.1 |
 | Bash | 5.2.21 |
 

@@ -255,3 +255,18 @@ owner and the agent test the game themselves. Group 0.4 moved to the start of Ph
 no longer blocks Phase 1. The cost: Google checks a new account and then wants 12 testers
 for 14 days, so Phase 5 takes at least three weeks longer unless these tasks start during
 Phase 4.
+
+### 23. Android builds are made on the cloud machine (owner, 11 December 2026)
+
+The owner wants to develop without a PC for now. The owner accepted the Android SDK licence
+terms and asked the agent to install the SDK and Godot's export templates on the cloud
+machine. The agent builds the debug `.apk` there with `tools/export_android.sh debug` and
+sends the file to the owner, who installs it on the phone by hand.
+
+Limits: the agent cannot see the phone or its error log, and the Godot editor is not
+available to the owner. The upload keystore for Play (Phase 5) must not live only on a
+cloud machine; that still needs a safe place of the owner's.
+
+Others build Godot games the same way: a machine without a screen runs
+`godot --headless --export-debug`, usually inside a ready-made container such as
+`barichello/godot-ci`, started by GitHub Actions or GitLab CI on every push.
