@@ -11,6 +11,7 @@ extends CanvasLayer
 var _health: Label
 var _ammo: Label
 var _message: Label
+var _build: Label
 
 
 func _ready() -> void:
@@ -28,6 +29,11 @@ func _ready() -> void:
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_message.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_message)
+	_build = _label(font_size / 2)
+	_build.text = BuildInfo.LABEL
+	_build.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, margin / 2)
+	_build.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_build)
 	set_health(0.0, 0.0)
 	set_ammo(0, 0, false)
 
@@ -58,6 +64,10 @@ func ammo_text() -> String:
 
 func message_text() -> String:
 	return _message.text
+
+
+func build_text() -> String:
+	return _build.text
 
 
 func _label(size: int) -> Label:

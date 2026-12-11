@@ -56,3 +56,8 @@ func test_display_says_when_the_player_died() -> void:
 	_player.health.take_damage(1000.0)
 	assert_eq(_hud.message_text(), "YOU DIED")
 	assert_eq(_hud.health_text(), "HEALTH 0 / 100")
+
+
+func test_display_shows_which_build_is_running() -> void:
+	assert_eq(_hud.build_text(), BuildInfo.LABEL)
+	assert_string_starts_with(BuildInfo.LABEL, "build ")

@@ -108,9 +108,11 @@ tools/sculta.sh spec --topic scene  pivot, group and exporting all parts; not in
 
 1. `tools/run_tests.sh` passes, including its headless launch.
 2. Write the exact steps the owner should use to test the task.
-3. Add a dated entry to `docs/DEVLOG.md` and tick the task in `docs/PLAN.md` once its group's
+3. Raise the number in `game/scripts/build_info.gd`. It is shown at the top of the screen, so
+   the owner can tell which version a browser is really running.
+4. Add a dated entry to `docs/DEVLOG.md` and tick the task in `docs/PLAN.md` once its group's
    "done when" check passes.
-4. Suggest a commit message. On the owner's computer, commit only when the owner asks. In a
+5. Suggest a commit message. On the owner's computer, commit only when the owner asks. In a
    cloud session the machine is thrown away afterwards, so commit and push to that session's
    branch before finishing. Then bring `main` up to date with the same commits (the owner asked
    for this on 11 December 2026): the web test page is rebuilt from `main`.

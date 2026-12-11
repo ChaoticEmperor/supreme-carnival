@@ -570,6 +570,38 @@ both, and whether the whole picture blurs or only the player.
 
 ---
 
+## 11 December 2026: The blur, measured
+
+**What the owner's video showed.** The phone draws 90 pictures a second. The recording was
+measured frame by frame: the player's place on screen steps "forward, forward, back" every
+three pictures. Each single picture is sharp; the back-and-forth is what the eye sees as
+blur. The zombies move slowly, so they do not show it.
+
+**Checked against the game.** A probe ran the arena at 90 drawn frames and 60 physics steps
+a second and printed the player's screen position:
+
+- without Godot's physics interpolation (the build before `e637751`): +3.5, +3.3, -6.8
+  pixels, repeating. This is the pattern in the video.
+- with it (the current build): a smooth run of small steps, no back-step.
+
+So the fix of the last entry works, and the video shows the older build. Browsers keep old
+copies of the game files.
+
+**What was done:** a build label at the top of the screen (`build 12`, from
+`game/scripts/build_info.gd`), so the owner can see which version is running. The agent
+raises it with every task. 107 tests.
+
+**How to test:** reload the web page until the top of the screen says `build 12` (close the
+tab and open it again if it does not), then run fast. The player should be sharp.
+
+**Also seen in the video:** the owner plays with the phone upright. The game is designed
+for landscape, so in upright view the health and ammunition text is very small. Question
+for the owner below.
+
+**Suggested commit message:** `Show a build label on screen; record the blur measurement`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
