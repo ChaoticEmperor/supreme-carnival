@@ -531,6 +531,19 @@ one-number changes.
 
 ---
 
+## 11 December 2026: Art direction and camera angle
+
+**What was done:** the owner's reference pictures were turned into `docs/ART_DIRECTION.md`
+(decision 27). The follow camera now sits higher and farther with a narrow view angle
+(offset (0, 19, 12.5), 32 degrees), which gives the flat, map-like view of the references.
+
+**How to test:** at the M1 review, look at the camera: is this the angle and distance you
+want? Both are single numbers.
+
+**Suggested commit message:** `Add the art direction note and set the camera to the reference angle`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

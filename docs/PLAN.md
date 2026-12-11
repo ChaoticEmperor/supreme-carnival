@@ -439,6 +439,7 @@ Done when: a three-night run can be won and lost, and it is fun with grey boxes.
 - [ ] \[A\] Write `lib/palette.sculta` and render the palette swatch sheet
 - [ ] \[A\] (added) Write the Godot import script described in "Asset pipeline" and check one colour against Sculta's preview
 - [ ] \[A\] (added) Write the asset catalogue page with `<model-viewer>`, built by `tools/build_assets.sh`; fix its viewer version in `docs/VERSIONS.md`
+- [ ] \[A\] (added) Follow `docs/ART_DIRECTION.md` (the owner's references of 11 December 2026) for the palette, the proof assets and the lighting
 - [ ] \[H\] Approve the palette and collect five to ten reference screenshots of the target look
 
 Done when: running any generator produces a `.glb`, preview images, and a validator report with no failures.

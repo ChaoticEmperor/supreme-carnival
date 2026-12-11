@@ -6,9 +6,10 @@ extends Camera3D
 var target: Node3D
 
 ## Where the camera sits relative to the target (up and towards the player's side).
-@export var offset: Vector3 = Vector3(0.0, 12.0, 8.0)
-## How wide the view is. Smaller brings the player closer.
-@export_range(20.0, 100.0, 1.0, "degrees") var view_angle: float = 50.0
+@export var offset: Vector3 = Vector3(0.0, 19.0, 12.5)
+## How wide the view is. A narrow angle from far away gives the flat, almost
+## map-like look of the owner's reference pictures (docs/ART_DIRECTION.md).
+@export_range(20.0, 100.0, 1.0, "degrees") var view_angle: float = 32.0
 ## How quickly the camera catches up. Higher is tighter.
 @export_range(0.5, 30.0, 0.5) var smoothing: float = 6.0
 ## Shake fades out over this many seconds.

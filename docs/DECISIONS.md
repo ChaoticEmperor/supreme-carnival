@@ -305,3 +305,12 @@ two performance gates (M2, M5) without a passed review.
 
 This replaces the earlier reading of "a phase starts only when the previous phase's check
 is true": the check is now made at the milestone review. The 19 rules are unchanged.
+
+### 27. Art direction from the owner's references (owner, 11 December 2026)
+
+The owner sent three reference pictures and named the game Project Winter as the reference
+for the camera angle and the look of characters, world and environments. The direction is
+written down in `docs/ART_DIRECTION.md`. The references guide style only: all designs stay
+our own, and nothing from that game or from asset packs is copied (rules 14 and 16). The
+follow camera was changed at once to the high, narrow-angle view; the rest applies from
+Phase 2.

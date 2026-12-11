@@ -1,0 +1,52 @@
+# Art direction
+
+Written on 11 December 2026 from three reference pictures the owner sent, and the owner's
+wish to take the camera angle and the general look of characters, world and environments
+from the game Project Winter. The pictures are not stored in this repository: they belong to
+other people, and the repository is public.
+
+**How the references are used.** They set a direction: the camera angle, how simple the
+shapes are, how light and colour are handled. Nothing is copied. Every character, building,
+prop and map in this game is our own design, built from our own Sculta scripts (rules 14 and
+16). No model, texture, character design, map or interface from Project Winter or from any
+asset pack is reproduced.
+
+## Camera
+
+- High, angled top-down view, about 55 to 60 degrees down from the horizon.
+- A narrow view angle from far away, so the picture is flat and almost map-like, with little
+  perspective distortion.
+- The character is small on screen, roughly a tenth of the screen height, so the player sees
+  what is coming from every side.
+- In the game now: `FollowCamera` with offset (0, 19, 12.5) and a 32 degree view angle. Both
+  are exported numbers.
+
+## Shapes
+
+- Chunky low-poly: few, large, flat faces with hard edges. No smooth shading.
+- Slightly exaggerated proportions: thick tree trunks, tall cone trees built from stacked
+  tiers, roofs with a clear overhang, big simple rocks made of a few facets.
+- Characters are small and simple: a readable silhouette (head, coat, backpack or tool)
+  matters more than detail. No faces are needed at this camera distance.
+- Small clutter makes a place feel lived in: fence posts, stumps, signposts, woodpiles,
+  jetties, stones along a path.
+
+## Colour and light
+
+- Flat colours from one palette, no textures (this matches the plan: vertex colours).
+- One strong hue per kind of thing, a little unreal: for example warm red-brown trees
+  against cool ground. Muted overall, with a few saturated accents.
+- A low sun with long, soft-edged shadows that fall across the ground and give the flat
+  shapes their depth. The shadow colour is tinted (blue or purple), not black.
+- Ground is a broad, gently shaded surface with only light marks: tracks, paths, patches.
+- Weather and air: light falling particles (snow, ash, dust) and a soft haze at the edges.
+
+## What this changes in the plan
+
+- The palette task in group 2.1 starts from this note. The plan's "muted post-apocalyptic
+  tones with blood red and warning yellow" still holds; the references add the tinted
+  shadows and the one-strong-hue-per-thing idea.
+- The owner's task "collect five to ten reference screenshots" in group 2.1 is partly done:
+  three pictures were given. They stay with the owner.
+- Shadow quality matters more than the plan assumed, because the look leans on long
+  shadows. That costs frame time on a phone, so it is checked at gate 1 and gate 2.
