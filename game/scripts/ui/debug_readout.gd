@@ -1,0 +1,74 @@
+class_name DebugReadout
+extends CanvasLayer
+## Debug numbers at the top right: frames per second, time per frame and zombies
+## alive, with a button that switches the soak test on and off.
+
+signal soak_toggled(on: bool)
+
+@export_range(0.05, 2.0, 0.05, "suffix:s") var update_interval: float = 0.5
+@export_range(12, 120, 1, "suffix:px") var font_size: int = 30
+@export_range(0, 200, 1, "suffix:px") var margin: int = 28
+
+var zombies_alive: int = 0
+var soak_on: bool = false
+
+var _label: Label
+var _button: Button
+var _frames: int = 0
+var _window_start_usec: int = 0
+
+
+func _ready() -> void:
+	var column: VBoxContainer = VBoxContainer.new()
+	column.name = "Column"
+	column.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, margin)
+	column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	column.alignment = BoxContainer.ALIGNMENT_BEGIN
+	add_child(column)
+	_label = Label.new()
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_label.add_theme_font_size_override(&"font_size", font_size)
+	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	_label.add_theme_constant_override(&"outline_size", 8)
+	column.add_child(_label)
+	_button = Button.new()
+	_button.add_theme_font_size_override(&"font_size", font_size)
+	_button.focus_mode = Control.FOCUS_NONE
+	_button.pressed.connect(func() -> void: set_soak(not soak_on))
+	column.add_child(_button)
+	_window_start_usec = Time.get_ticks_usec()
+	_show_button()
+	show_numbers(0.0, 0.0)
+
+
+func _process(_delta: float) -> void:
+	_frames += 1
+	var elapsed_usec: int = Time.get_ticks_usec() - _window_start_usec
+	if float(elapsed_usec) < update_interval * 1000000.0:
+		return
+	var seconds: float = float(elapsed_usec) / 1000000.0
+	show_numbers(float(_frames) / seconds, 1000.0 * seconds / float(_frames))
+	_window_start_usec = Time.get_ticks_usec()
+	_frames = 0
+
+
+func show_numbers(fps: float, frame_ms: float) -> void:
+	_label.text = tr("FPS %d  (%.1f ms)\nZOMBIES %d") % [roundi(fps), frame_ms, zombies_alive]
+
+
+func set_soak(on: bool) -> void:
+	soak_on = on
+	_show_button()
+	soak_toggled.emit(on)
+
+
+func text() -> String:
+	return _label.text
+
+
+func button_text() -> String:
+	return _button.text
+
+
+func _show_button() -> void:
+	_button.text = tr("SOAK TEST: ON") if soak_on else tr("SOAK TEST: OFF")

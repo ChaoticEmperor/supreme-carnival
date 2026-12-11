@@ -14,6 +14,8 @@ signal died
 const NODE_NAME: StringName = &"Health"
 
 @export_range(1.0, 1000.0, 1.0) var max_health: float = 100.0
+## While true nothing can hurt this. Used by the soak test.
+@export var invulnerable: bool = false
 
 var health: float = 0.0
 
@@ -39,7 +41,7 @@ func is_dead() -> bool:
 
 ## Takes health away. Returns how much was really lost. The dead cannot be hurt again.
 func take_damage(amount: float) -> float:
-	if amount <= 0.0 or is_dead():
+	if amount <= 0.0 or is_dead() or invulnerable:
 		return 0.0
 	var lost: float = minf(amount, health)
 	health -= lost

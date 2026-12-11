@@ -59,8 +59,15 @@ func aim_direction() -> Vector3:
 	var seen: Array[Vector3] = []
 	for node: Node in get_tree().get_nodes_in_group(Zombie.GROUP):
 		var zombie: Node3D = node as Node3D
-		if zombie != null and _can_see(zombie):
+		if zombie != null and _can_see(zombie.global_position, zombie):
 			seen.append(zombie.global_position + Vector3.UP * muzzle_height)
+	for node: Node in get_tree().get_nodes_in_group(HordeManager.GROUP):
+		var horde: HordeManager = node as HordeManager
+		for index: int in horde.pool_size:
+			# The cheap distance test first; the sight test costs a ray.
+			if horde.alive[index] == 1 and horde.positions[index].distance_to(global_position) <= aim_range + 2.0:
+				if _can_see(horde.positions[index], null):
+					seen.append(horde.positions[index] + Vector3.UP * muzzle_height)
 	var index: int = AimAssist.pick_target(global_position, forward, seen, aim_cone_degrees, aim_range)
 	if index < 0:
 		return forward
@@ -75,10 +82,11 @@ func is_lined_up(direction: Vector3) -> bool:
 	return rad_to_deg(_player.facing().angle_to(flat)) <= fire_alignment_degrees
 
 
-## True if nothing solid stands between the muzzle and the zombie.
-func _can_see(zombie: Node3D) -> bool:
-	var to: Vector3 = zombie.global_position + Vector3.UP * muzzle_height
+## True if nothing solid stands between the muzzle and a zombie standing at `feet`.
+## `body` is the zombie's own physics body, if it has one.
+func _can_see(feet: Vector3, body: Node3D) -> bool:
+	var to: Vector3 = feet + Vector3.UP * muzzle_height
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(global_position, to)
 	query.exclude = [_player.get_rid()]
 	var result: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	return result.is_empty() or result["collider"] == zombie
+	return result.is_empty() or result["collider"] == body

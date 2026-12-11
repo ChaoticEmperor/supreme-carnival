@@ -50,5 +50,12 @@ func swing(direction: Vector3, owner_body: CollisionObject3D = null) -> bool:
 			away.y = 0.0
 			body.call(&"push", away.normalized() * knockback)
 		hits.append(body)
+	for node: Node in get_tree().get_nodes_in_group(HordeManager.GROUP):
+		var horde: HordeManager = node as HordeManager
+		for index: int in HordeQueries.in_arc(horde.positions, horde.alive, global_position, direction, arc_degrees, reach):
+			var away: Vector3 = horde.positions[index] - global_position
+			away.y = 0.0
+			horde.damage(index, damage, away.normalized() * knockback)
+			hits.append(horde)
 	swung.emit(hits)
 	return true

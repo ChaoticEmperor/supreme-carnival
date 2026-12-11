@@ -61,9 +61,20 @@ func fire(direction: Vector3, shooter: CollisionObject3D = null) -> bool:
 	if not result.is_empty():
 		to = result["position"]
 		hit = result["collider"] as Node
-		var health: HealthComponent = HealthComponent.of(hit)
-		if health != null:
-			health.take_damage(damage)
+	# The horde's zombies are not physics bodies, so they are tested separately.
+	# One of them standing nearer than the wall or body found above takes the shot.
+	for node: Node in get_tree().get_nodes_in_group(HordeManager.GROUP):
+		var horde: HordeManager = node as HordeManager
+		var index: int = HordeQueries.first_hit(
+			horde.positions, horde.alive, horde.body_radius, from, direction, from.distance_to(to)
+		)
+		if index >= 0:
+			to = Vector3(horde.positions[index].x, from.y, horde.positions[index].z)
+			horde.damage(index, damage)
+			hit = horde
+	var health: HealthComponent = HealthComponent.of(hit)
+	if health != null:
+		health.take_damage(damage)
 	_show_tracer(from, to)
 	fired.emit(from, to, hit)
 	return true

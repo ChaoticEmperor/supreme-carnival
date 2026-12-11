@@ -627,6 +627,48 @@ so it is in front, hold FIRE: the body turns the last part and then shoots.
 
 ---
 
+## 11 December 2026: Group 1.3, the horde (agent tasks), and the M2 hand-over
+
+**What was done (build 14)**
+
+- `HordeManager`: a pool of 60 zombies kept as numbers in arrays, not as nodes. Nothing is
+  created or freed while playing.
+- Flow field on a 1 metre grid, rebuilt every 0.35 seconds in small slices so it never
+  causes a hitch. Zombies walk round the boxes to reach the player.
+- Spatial hash with 2 metre cells keeps zombies apart. Each zombie decides its direction
+  on every fourth physics step (four think groups); movement runs every step.
+- The whole horde is drawn in one batch (one `MultiMesh`).
+- The pistol, the melee swing and aim assist work on horde zombies.
+- `WaveDirector`: zombies appear at the map edges in waves. Wave 1 has 8, each later wave
+  6 more, up to the pool of 60. The day and night loop (group 1.4) will drive this later.
+- Debug readout, top right: frames per second, frame time, zombies alive, and a SOAK TEST
+  button. Soak test on: 50 zombies are kept alive and the player cannot be hurt.
+- 19 new tests (126 in all).
+
+**Measured here, without drawing:** 50 zombies cost 2.0 ms per physics step on this server
+(4.9 ms before the flow field's inner loop was rewritten). A cheap phone is several times
+slower, so this is not a pass; only the phone test is.
+
+**Milestone M2 hand-over (gate 1).** The plan's check is: 50 zombies hold at least 30
+frames per second for five minutes on the test phone.
+
+1. In the browser, for a first look: play a few waves. Do zombies come round the boxes and
+   crowd you without standing inside each other?
+2. Press SOAK TEST (top right). The count should climb to 50. Run around for a while.
+3. The real gate needs the app, not the browser: the browser uses a different renderer and
+   is slower. Ask the agent for an `.apk`, switch SOAK TEST on, play five minutes, and
+   report the FPS line at the start and at the end, and whether the phone got hot.
+
+**Could not be checked here:** frame rate on a phone, and heat.
+
+**Known limits of the grey-box horde:** the player can walk through zombies (they are not
+physics bodies, as the plan chose); zombies at the screen edges look tilted, which is the
+camera's perspective, not a fault.
+
+**Suggested commit message:** `Add the horde: pooled zombies, flow field, separation, waves, debug readout and soak test`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

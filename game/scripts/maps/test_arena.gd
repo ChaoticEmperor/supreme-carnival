@@ -1,7 +1,7 @@
 extends Node3D
 ## Grey test arena for the prototype: flat ground, walls, box obstacles, the
-## player, the follow camera, the touch controls, the display and the director
-## that keeps one zombie in play. Everything is built in code.
+## player, the follow camera, the touch controls, the displays, the horde and
+## the director that sends the waves. Everything is built in code.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const FollowCameraScript: GDScript = preload("res://scripts/camera/follow_camera.gd")
@@ -28,6 +28,11 @@ var camera: FollowCamera
 var touch_controls: TouchControls
 var hud: Hud
 var director: PrototypeDirector
+var horde: HordeManager
+var waves: WaveDirector
+var readout: DebugReadout
+
+var _obstacles: Array[AABB] = []
 
 
 func _ready() -> void:
@@ -48,10 +53,29 @@ func _ready() -> void:
 	hud = HudScript.new()
 	hud.name = "Hud"
 	add_child(hud)
+	_build_horde()
 	director = DirectorScript.new()
 	director.name = "Director"
 	add_child(director)
-	director.start(player, hud)
+	director.start(player, hud, horde, waves, readout)
+
+
+func _build_horde() -> void:
+	horde = HordeManager.new()
+	horde.name = "Horde"
+	add_child(horde)
+	horde.setup(arena_size, _obstacles, player)
+	var view: HordeView = HordeView.new()
+	view.name = "HordeView"
+	add_child(view)
+	view.setup(horde)
+	waves = WaveDirector.new()
+	waves.name = "Waves"
+	add_child(waves)
+	waves.setup(horde, arena_size)
+	readout = DebugReadout.new()
+	readout.name = "DebugReadout"
+	add_child(readout)
 
 
 ## Where the obstacles go: position (centre of the base) and size for each one.
@@ -99,11 +123,11 @@ func _build_walls() -> void:
 
 
 func _build_obstacles() -> void:
-	var boxes: Array[AABB] = obstacle_layout(
+	_obstacles = obstacle_layout(
 		obstacle_count, arena_size, clear_radius, obstacle_min_size, obstacle_max_size, layout_seed
 	)
-	for index: int in boxes.size():
-		var box: AABB = boxes[index]
+	for index: int in _obstacles.size():
+		var box: AABB = _obstacles[index]
 		_add_box("Obstacle%d" % index, box.size, box.get_center(), obstacle_colour)
 
 
