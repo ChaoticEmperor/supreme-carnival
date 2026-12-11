@@ -42,8 +42,8 @@ func test_the_zombie_has_eleven_bones_with_parents_first() -> void:
 
 
 func test_joints_are_where_the_spec_puts_them() -> void:
-	assert_almost_eq(_rig.joints[_rig.bones.find("hips")].y, 0.80, 0.01)
-	assert_almost_eq(_rig.joints[_rig.bones.find("head")].y, 1.36, 0.01, "the neck")
+	assert_almost_eq(_rig.joints[_rig.bones.find("hips")].y, 0.92, 0.01)
+	assert_almost_eq(_rig.joints[_rig.bones.find("head")].y, 1.50, 0.01, "the neck")
 	assert_gt(_rig.joints[_rig.bones.find("left_upper_arm")].x, 0.2, "the character's left is +X")
 	assert_lt(_rig.joints[_rig.bones.find("right_upper_arm")].x, -0.2)
 

@@ -1,71 +1,41 @@
 # The shared body of every character: eleven rigid parts, one per bone, each with its
 # origin at its joint (set with pivot). A character stands on z = 0 and faces -Y.
 # A generator names the parts <asset>_mesh_<bone> and chooses the colours.
-#
-# The look (docs/ART_DIRECTION.md, "Characters"): chunky, and folded like paper. Every part
-# is a loft through a few six-cornered rings that come to a point at the front and the
-# back, so a crease runs down the middle of each part and its flat faces catch the light:
-# a big head, wide shoulders over a narrow waist, heavy forearms and boots.
 
-chr_z_hip = 0.80           # height of the hip joints
-chr_z_knee = 0.42
-chr_z_waist = 0.92
-chr_z_neck = 1.36
-chr_z_shoulder = 1.30
-chr_z_elbow = 1.00
-chr_leg_x = 0.12           # how far each leg is from the middle
-chr_arm_x = 0.36           # how far each arm is from the middle
+chr_z_hip = 0.92           # height of the hip joints
+chr_z_knee = 0.48
+chr_z_waist = 1.04
+chr_z_neck = 1.50
+chr_z_shoulder = 1.44
+chr_z_elbow = 1.12
+chr_leg_x = 0.11           # how far each leg is from the middle
+chr_arm_x = 0.29           # how far each arm is from the middle
 chr_overlap = 0.03         # how far parts reach into each other at a joint
 
-# A six-cornered ring, w wide (X) and d deep (Y), centred on (cx, cy): a point at the
-# front and at the back, and a flat side left and right. k is how far the side's corners
-# sit back from the points (larger k: sharper crease).
-def chr_ring(w, d, k, cx=0, cy=0) = [(cx, cy - d/2), (cx + w/2, cy - d/2 + k), (cx + w/2, cy + d/2 - k), (cx, cy + d/2), (cx - w/2, cy + d/2 - k), (cx - w/2, cy - d/2 + k)]
-
-# Hips: flares a little towards the belt line.
-def chr_hips(c) = paint(loft([(chr_z_hip - 0.12, chr_ring(0.34, 0.24, 0.07)), (chr_z_hip, chr_ring(0.42, 0.28, 0.07)), (chr_z_waist + 0.02, chr_ring(0.38, 0.26, 0.07))]), c) | flat()
+# Hips: the block the legs and the chest hang from.
+def chr_hips(c) = paint(box(0.36, 0.22, 0.2, z0=chr_z_hip - 0.06), c)
   | pivot((0, 0, chr_z_hip))
 
-# Chest: narrow at the waist, wide at the shoulders, closing in to the neck.
-def chr_chest(c) = paint(loft([(chr_z_waist - chr_overlap, chr_ring(0.36, 0.25, 0.07)), (chr_z_shoulder - 0.08, chr_ring(0.62, 0.34, 0.09)), (chr_z_shoulder + 0.03, chr_ring(0.58, 0.32, 0.10)), (chr_z_neck + 0.02, chr_ring(0.30, 0.24, 0.08))]), c) | flat()
+# Chest: wider at the shoulders than the hips.
+def chr_chest(c) = paint(box(0.46, 0.25, chr_z_neck - chr_z_waist + chr_overlap, z0=chr_z_waist - chr_overlap), c)
   | pivot((0, 0, chr_z_waist))
 
-# Head: big, widest at the brow, with hair or a hat on the faces that point up.
-def chr_head(skin, cap) = paint_top(paint(loft([(chr_z_neck - chr_overlap, chr_ring(0.24, 0.24, 0.07)), (chr_z_neck + 0.12, chr_ring(0.40, 0.38, 0.10)), (chr_z_neck + 0.32, chr_ring(0.44, 0.42, 0.10)), (chr_z_neck + 0.44, chr_ring(0.34, 0.32, 0.10))]), skin), cap) | flat()
+# Head: a big block, with hair or a hat on the faces that point up.
+def chr_head(skin, cap) = paint_top(paint(box(0.3, 0.3, 0.32, z0=chr_z_neck - chr_overlap), skin), cap)
   | pivot((0, 0, chr_z_neck))
 
-# Arms: a heavy shoulder that thins to the elbow, then a forearm that widens to the fist.
-# side is 1 (left) or -1 (right).
-def chr_upper_arm(side, c) = paint(loft([(chr_z_elbow - chr_overlap, chr_ring(0.13, 0.14, 0.04, side * chr_arm_x)), (chr_z_shoulder - 0.06, chr_ring(0.20, 0.21, 0.06, side * chr_arm_x)), (chr_z_shoulder + 0.07, chr_ring(0.17, 0.18, 0.06, side * chr_arm_x))]), c) | flat()
+# Arms: the upper arm, then the forearm with a blocky hand. side is 1 (left) or -1 (right).
+def chr_upper_arm(side, c) = paint(box(0.12, 0.13, chr_z_shoulder - chr_z_elbow + 0.08, z0=chr_z_elbow - chr_overlap, at=(side * chr_arm_x, 0, 0)), c)
   | pivot((side * chr_arm_x, 0, chr_z_shoulder))
-def chr_lower_arm(side, c) = paint(loft([(chr_z_elbow - 0.40, chr_ring(0.14, 0.15, 0.05, side * chr_arm_x)), (chr_z_elbow - 0.30, chr_ring(0.18, 0.19, 0.05, side * chr_arm_x)), (chr_z_elbow - 0.20, chr_ring(0.17, 0.18, 0.05, side * chr_arm_x)), (chr_z_elbow + chr_overlap, chr_ring(0.12, 0.13, 0.04, side * chr_arm_x))]), c) | flat()
+def chr_lower_arm(side, c) = paint(box(0.1, 0.11, 0.36, z0=chr_z_elbow - 0.36 + chr_overlap, at=(side * chr_arm_x, 0, 0)) | add(box(0.12, 0.14, 0.12, z0=chr_z_elbow - 0.44, at=(side * chr_arm_x, -0.01, 0))), c)
   | pivot((side * chr_arm_x, 0, chr_z_elbow))
 
-# Legs: a thick thigh, then a shin that widens into a heavy boot with a toe that points forward.
-def chr_upper_leg(side, c) = paint(loft([(chr_z_knee - chr_overlap, chr_ring(0.16, 0.17, 0.05, side * chr_leg_x)), (chr_z_hip, chr_ring(0.21, 0.22, 0.06, side * chr_leg_x))]), c) | flat()
+# Legs: the thigh, then the shin with a foot that points forward.
+def chr_upper_leg(side, c) = paint(box(0.16, 0.17, chr_z_hip - chr_z_knee + chr_overlap, z0=chr_z_knee - chr_overlap, at=(side * chr_leg_x, 0, 0)), c)
   | pivot((side * chr_leg_x, 0, chr_z_hip))
-def chr_lower_leg(side, c) = paint(loft([(0, chr_ring(0.21, 0.36, 0.06, side * chr_leg_x, -0.06)), (0.10, chr_ring(0.20, 0.32, 0.06, side * chr_leg_x, -0.05)), (0.16, chr_ring(0.20, 0.22, 0.06, side * chr_leg_x)), (chr_z_knee + chr_overlap, chr_ring(0.15, 0.16, 0.05, side * chr_leg_x))]), c) | flat()
+def chr_lower_leg(side, c) = paint(box(0.14, 0.15, chr_z_knee + chr_overlap, z0=0, at=(side * chr_leg_x, 0, 0)) | add(box(0.15, 0.26, 0.1, z0=0, at=(side * chr_leg_x, -0.07, 0))), c)
   | pivot((side * chr_leg_x, 0, chr_z_knee))
 
-# Extra pieces. Each is its own part, so it keeps its own colour, and hangs from a bone.
-# A pack on the back with a bedroll on top (hangs from the chest).
-def chr_backpack(c) = paint(loft([(chr_z_waist + 0.02, chr_ring(0.30, 0.16, 0.05, 0, 0.22)), (chr_z_waist + 0.20, chr_ring(0.36, 0.22, 0.06, 0, 0.24)), (chr_z_shoulder + 0.02, chr_ring(0.30, 0.16, 0.05, 0, 0.22))]) | add(cyl(0.07, 0.44, segs=6, axis=x, at=(0, 0.22, chr_z_shoulder + 0.08))), c) | flat()
-  | pivot((0, 0, chr_z_waist))
-# A belt with a pouch on the left hip (hangs from the hips).
-def chr_belt(c) = paint(loft([(chr_z_hip + 0.03, chr_ring(0.45, 0.31, 0.08)), (chr_z_hip + 0.10, chr_ring(0.44, 0.30, 0.08))]) | add(box(0.08, 0.12, 0.13, z0=chr_z_hip - 0.05, at=(0.23, -0.03, 0))), c) | flat()
-  | pivot((0, 0, chr_z_hip))
-# A pointed cap, folded to a tip that leans back, with a peak over the eyes (hangs from the head).
-def chr_hat(c) = paint(loft([(chr_z_neck + 0.28, chr_ring(0.50, 0.62, 0.16, 0, -0.06)), (chr_z_neck + 0.36, chr_ring(0.46, 0.46, 0.11)), (chr_z_neck + 0.50, chr_ring(0.26, 0.26, 0.07, 0, 0.04)), (chr_z_neck + 0.66, chr_ring(0.05, 0.05, 0.015, 0, 0.14))]), c) | flat()
-  | pivot((0, 0, chr_z_neck))
-# A coat's skirt that flares from the waist to the knees (hangs from the hips).
-def chr_coat(c) = paint(loft([(chr_z_knee + 0.10, chr_ring(0.74, 0.62, 0.16)), (chr_z_waist + 0.03, chr_ring(0.40, 0.30, 0.08))]), c) | flat()
-  | pivot((0, 0, chr_z_hip))
-# The band round the coat's hem (hangs from the hips).
-def chr_hem(c) = paint(loft([(chr_z_knee + 0.04, chr_ring(0.80, 0.67, 0.17)), (chr_z_knee + 0.11, chr_ring(0.755, 0.635, 0.163))]), c) | flat()
-  | pivot((0, 0, chr_z_hip))
-# A short cape over the shoulders (hangs from the chest).
-def chr_mantle(c) = paint(loft([(chr_z_shoulder - 0.16, chr_ring(0.92, 0.56, 0.14)), (chr_z_neck + 0.04, chr_ring(0.30, 0.26, 0.07))]), c) | flat()
-  | pivot((0, 0, chr_z_waist))
-# The band round the cape's edge (hangs from the chest).
-def chr_mantle_trim(c) = paint(loft([(chr_z_shoulder - 0.21, chr_ring(0.98, 0.60, 0.15)), (chr_z_shoulder - 0.15, chr_ring(0.93, 0.565, 0.141))]), c) | flat()
+# A pack on the back, hanging from the chest (its own part, so it keeps its own colour).
+def chr_backpack(c) = paint(box(0.32, 0.16, 0.36, z0=chr_z_waist + 0.04, at=(0, 0.2, 0)), c)
   | pivot((0, 0, chr_z_waist))

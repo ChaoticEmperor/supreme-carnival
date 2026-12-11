@@ -82,3 +82,11 @@ and asked to "make our character and assets to look something like this". Style 
 - **Light.** A low, warm sun (16 to 34 degrees up) so everything throws a long shadow; a
   cooler, violet-grey ambient so the shadows are coloured, not black; pale warm ground so
   the shadows and the characters stand out.
+
+## Characters: back to the box figures (owner, 11 December 2026, third decision)
+
+After seeing builds 24 and 25 the owner chose the first, plain box character: "this looks
+much better than current". **Characters are box figures**: straight boxes, one colour per
+part, a pack on the back, no facets, no flared clothes. The two character sections above are
+kept as a record of what was tried and are not the standard. The pine, the rock and the warm
+low sun from build 25 stay until the owner says otherwise.

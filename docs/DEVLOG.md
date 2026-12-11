@@ -1021,6 +1021,27 @@ to what you want and what is furthest. Press SOAK TEST and report the FPS.
 
 ---
 
+## 11 December 2026: Characters back to the box figures (build 26)
+
+The owner compared the looks and chose the first box character over the faceted (build 24)
+and folded-paper (build 25) ones. Restored from build 23: `art_src/lib/character.sculta`,
+the player generator, both character specs and the two tests. The player and zombie model
+files are byte for byte those of build 23, so the zombie is again the model gate 2 was passed
+with, and the soak test does not need repeating for it.
+
+Kept from builds 24 and 25: the pine, the rock, the warm low sun and pale ground, and the
+steering fix (a zombie winding up still makes room). `docs/ART_DIRECTION.md` records the
+decision.
+
+**Checked:** asset build passes (11 models valid); `tools/run_tests.sh` passes, 170 tests.
+
+**Owner's test steps:** reload until `build 26`; the player and zombies are the box figures
+again, among the pines in the new light.
+
+**Suggested commit message:** `Characters back to the box figures, on the owner's choice`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

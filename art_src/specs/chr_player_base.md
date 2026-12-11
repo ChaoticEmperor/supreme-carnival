@@ -12,7 +12,7 @@ Twelve rigid parts: the zombie's eleven, and the pack, which hangs from the ches
 Written by the agent on 11 December 2026.
 
 ```
-size: 0.98 x 0.72 x 2.02
+size: 0.70 x 0.48 x 1.79
 size_tolerance: 0.06
-tris_max: 3000
+tris_max: 1500
 ```
