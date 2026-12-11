@@ -12,10 +12,10 @@
 #   2. a program called "godot" on the PATH
 #
 # On Windows (Git Bash) point GODOT_BIN at the "console" .exe, for example
-#   export GODOT_BIN="/c/Tools/Godot_v4.7.2-stable_win64_console.exe"
+#   export GODOT_BIN="/c/Tools/Godot_v4.8-stable_win64_console.exe"
 # because only that one prints its output to the terminal.
 
-GODOT_WANTED_VERSION="4.7.2"
+GODOT_WANTED_VERSION="4.8"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GAME_DIR="$REPO_ROOT/game"
@@ -66,7 +66,7 @@ godot_env_resolve() {
 	GODOT="$found"
 	GODOT_VERSION="$version"
 	case "$version" in
-		"$GODOT_WANTED_VERSION".*) ;;
+		"$GODOT_WANTED_VERSION".stable.*) ;;
 		*)
 			printf 'WARNING: this project is locked to Godot %s, but %s is version %s.\n' \
 				"$GODOT_WANTED_VERSION" "$found" "$version" >&2

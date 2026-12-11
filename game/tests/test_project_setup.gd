@@ -7,7 +7,7 @@ const PRESETS_PATH: String = "res://export_presets.cfg"
 const PRESET_NAMES: PackedStringArray = ["Android", "Android APK"]
 const FORMAT_APK: int = 0
 const FORMAT_AAB: int = 1
-## Godot 4.7.2 refuses anything lower ("needed by the Godot library").
+## Godot 4.8 refuses anything lower ("needed by the Godot library").
 const LOWEST_MIN_SDK_GODOT_ALLOWS: int = 24
 const TARGET_SDK: String = "36"
 
