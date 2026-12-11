@@ -20,8 +20,10 @@
 #   4. Notes any model in art_out/ whose generator no longer exists.
 #   5. Runs the validator (tools/validate_asset.sh) on what was built. A model that
 #      fails is not done.
-#   6. Copies the models into game/assets/models/ for Godot (not the ref_ sheets) and
-#      writes the catalogue page art_out/index.html (tools/build_catalogue.sh).
+#   6. Copies the models into game/assets/models/ and the pose tables into
+#      game/assets/anim/ for Godot, draws a contact sheet for every animation clip
+#      (art_out/<character>_anim_<clip>.png; needs xvfb-run), and writes the
+#      catalogue page art_out/index.html (tools/build_catalogue.sh).
 #
 # Sculta always runs in strict mode: a shape that is not a closed solid is refused.
 # The script ends with exit code 0 only when everything worked.
@@ -204,6 +206,27 @@ for name in ${built_names[@]+"${built_names[@]}"}; do
          || cp "art_out/$name.glb" "game/assets/models/$name.glb" || stop "cannot copy $name into the game" ;;
   esac
 done
+# Pose tables for the animations.
+mkdir -p game/assets/anim || stop "cannot create game/assets/anim"
+for table in art_src/anim/*.json; do
+  cmp -s "$table" "game/assets/anim/$(basename "$table")" || cp "$table" game/assets/anim/ || stop "cannot copy $table into the game"
+done
+# Contact sheets: every clip of a character as a strip of pictures. A clip file is named
+# <character>_<clip>.json, where the character model is chr_<character>_base.
+if command -v xvfb-run >/dev/null 2>&1 && . tools/godot_env.sh 2>/dev/null; then
+  "$GODOT" --headless --path game --import > /dev/null 2>&1
+  for table in art_src/anim/*.json; do
+    clip="$(basename "$table" .json)"
+    model="chr_${clip%%_*}_base"
+    [ -f "game/assets/models/$model.glb" ] || continue
+    xvfb-run -a -s "-screen 0 1600x640x24" "$GODOT" --path game --rendering-driver opengl3 \
+        --resolution 1600x640 -s "$PWD/tools/render_contact_sheet.gd" -- \
+        "res://assets/models/$model.glb" "res://assets/anim/$clip.json" "$PWD/art_out/${model}_anim_${clip#*_}.png" \
+        2>&1 | grep "contact sheet" || echo "  NOTE  the contact sheet for $clip could not be drawn." >&2
+  done
+else
+  echo "  NOTE  no virtual screen (xvfb-run) or no Godot: animation contact sheets were not drawn."
+fi
 bash tools/build_catalogue.sh || stop "the catalogue page could not be written."
 
 if [ -n "$ONLY" ]; then

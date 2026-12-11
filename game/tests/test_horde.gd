@@ -83,18 +83,36 @@ func test_melee_hits_and_pushes_horde_zombies() -> void:
 	assert_lt(_horde.positions[index].z, -1.75, "knocked back")
 
 
-func test_the_view_draws_one_capsule_per_pooled_zombie() -> void:
+func test_the_view_draws_the_zombie_model_in_eleven_batches() -> void:
 	var view: HordeView = HordeView.new()
 	add_child_autofree(view)
 	view.setup(_horde)
-	assert_eq(view.multimesh.instance_count, 60)
+	assert_eq(view.batches.size(), 11, "one batch per body part, whatever the size of the horde")
+	for batch: MultiMesh in view.batches:
+		assert_eq(batch.instance_count, 60)
 	var index: int = _horde.spawn(Vector3(7.0, 0.0, 3.0))
 	await wait_physics_frames(2)
-	# The drawn copy cannot be read back without a screen, so the placement is checked.
-	var drawn: Vector3 = view.placement(index).origin
-	assert_almost_eq(drawn.x, _horde.positions[index].x, 0.01)
-	assert_almost_eq(drawn.z, _horde.positions[index].z, 0.01)
-	assert_almost_eq(drawn.y, view.body_height / 2.0, 0.01, "standing on the ground")
+	# The drawn copies cannot be read back without a screen, so the placement is checked.
+	var feet: Vector3 = view.placement(index).origin
+	assert_almost_eq(feet.x, _horde.positions[index].x, 0.01)
+	assert_almost_eq(feet.z, _horde.positions[index].z, 0.01)
+	assert_almost_eq(feet.y, 0.0, 0.01, "standing on the ground")
+	var facing: Vector3 = view.placement(index).basis.z
+	assert_gt(facing.dot((_player.global_position - _horde.positions[index]).normalized()), 0.9, "the model faces the player it walks to")
+
+
+func test_a_striking_zombie_plays_the_attack_and_then_shambles_again() -> void:
+	var view: HordeView = HordeView.new()
+	add_child_autofree(view)
+	view.setup(_horde)
+	var index: int = _horde.spawn(Vector3(3.0, 0.0, 0.0))
+	var head: int = view.rig.bones.find("left_upper_arm")
+	var walking: Transform3D = view.frame_for(index, 0.0)[head]
+	_horde.since_attack[index] = 0.25
+	var striking: Transform3D = view.frame_for(index, 0.0)[head]
+	assert_false(walking.is_equal_approx(striking), "the arms do something else while striking")
+	_horde.since_attack[index] = 5.0
+	assert_true(view.frame_for(index, 0.0)[head].is_equal_approx(walking), "back to the shamble")
 
 
 func test_wave_budgets_rise_and_stop_at_the_pool_size() -> void:

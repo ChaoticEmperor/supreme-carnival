@@ -435,7 +435,7 @@ Done when: a three-night run can be won and lost, and it is fun with grey boxes.
 
 - [x] \[A\] Write `lib/asset_lib.sculta` as described in "Asset pipeline"
 - [x] \[A\] Write the validator (`tools/validate_asset.sh`) with every listed check
-- [ ] \[A\] Write the preview script with fixed cameras, the scale silhouette, and animation contact sheets
+- [x] \[A\] Write the preview script with fixed cameras, the scale silhouette, and animation contact sheets
 - [x] \[A\] Write `lib/palette.sculta` and render the palette swatch sheet
 - [x] \[A\] (added) Write the Godot import script described in "Asset pipeline" and check one colour against Sculta's preview
 - [x] \[A\] (added) Write the asset catalogue page with `<model-viewer>`, built by `tools/build_assets.sh`; fix its viewer version in `docs/VERSIONS.md`
@@ -448,9 +448,9 @@ Done when: running any generator produces a `.glb`, preview images, and a valida
 
 - [x] \[A\] `prop_crate_a` through all nine model steps
 - [x] \[A\] Four wall kit pieces, then `bld_house_small_a` assembled by script
-- [ ] \[A\] `chr_zombie_base`: segmented mesh from Sculta, then the Godot build script for the shared skeleton and rigid skinning
-- [ ] \[A\] `shamble_loop` and `attack` animations through all eight animation steps
-- [ ] \[A\] In Godot: import, confirm loop flags, build the `AnimationTree`, and use the model for near zombies in the `HordeManager`
+- [x] \[A\] `chr_zombie_base`: segmented mesh from Sculta, then the Godot build script for the shared skeleton and rigid skinning (done as rigid parts posed from the pose tables, with no skeleton node; decision 30)
+- [x] \[A\] `shamble_loop` and `attack` animations through all eight animation steps
+- [x] \[A\] In Godot: import, confirm loop flags, build the `AnimationTree`, and use the model for near zombies in the `HordeManager`
 
 Done when: the grey-box village contains a real crate and house, and the zombie walks and attacks in game.
 

@@ -16,11 +16,13 @@
   .views img, model-viewer { width: 100%; aspect-ratio: 1; background: #e9ecf4; border-radius: 6px; display: block; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; margin: 0.6rem 0 0; font-size: 0.9rem; }
   dt { color: #a9adb5; } dd { margin: 0; }
+  p.clip { margin: 0.7rem 0 0.3rem; font-size: 0.85rem; color: #a9adb5; }
+  img.sheet { width: 100%; border-radius: 6px; display: block; }
 </style>
 </head>
 <body>
 <h1>Asset catalogue</h1>
-<p class="note">7 models. Each is built from its script in art_src/. Drag a model on the right to turn it. Revisions are the changes to the model's script recorded in Git.</p>
+<p class="note">8 models. Each is built from its script in art_src/. Drag a model on the right to turn it. Revisions are the changes to the model's script recorded in Git.</p>
 <div class="grid">
 <div class="card">
 <h2>bld_house_small_a</h2>
@@ -33,8 +35,26 @@
 <dt>Triangles</dt><dd>492</dd>
 <dt>Size</dt><dd>7.00 x 5.00 x 5.20 m</dd>
 <dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>2026-12-11 </dd>
+</dl>
+</div>
+<div class="card">
+<h2>chr_zombie_base</h2>
+<div class="views">
+<img src="chr_zombie_base.png" alt="Four views of chr_zombie_base" loading="lazy">
+<model-viewer src="view/chr_zombie_base.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="chr_zombie_base, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Triangles</dt><dd>228</dd>
+<dt>Size</dt><dd>0.70 x 0.35 x 1.79 m</dd>
+<dt>Revisions</dt><dd>1</dd>
 <dt>Changed on</dt><dd>(newest not yet committed)</dd>
 </dl>
+<p class="clip">Animation: attack (side view above, front view below, grey block = 1.8 m)</p>
+<img class="sheet" src="chr_zombie_base_anim_attack.png" alt="Contact sheet of chr_zombie_base_anim_attack" loading="lazy">
+<p class="clip">Animation: shamble_loop (side view above, front view below, grey block = 1.8 m)</p>
+<img class="sheet" src="chr_zombie_base_anim_shamble_loop.png" alt="Contact sheet of chr_zombie_base_anim_shamble_loop" loading="lazy">
 </div>
 <div class="card">
 <h2>kit_wall_2m_a</h2>
@@ -47,7 +67,7 @@
 <dt>Triangles</dt><dd>12</dd>
 <dt>Size</dt><dd>2.00 x 0.20 x 2.80 m</dd>
 <dt>Revisions</dt><dd>1</dd>
-<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+<dt>Changed on</dt><dd>2026-12-11 </dd>
 </dl>
 </div>
 <div class="card">
@@ -61,7 +81,7 @@
 <dt>Triangles</dt><dd>12</dd>
 <dt>Size</dt><dd>4.00 x 0.20 x 2.80 m</dd>
 <dt>Revisions</dt><dd>1</dd>
-<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+<dt>Changed on</dt><dd>2026-12-11 </dd>
 </dl>
 </div>
 <div class="card">
@@ -75,7 +95,7 @@
 <dt>Triangles</dt><dd>68</dd>
 <dt>Size</dt><dd>2.00 x 0.26 x 2.80 m</dd>
 <dt>Revisions</dt><dd>1</dd>
-<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+<dt>Changed on</dt><dd>2026-12-11 </dd>
 </dl>
 </div>
 <div class="card">
@@ -89,7 +109,7 @@
 <dt>Triangles</dt><dd>104</dd>
 <dt>Size</dt><dd>2.00 x 0.26 x 2.80 m</dd>
 <dt>Revisions</dt><dd>1</dd>
-<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+<dt>Changed on</dt><dd>2026-12-11 </dd>
 </dl>
 </div>
 <div class="card">

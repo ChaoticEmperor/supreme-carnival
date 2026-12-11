@@ -70,6 +70,8 @@ count="$(wc -l < "$DATA" | tr -d ' ')"
   .views img, model-viewer { width: 100%; aspect-ratio: 1; background: #e9ecf4; border-radius: 6px; display: block; }
   dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; margin: 0.6rem 0 0; font-size: 0.9rem; }
   dt { color: #a9adb5; } dd { margin: 0; }
+  p.clip { margin: 0.7rem 0 0.3rem; font-size: 0.85rem; color: #a9adb5; }
+  img.sheet { width: 100%; border-radius: 6px; display: block; }
 </style>
 </head>
 <body>
@@ -102,8 +104,14 @@ HEAD
 <dt>Revisions</dt><dd>$changes</dd>
 <dt>Changed on</dt><dd>$revisions</dd>
 </dl>
-</div>
 CARD
+		for sheet in art_out/"$name"_anim_*.png; do
+			[ -f "$sheet" ] || continue
+			clip="$(basename "$sheet" .png)"
+			printf '<p class="clip">Animation: %s (side view above, front view below, grey block = 1.8 m)</p>\n<img class="sheet" src="%s" alt="Contact sheet of %s" loading="lazy">\n' "${clip#*_anim_}" "$(basename "$sheet")" "$clip"
+		done
+		printf '</div>\n'
+
 	done < "$DATA"
 	printf '</div>\n</body>\n</html>\n'
 } > "$PAGE"

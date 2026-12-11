@@ -22,7 +22,13 @@ const BOX_TOLERANCE: float = 0.001
 
 func _post_import(scene: Node) -> Object:
 	var visuals: Array[Node] = scene.find_children("*", "MeshInstance3D", true, false)
-	if not visuals.is_empty():
+	if String(scene.name).begins_with("chr_"):
+		# A character's parts stay separate: each one is a bone that the game poses.
+		for node: Node in visuals:
+			var part: MeshInstance3D = node as MeshInstance3D
+			var alone: Array[Node] = [part]
+			part.mesh = merged_mesh(alone, false)
+	elif not visuals.is_empty():
 		# All visible parts become one mesh, so a model costs one draw call, not one per part.
 		var merged: MeshInstance3D = MeshInstance3D.new()
 		merged.name = String(scene.name) + "_mesh"
@@ -43,15 +49,15 @@ func _post_import(scene: Node) -> Object:
 
 
 ## One mesh made of every surface of the given parts, each moved to where its part
-## stands, with corner colours as screen (sRGB) values and the palette material.
-static func merged_mesh(parts: Array[Node]) -> ArrayMesh:
+## stands (unless `move_into_place` is false), with corner colours as screen (sRGB) values and the palette material.
+static func merged_mesh(parts: Array[Node], move_into_place: bool = true) -> ArrayMesh:
 	var points: PackedVector3Array = PackedVector3Array()
 	var normals: PackedVector3Array = PackedVector3Array()
 	var colours: PackedColorArray = PackedColorArray()
 	var indices: PackedInt32Array = PackedInt32Array()
 	for node: Node in parts:
 		var part: MeshInstance3D = node as MeshInstance3D
-		var place: Transform3D = part.transform
+		var place: Transform3D = part.transform if move_into_place else Transform3D.IDENTITY
 		for surface: int in part.mesh.get_surface_count():
 			var arrays: Array = part.mesh.surface_get_arrays(surface)
 			var first: int = points.size()

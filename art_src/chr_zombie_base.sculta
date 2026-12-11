@@ -1,0 +1,45 @@
+# chr_zombie_base: the ordinary zombie, as eleven rigid parts. Spec: art_src/specs/chr_zombie_base.md
+# Every part is named after its bone and has its origin at its joint (set with pivot).
+# The character stands on z = 0 and faces -Y.
+
+z_hip = 0.92           # height of the hip joints
+z_knee = 0.48
+z_waist = 1.04
+z_neck = 1.50
+z_shoulder = 1.44
+z_elbow = 1.12
+leg_x = 0.11           # how far each leg is from the middle
+arm_x = 0.29           # how far each arm is from the middle
+overlap = 0.03         # how far parts reach into each other at a joint
+
+# Hips: the block the legs and the chest hang from.
+chr_zombie_base_mesh_hips = paint(box(0.36, 0.22, 0.2, z0=z_hip - 0.06), pal_zombie_cloth())
+  | pivot((0, 0, z_hip))
+
+# Chest: wider at the shoulders than the hips.
+chr_zombie_base_mesh_chest = paint(box(0.46, 0.25, z_neck - z_waist + overlap, z0=z_waist - overlap), pal_cloth_blue())
+  | pivot((0, 0, z_waist))
+
+# Head: a big block, with hair on the faces that point up.
+chr_zombie_base_mesh_head = paint_top(paint(box(0.3, 0.3, 0.32, z0=z_neck - overlap), pal_zombie_skin()), pal_hair())
+  | pivot((0, 0, z_neck))
+
+# Arms: a sleeve, then the bare forearm with a blocky hand.
+def upper_arm(side) = paint(box(0.12, 0.13, z_shoulder - z_elbow + 0.08, z0=z_elbow - overlap, at=(side * arm_x, 0, 0)), pal_cloth_blue())
+  | pivot((side * arm_x, 0, z_shoulder))
+def lower_arm(side) = paint(box(0.1, 0.11, 0.36, z0=z_elbow - 0.36 + overlap, at=(side * arm_x, 0, 0)) | add(box(0.12, 0.14, 0.12, z0=z_elbow - 0.44, at=(side * arm_x, -0.01, 0))), pal_zombie_skin())
+  | pivot((side * arm_x, 0, z_elbow))
+chr_zombie_base_mesh_left_upper_arm = upper_arm(1)
+chr_zombie_base_mesh_right_upper_arm = upper_arm(-1)
+chr_zombie_base_mesh_left_lower_arm = lower_arm(1)
+chr_zombie_base_mesh_right_lower_arm = lower_arm(-1)
+
+# Legs: the thigh, then the shin with a foot that points forward.
+def upper_leg(side) = paint(box(0.16, 0.17, z_hip - z_knee + overlap, z0=z_knee - overlap, at=(side * leg_x, 0, 0)), pal_zombie_cloth())
+  | pivot((side * leg_x, 0, z_hip))
+def lower_leg(side) = paint(box(0.14, 0.15, z_knee + overlap, z0=0, at=(side * leg_x, 0, 0)) | add(box(0.15, 0.26, 0.1, z0=0, at=(side * leg_x, -0.07, 0))), pal_zombie_skin_dark())
+  | pivot((side * leg_x, 0, z_knee))
+chr_zombie_base_mesh_left_upper_leg = upper_leg(1)
+chr_zombie_base_mesh_right_upper_leg = upper_leg(-1)
+chr_zombie_base_mesh_left_lower_leg = lower_leg(1)
+chr_zombie_base_mesh_right_lower_leg = lower_leg(-1)

@@ -824,6 +824,47 @@ still the placeholder, so colours in the game are brighter than on the catalogue
 
 ---
 
+## 11 December 2026: Group 2.2, the zombie and its animations (build 20), and the M4 hand-over
+
+**What was done**
+
+- `chr_zombie_base`: the zombie as eleven rigid parts, one per bone, each with its origin at
+  its joint (236 triangles). Spec, generator, validator and previews as for every model.
+- Pose tables for two clips in `art_src/anim/`: `zombie_shamble_loop` (1.2 seconds, loops)
+  and `zombie_attack` (0.7 seconds, plays once). The format is explained in
+  `art_src/anim/README.md`.
+- In the game: `PoseClip` reads a pose table and eases between its key poses; `PartRig`
+  works out where every part is for a pose. The horde's view draws all zombies with the
+  model, in eleven batches. A zombie plays the attack while it strikes and the shamble
+  otherwise, faster if it is a fast zombie. No skeleton node is used (decision 30).
+- Contact sheets: `tools/build_assets.sh` draws every clip as a strip of eight moments, side
+  and front, each beside a grey block 1.8 metres tall. They are on the catalogue page.
+- 8 new tests (161 in all). Looked at in the game window and in a headless browser with the
+  soak test on: 50 animated zombies, two houses, six crates, no errors.
+
+**Milestone M4 hand-over (Asset pipeline).** Open
+`https://chaoticemperor.github.io/supreme-carnival/assets/` and the game (`build 20`).
+
+1. The palette sheet: are these the colours you want? Anything too dull, too bright, missing?
+2. The crate, the four wall pieces and the house: is this the look? (Three rounds at most
+   per model.)
+3. The zombie: its shape, and the two animation strips. Does the shamble read as a zombie
+   or as a robot? The plan's own question at this point is whether to switch to a
+   "toy-figure" style if it reads as robotic.
+4. In the game: wait for night, or press SOAK TEST. Do the zombies look right from the
+   game's camera? Does the axe feel right against them?
+
+**Not done yet in this milestone's groups:** nothing; the player character is group 3.1.
+
+**Could not be checked here:** the frame rate with the model zombies on your phone (this is
+gate 2, milestone M5), and the colours on the Mobile renderer of the `.apk`. In the game the
+colours are brighter than on the catalogue page, because the lighting is still the
+placeholder.
+
+**Suggested commit message:** `Add the zombie model, pose-table animation, the model horde and contact sheets`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

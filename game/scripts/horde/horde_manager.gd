@@ -42,6 +42,8 @@ var alive: PackedByteArray
 var _health: PackedFloat32Array
 var _speed: PackedFloat32Array
 var attack_left: PackedFloat32Array
+## Seconds since each zombie last struck (large if it never did). The view plays the attack from it.
+var since_attack: PackedFloat32Array
 var wanted: PackedVector3Array
 var push: PackedVector3Array
 var _hash: SpatialHash = SpatialHash.new(2.0)
@@ -70,6 +72,7 @@ func setup(world_size: float, obstacles: Array[AABB], the_target: Node3D) -> voi
 	_health.resize(pool_size)
 	_speed.resize(pool_size)
 	attack_left.resize(pool_size)
+	since_attack.resize(pool_size)
 
 
 func alive_count() -> int:
@@ -88,6 +91,7 @@ func spawn(at: Vector3) -> int:
 	push[index] = Vector3.ZERO
 	_health[index] = max_health
 	attack_left[index] = attack_cooldown * 0.5
+	since_attack[index] = 1000.0
 	_speed[index] = move_speed * (1.0 + _rng.randf_range(-speed_variation, speed_variation))
 	if _rng.randf() < runner_share:
 		_speed[index] = runner_speed

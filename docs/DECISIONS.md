@@ -336,3 +336,23 @@ plan's scope line "one pistol, one melee attack" is therefore on hold, not dropp
 
 The owner will judge the feel once real models exist, so milestone M3 counts as reviewed and
 the asset pipeline (M4) starts.
+
+### 30. Characters are posed as rigid parts, with no skeleton node (agent, 11 December 2026)
+
+The plan built a `Skeleton3D` with every vertex bound whole to one bone, and kept "one
+`MultiMesh` per body part, posed from the pose tables" as the fallback for far zombies. The
+agent uses the fallback for every zombie, from the start:
+
+- A part that is bound whole to one bone looks exactly the same as a rigid part that is
+  moved with that bone. So nothing is lost in looks.
+- The whole horde costs eleven draw calls (one per body part) and no skeletons, animation
+  players or animation trees. The trial in Phase 0 measured 81 draw calls this way against
+  221 with skinned zombies.
+- The poses are cut into frames once at the start (24 for the shamble, 16 for the attack);
+  while playing, a zombie only looks up its frame.
+
+What this changes in the plan: there is no `AnimationTree` for zombies; the horde's view
+picks the clip itself (the attack while a zombie strikes, otherwise the shamble, faster for
+faster zombies). Pose tables are JSON files in `art_src/anim/`, copied into the game by the
+build. The player character (group 3.1) can use the same rig. The owner can ask for the
+skeleton route instead; the model and the pose tables would not change.

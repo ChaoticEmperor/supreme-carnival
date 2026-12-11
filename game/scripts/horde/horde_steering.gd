@@ -49,8 +49,10 @@ static func move(horde: HordeManager, index: int, goal: Vector3, delta: float) -
 		here.z += step.z
 	horde.positions[index] = here
 	horde.attack_left[index] = maxf(horde.attack_left[index] - delta, 0.0)
+	horde.since_attack[index] += delta
 	if horde.attack_left[index] <= 0.0 and here.distance_to(Vector3(goal.x, 0.0, goal.z)) <= horde.attack_range:
 		var victim: HealthComponent = HealthComponent.of(horde.target)
 		if victim != null and not victim.is_dead():
 			horde.attack_left[index] = horde.attack_cooldown
+			horde.since_attack[index] = 0.0
 			victim.take_damage(horde.attack_damage)

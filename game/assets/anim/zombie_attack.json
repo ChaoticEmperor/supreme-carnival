@@ -1,0 +1,10 @@
+{
+  "length": 0.7,
+  "loop": false,
+  "keys": [
+    {"t": 0.0, "rot": {"chest": [16, 0, 0], "left_upper_arm": [-70, 0, 0], "right_upper_arm": [-60, 0, 0], "head": [8, 0, 0]}},
+    {"t": 0.25, "rot": {"chest": [-12, 0, 0], "left_upper_arm": [-150, 0, 0], "right_upper_arm": [-150, 0, 0], "head": [-15, 0, 0]}},
+    {"t": 0.4, "rot": {"chest": [32, 0, 0], "left_upper_arm": [-50, 0, 0], "right_upper_arm": [-50, 0, 0], "head": [15, 0, 0]}},
+    {"t": 0.7, "rot": {"chest": [16, 0, 0], "left_upper_arm": [-70, 0, 0], "right_upper_arm": [-60, 0, 0], "head": [8, 0, 0]}}
+  ]
+}
