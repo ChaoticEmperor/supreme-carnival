@@ -422,6 +422,22 @@ moved to the start of Phase 5 (decision 22). Phase 0 now ends when groups 0.1 to
 
 ---
 
+## 11 December 2026: Group 0.1 check on the cloud machine
+
+**What was done:** the owner develops without a PC for now (decision 23), so the cloud
+machine is the development machine. Group 0.1's check is true there: Godot prints
+`4.8.stable.official.6b1d9928d`, `tools/sculta.sh --version` prints `sculta 0.4.6`, and Claude
+made a 1 metre cube through the Sculta MCP server and listed it (`cube: V=8 F=6 WT=ok`).
+The \[H\] boxes of 0.1 stay unticked: they describe the owner's own computer.
+
+**Phase 0 gate:** the only check still false is 0.3, "the empty scene runs on the phone".
+The APK and the web page are ready; the owner has to try them on the phone. Phase 1 starts
+after that.
+
+**Suggested commit message:** `Record the 0.1 check on the cloud machine and the main-branch rule`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

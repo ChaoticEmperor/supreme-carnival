@@ -287,3 +287,10 @@ publishes the copy on `main` to GitHub Pages.
   whether that stays.
 - The agent can only push to its session branch, and cannot change repository settings. So
   the owner switches Pages on and merges into `main`.
+
+### 25. The agent keeps `main` up to date after each task (owner, 11 December 2026)
+
+After each finished task the agent pushes the same commits to `main` as well as to its
+session branch. The web test page is rebuilt from `main`, so it always shows the latest
+finished work. Only fast-forward pushes: if `main` has moved in another way, the agent stops
+and asks.

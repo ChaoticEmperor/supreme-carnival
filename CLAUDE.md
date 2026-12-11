@@ -108,4 +108,5 @@ tools/sculta.sh spec --topic scene  pivot, group and exporting all parts; not in
    "done when" check passes.
 4. Suggest a commit message. On the owner's computer, commit only when the owner asks. In a
    cloud session the machine is thrown away afterwards, so commit and push to that session's
-   branch before finishing.
+   branch before finishing. Then bring `main` up to date with the same commits (the owner asked
+   for this on 11 December 2026): the web test page is rebuilt from `main`.
