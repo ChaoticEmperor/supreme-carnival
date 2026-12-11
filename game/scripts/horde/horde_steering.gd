@@ -1,6 +1,6 @@
 class_name HordeSteering
 extends RefCounted
-## The decision step of one zombie: where it wants to go right now.
+## The steps of one zombie: deciding where it wants to go, and moving there.
 
 ## Zombies this close to the target walk straight at it instead of reading the field.
 const DIRECT_DISTANCE: float = 2.5
@@ -31,3 +31,26 @@ static func wanted_velocity(
 		if gap < horde.separation_radius and gap > 0.001:
 			apart += away / gap * (1.0 - gap / horde.separation_radius)
 	return way * speed + apart * horde.separation_strength
+
+
+## Moves one zombie for one physics step, slides it along walls, and lets it attack.
+static func move(horde: HordeManager, index: int, goal: Vector3, delta: float) -> void:
+	horde.velocities[index] = horde.velocities[index].move_toward(horde.wanted[index], horde.acceleration * delta)
+	horde.push[index] = horde.push[index].lerp(Vector3.ZERO, clampf(horde.push_fade * delta, 0.0, 1.0))
+	var step: Vector3 = (horde.velocities[index] + horde.push[index]) * delta
+	var here: Vector3 = horde.positions[index]
+	var field: FlowField = horde.field
+	# Try the whole step, then each direction on its own.
+	if not field.is_blocked_at(here + step):
+		here += step
+	elif not field.is_blocked_at(here + Vector3(step.x, 0.0, 0.0)):
+		here.x += step.x
+	elif not field.is_blocked_at(here + Vector3(0.0, 0.0, step.z)):
+		here.z += step.z
+	horde.positions[index] = here
+	horde.attack_left[index] = maxf(horde.attack_left[index] - delta, 0.0)
+	if horde.attack_left[index] <= 0.0 and here.distance_to(Vector3(goal.x, 0.0, goal.z)) <= horde.attack_range:
+		var victim: HealthComponent = HealthComponent.of(horde.target)
+		if victim != null and not victim.is_dead():
+			horde.attack_left[index] = horde.attack_cooldown
+			victim.take_damage(horde.attack_damage)

@@ -41,9 +41,9 @@ var alive: PackedByteArray
 
 var _health: PackedFloat32Array
 var _speed: PackedFloat32Array
-var _attack_left: PackedFloat32Array
-var _wanted: PackedVector3Array
-var _push: PackedVector3Array
+var attack_left: PackedFloat32Array
+var wanted: PackedVector3Array
+var push: PackedVector3Array
 var _hash: SpatialHash = SpatialHash.new(2.0)
 var _alive_count: int = 0
 var _group_turn: int = 0
@@ -64,12 +64,12 @@ func setup(world_size: float, obstacles: Array[AABB], the_target: Node3D) -> voi
 	field.build_now(target.global_position)
 	positions.resize(pool_size)
 	velocities.resize(pool_size)
-	_wanted.resize(pool_size)
-	_push.resize(pool_size)
+	wanted.resize(pool_size)
+	push.resize(pool_size)
 	alive.resize(pool_size)
 	_health.resize(pool_size)
 	_speed.resize(pool_size)
-	_attack_left.resize(pool_size)
+	attack_left.resize(pool_size)
 
 
 func alive_count() -> int:
@@ -84,10 +84,10 @@ func spawn(at: Vector3) -> int:
 	alive[index] = 1
 	positions[index] = Vector3(at.x, 0.0, at.z)
 	velocities[index] = Vector3.ZERO
-	_wanted[index] = Vector3.ZERO
-	_push[index] = Vector3.ZERO
+	wanted[index] = Vector3.ZERO
+	push[index] = Vector3.ZERO
 	_health[index] = max_health
-	_attack_left[index] = attack_cooldown * 0.5
+	attack_left[index] = attack_cooldown * 0.5
 	_speed[index] = move_speed * (1.0 + _rng.randf_range(-speed_variation, speed_variation))
 	if _rng.randf() < runner_share:
 		_speed[index] = runner_speed
@@ -97,11 +97,11 @@ func spawn(at: Vector3) -> int:
 
 
 ## Hurts one zombie and pushes it. Returns true if that killed it.
-func damage(index: int, amount: float, push: Vector3 = Vector3.ZERO) -> bool:
+func damage(index: int, amount: float, shove: Vector3 = Vector3.ZERO) -> bool:
 	if index < 0 or index >= pool_size or alive[index] == 0:
 		return false
 	_health[index] -= amount
-	_push[index] = push
+	push[index] = shove
 	if _health[index] > 0.0:
 		return false
 	alive[index] = 0
@@ -109,6 +109,13 @@ func damage(index: int, amount: float, push: Vector3 = Vector3.ZERO) -> bool:
 	zombie_died.emit(index, positions[index])
 	count_changed.emit(_alive_count)
 	return true
+
+
+## Removes every zombie at once (sunrise burns them off). Not counted as kills.
+func kill_all() -> void:
+	alive.fill(0)
+	_alive_count = 0
+	count_changed.emit(0)
 
 
 func speed_of(index: int) -> float:
@@ -132,8 +139,8 @@ func _physics_process(delta: float) -> void:
 		if alive[index] == 0:
 			continue
 		if index % think_groups == _group_turn:
-			_wanted[index] = HordeSteering.wanted_velocity(self, index, goal, _hash, _speed[index])
-		_move(index, goal, delta)
+			wanted[index] = HordeSteering.wanted_velocity(self, index, goal, _hash, _speed[index])
+		HordeSteering.move(self, index, goal, delta)
 	_group_turn = (_group_turn + 1) % think_groups
 
 
@@ -145,24 +152,3 @@ func _update_field(delta: float) -> void:
 	if _field_left <= 0.0:
 		_field_left = field_interval
 		field.begin(target.global_position)
-
-
-func _move(index: int, goal: Vector3, delta: float) -> void:
-	velocities[index] = velocities[index].move_toward(_wanted[index], acceleration * delta)
-	_push[index] = _push[index].lerp(Vector3.ZERO, clampf(push_fade * delta, 0.0, 1.0))
-	var step: Vector3 = (velocities[index] + _push[index]) * delta
-	var here: Vector3 = positions[index]
-	# Slide along walls: try the whole step, then each direction on its own.
-	if not field.is_blocked_at(here + step):
-		here += step
-	elif not field.is_blocked_at(here + Vector3(step.x, 0.0, 0.0)):
-		here.x += step.x
-	elif not field.is_blocked_at(here + Vector3(0.0, 0.0, step.z)):
-		here.z += step.z
-	positions[index] = here
-	_attack_left[index] = maxf(_attack_left[index] - delta, 0.0)
-	if _attack_left[index] <= 0.0 and here.distance_to(Vector3(goal.x, 0.0, goal.z)) <= attack_range:
-		var victim: HealthComponent = HealthComponent.of(target)
-		if victim != null and not victim.is_dead():
-			_attack_left[index] = attack_cooldown
-			victim.take_damage(attack_damage)

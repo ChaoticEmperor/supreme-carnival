@@ -16,6 +16,8 @@ extends Node3D
 @export_range(0.2, 2.0, 0.05, "suffix:m") var muzzle_height: float = 1.1
 ## The aim stick is ignored below this tilt.
 @export_range(0.0, 1.0, 0.05) var aim_stick_threshold: float = 0.3
+## Health given back by one medkit. The run director sets it from the balance resource.
+@export_range(1.0, 1000.0, 1.0) var heal_amount: float = 50.0
 
 var pistol: Pistol
 var melee: Melee
@@ -49,6 +51,8 @@ func _physics_process(_delta: float) -> void:
 		melee.swing(_player.facing(), _player)
 	if Input.is_action_just_pressed("reload"):
 		pistol.reload()
+	if Input.is_action_just_pressed("heal"):
+		_player.inventory.use_medkit(_player.health, heal_amount)
 
 
 ## Where a shot goes now: at the chosen zombie, or straight ahead if there is none.

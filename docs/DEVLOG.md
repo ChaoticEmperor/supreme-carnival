@@ -696,6 +696,44 @@ sides and caught by runners unless you fight.
 
 ---
 
+## 11 December 2026: Group 1.4, the core loop (agent tasks), and the M3 hand-over
+
+**What was done (build 16)**
+
+- `GameState` autoload: the run's clock. Day (3:00), dusk (0:20), night (2:00), dawn, then
+  the next day. Surviving night three wins; dying loses. It only keeps time and sends signals.
+- One balance resource (`game/assets/balance.tres`, numbers in
+  `game/scripts/data/balance.gd`): phase lengths, horde size per night (25, 40, 55), loot
+  per day, medkit strength, starting ammunition.
+- Pickups on the ground, collected by walking over them: ammo boxes (yellow, 12 rounds),
+  medkits (red), notes (white). Each day places new ones on free ground: 5, 6, 7 ammo boxes,
+  2, 2, 3 medkits and 2, 2, 1 notes.
+- The HEAL button uses a medkit (50 health). The player carries at most 5.
+- The display shows the clock, health, ammunition, medkits and notes.
+- Placeholder day and night lighting: the sun moves, the light turns warm at dusk and dark
+  blue at night.
+- The horde comes at night and is burned off at dawn. After a win or a loss the arena
+  restarts after 5 seconds. The soak test still works and stops the clock.
+- 17 new tests (143 in all). Day, dusk and night were looked at in screenshots.
+
+**Milestone M3 hand-over (Core loop).** The plan's check: a three-night run can be won and
+lost, and it is fun with grey boxes. "If it is not fun now, art will not fix it."
+
+1. Play whole runs in the browser (about 16 minutes if you survive all three nights).
+2. By day: can you find the yellow, red and white boxes? Is 3 minutes too long or too short?
+3. At night: is it tense? Too easy, too hard? Can you see the zombies in the dark?
+4. Do ammunition and medkits run out at the right rate?
+5. Most important: is it fun? What is boring, what is frustrating?
+
+The plan asks for ten full runs by the owner, with the numbers tuned between them. Tell the
+agent what felt wrong and it changes the numbers; every one of them is in the balance file.
+
+**Could not be checked here:** whether it is fun. That is the owner's call.
+
+**Suggested commit message:** `Add the core loop: day and night clock, balance resource, pickups, healing, lighting`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

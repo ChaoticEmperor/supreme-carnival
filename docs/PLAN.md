@@ -419,12 +419,12 @@ Done when: 50 capsule zombies hold at least 30 frames per second for five minute
 
 **1.4 Core loop**
 
-- [ ] \[A\] `GameState` autoload: day and night phase, night counter, win and lose signals
-- [ ] \[A\] Day timer, dusk warning, night with the horde, dawn; surviving night three wins
-- [ ] \[A\] Ammo, medkit, and note pickups with spawn points and a loot table per day
-- [ ] \[A\] Counts for ammo, medkits (with the heal button), and notes collected
-- [ ] \[A\] Placeholder day and night lighting: sun rotation and ambient colour blend
-- [ ] \[A\] One balance resource holding every timer, loot, and horde number
+- [x] \[A\] `GameState` autoload: day and night phase, night counter, win and lose signals
+- [x] \[A\] Day timer, dusk warning, night with the horde, dawn; surviving night three wins
+- [x] \[A\] Ammo, medkit, and note pickups with spawn points and a loot table per day
+- [x] \[A\] Counts for ammo, medkits (with the heal button), and notes collected
+- [x] \[A\] Placeholder day and night lighting: sun rotation and ambient colour blend
+- [x] \[A\] One balance resource holding every timer, loot, and horde number
 - [ ] \[H\] Play ten full runs and tune the balance resource
 
 Done when: a three-night run can be won and lost, and it is fun with grey boxes. If it is not fun now, art will not fix it.

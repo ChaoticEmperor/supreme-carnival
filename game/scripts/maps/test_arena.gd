@@ -1,13 +1,14 @@
 extends Node3D
 ## Grey test arena for the prototype: flat ground, walls, box obstacles, the
 ## player, the follow camera, the touch controls, the displays, the horde and
-## the director that sends the waves. Everything is built in code.
+## the loot, the day and night light and the director that runs the play-through.
+## Everything is built in code.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const FollowCameraScript: GDScript = preload("res://scripts/camera/follow_camera.gd")
 const TouchControlsScript: GDScript = preload("res://scripts/ui/touch_controls.gd")
 const HudScript: GDScript = preload("res://scripts/ui/hud.gd")
-const DirectorScript: GDScript = preload("res://scripts/maps/prototype_director.gd")
+const DirectorScript: GDScript = preload("res://scripts/maps/run_director.gd")
 
 ## Length of each side of the square arena.
 @export_range(10.0, 400.0, 1.0, "suffix:m") var arena_size: float = 100.0
@@ -21,13 +22,14 @@ const DirectorScript: GDScript = preload("res://scripts/maps/prototype_director.
 @export var layout_seed: int = 20261211
 @export var ground_colour: Color = Color(0.36, 0.38, 0.36)
 @export var obstacle_colour: Color = Color(0.55, 0.55, 0.58)
-@export var sun_angle_degrees: Vector3 = Vector3(-55.0, 35.0, 0.0)
 
 var player: Player
 var camera: FollowCamera
 var touch_controls: TouchControls
 var hud: Hud
-var director: PrototypeDirector
+var director: RunDirector
+var loot: LootSpawner
+var light: DayNightLight
 var horde: HordeManager
 var waves: WaveDirector
 var readout: DebugReadout
@@ -36,7 +38,9 @@ var _obstacles: Array[AABB] = []
 
 
 func _ready() -> void:
-	_build_light()
+	light = DayNightLight.new()
+	light.name = "Light"
+	add_child(light)
 	_add_box("Ground", Vector3(arena_size, 1.0, arena_size), Vector3(0.0, -0.5, 0.0), ground_colour)
 	_build_walls()
 	_build_obstacles()
@@ -57,7 +61,7 @@ func _ready() -> void:
 	director = DirectorScript.new()
 	director.name = "Director"
 	add_child(director)
-	director.start(player, hud, horde, waves, readout)
+	director.start(player, hud, horde, waves, readout, loot)
 
 
 func _build_horde() -> void:
@@ -76,6 +80,10 @@ func _build_horde() -> void:
 	readout = DebugReadout.new()
 	readout.name = "DebugReadout"
 	add_child(readout)
+	loot = LootSpawner.new()
+	loot.name = "Loot"
+	add_child(loot)
+	loot.setup(horde.field, player, GameState.balance, arena_size)
 
 
 ## Where the obstacles go: position (centre of the base) and size for each one.
@@ -101,14 +109,6 @@ static func obstacle_layout(
 			continue
 		boxes.append(AABB(centre - Vector3(size.x / 2.0, 0.0, size.z / 2.0), size))
 	return boxes
-
-
-func _build_light() -> void:
-	var sun: DirectionalLight3D = DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = sun_angle_degrees
-	sun.shadow_enabled = true
-	add_child(sun)
 
 
 func _build_walls() -> void:

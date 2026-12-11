@@ -27,6 +27,7 @@ signal died
 
 var health: HealthComponent
 var combat: PlayerCombat
+var inventory: Inventory
 
 var _body: Node3D
 var _face_hold_left: float = 0.0
@@ -39,6 +40,9 @@ func _ready() -> void:
 	health.max_health = max_health
 	add_child(health)
 	health.died.connect(died.emit)
+	inventory = Inventory.new()
+	inventory.name = "Inventory"
+	add_child(inventory)
 	combat = PlayerCombat.new()
 	combat.name = "Combat"
 	add_child(combat)
