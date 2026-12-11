@@ -375,11 +375,11 @@ Done when: on a fresh clone, `tools/build_assets.sh` and `tools/run_tests.sh` su
 
 - [ ] \[H\] Choose and obtain the low-end test phone (3 to 4 GB of memory, entry-level graphics chip, Android 13 or later)
 - [ ] \[H\] \[D\] Enable developer options and USB debugging, and confirm `adb devices` lists the phone
-- [ ] \[A\] Create the Android export preset: Gradle build on, arm64-v8a, target API 36, minimum API 29, landscape, Mobile renderer
+- [x] \[A\] Create the Android export preset: Gradle build on, arm64-v8a, target API 36, minimum API 29, landscape, Mobile renderer
 - [ ] \[H\] Create the upload keystore, store its passwords in a password manager, and back the file up in two places
 - [ ] \[A\] \[D\] Export an empty 3D scene with a frame-rate label and install it on the phone
-- [ ] \[A\] (added) Web test build: a "Web" export preset, `tools/export_web.sh`, and a GitHub Actions workflow that puts the build on GitHub Pages. For quick looks in a browser only; it uses the OpenGL renderer, so it never answers a performance question
-- [ ] \[H\] (added) Switch GitHub Pages on for the repository (Settings, Pages, Source: GitHub Actions) and merge the work into `main`
+- [x] \[A\] (added) Web test build: a "Web" export preset, `tools/export_web.sh`, and a GitHub Actions workflow that puts the build on GitHub Pages. For quick looks in a browser only; it uses the OpenGL renderer, so it never answers a performance question
+- [x] \[H\] (added) Switch GitHub Pages on for the repository (Settings, Pages, Source: GitHub Actions) and merge the work into `main`
 
 Done when: the empty scene runs on the phone at the display's full frame rate.
 
@@ -387,23 +387,23 @@ Done when: the empty scene runs on the phone at the display's full frame rate.
 
 **1.1 Player and camera**
 
-- [ ] \[A\] `Player` scene: `CharacterBody3D`, capsule, placeholder mesh, and a typed script with speed, acceleration, and gravity
-- [ ] \[A\] Input map: move, aim, fire, melee, reload, heal, pause, for keyboard, mouse, and gamepad
-- [ ] \[A\] Angled top-down follow camera with smoothing and a camera-shake function
-- [ ] \[A\] Touch layout: `VirtualJoystick` in dynamic mode on the left; fire, melee, reload, and heal buttons on the right
-- [ ] \[A\] Grey test arena of 100 by 100 metres with box obstacles
+- [x] \[A\] `Player` scene: `CharacterBody3D`, capsule, placeholder mesh, and a typed script with speed, acceleration, and gravity
+- [x] \[A\] Input map: move, aim, fire, melee, reload, heal, pause, for keyboard, mouse, and gamepad
+- [x] \[A\] Angled top-down follow camera with smoothing and a camera-shake function
+- [x] \[A\] Touch layout: `VirtualJoystick` in dynamic mode on the left; fire, melee, reload, and heal buttons on the right
+- [x] \[A\] Grey test arena of 100 by 100 metres with box obstacles
 - [ ] \[H\] \[D\] Playtest movement on PC, then on the phone
 
 Done when: the player runs around the arena on the phone and the controls feel responsive.
 
 **1.2 Combat**
 
-- [ ] \[A\] Auto-aim at the nearest visible zombie within a 30 degree cone and 15 metres, with a settings toggle
-- [ ] \[A\] Hitscan pistol: 12-round magazine, reserve ammo, reload timer
-- [ ] \[A\] Melee: short arc query, knockback, cooldown
-- [ ] \[A\] `HealthComponent` with `damaged` and `died` signals, shared by player and zombies
-- [ ] \[A\] One placeholder zombie: chase, attack range, attack cooldown, death
-- [ ] \[A\] Unit tests for damage, ammo and reload states, and health limits
+- [x] \[A\] Auto-aim at the nearest visible zombie within a cone in front and 15 metres, with a settings toggle (the owner chose a 120 degree cone on 11 December 2026, and the body turns before the gun fires; the plan first said 30 degrees)
+- [x] \[A\] Hitscan pistol: 12-round magazine, reserve ammo, reload timer
+- [x] \[A\] Melee: short arc query, knockback, cooldown
+- [x] \[A\] `HealthComponent` with `damaged` and `died` signals, shared by player and zombies
+- [x] \[A\] One placeholder zombie: chase, attack range, attack cooldown, death
+- [x] \[A\] Unit tests for damage, ammo and reload states, and health limits
 
 Done when: a zombie can be killed with the gun and with melee, the player can die, and all tests pass headless.
 

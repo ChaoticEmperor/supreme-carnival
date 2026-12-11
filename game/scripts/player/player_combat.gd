@@ -6,8 +6,11 @@ extends Node3D
 
 ## Aim at the nearest visible zombie. The settings screen will switch this.
 @export var aim_assist_enabled: bool = true
-## 360 means any direction (the owner's choice); smaller limits it to a cone in front.
-@export_range(1.0, 360.0, 1.0, "degrees") var aim_cone_degrees: float = 360.0
+## Aim assist only helps with zombies inside this cone in front of the player. The
+## player has to turn roughly towards a zombie; the assist does the rest. 360 is any direction.
+@export_range(1.0, 360.0, 1.0, "degrees") var aim_cone_degrees: float = 120.0
+## The gun fires only once the body points this close to the chosen zombie.
+@export_range(1.0, 90.0, 1.0, "degrees") var fire_alignment_degrees: float = 10.0
 @export_range(1.0, 60.0, 0.5, "suffix:m") var aim_range: float = 15.0
 ## Height the shots leave from, and the height on a zombie that is aimed at.
 @export_range(0.2, 2.0, 0.05, "suffix:m") var muzzle_height: float = 1.1
@@ -40,7 +43,8 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_action_pressed("fire"):
 		var direction: Vector3 = aim_direction()
 		_player.face(direction)
-		pistol.fire(direction, _player)
+		if is_lined_up(direction):
+			pistol.fire(direction, _player)
 	if Input.is_action_just_pressed("melee"):
 		melee.swing(_player.facing(), _player)
 	if Input.is_action_just_pressed("reload"):
@@ -61,6 +65,14 @@ func aim_direction() -> Vector3:
 	if index < 0:
 		return forward
 	return (seen[index] - global_position).normalized()
+
+
+## True once the body has turned far enough towards `direction` for a shot to look right.
+func is_lined_up(direction: Vector3) -> bool:
+	var flat: Vector3 = Vector3(direction.x, 0.0, direction.z)
+	if flat.is_zero_approx():
+		return true
+	return rad_to_deg(_player.facing().angle_to(flat)) <= fire_alignment_degrees
 
 
 ## True if nothing solid stands between the muzzle and the zombie.

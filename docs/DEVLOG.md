@@ -602,6 +602,31 @@ for the owner below.
 
 ---
 
+## 11 December 2026: M0 and M1 reviewed; aim assist made less automatic
+
+**The owner said:** will play in landscape; the blur is gone; shooting zombies behind the
+player without turning looks wrong and makes it too easy; start the next milestone.
+
+**Reviews:** M0 (tools ready) and M1 (move and fight) count as passed with this change. The
+tasks of groups 0.3, 1.1 and 1.2 that the agent did are ticked. The owner tested in the
+browser; the `.apk` has not been reported on, so "runs on the phone as an app" is still
+unconfirmed.
+
+**What was done (build 13)**
+
+- Aim assist helps only with zombies inside a 120 degree cone in front. The player has to
+  turn roughly towards a zombie by moving; the assist does the rest.
+- The body turns first, and the gun fires only when it points within 10 degrees of the
+  zombie. Shots no longer leave sideways or backwards.
+- Both numbers are exported (`aim_cone_degrees`, `fire_alignment_degrees`).
+
+**How to test:** with a zombie behind you, hold FIRE: nothing should be hit. Run towards it
+so it is in front, hold FIRE: the body turns the last part and then shoots.
+
+**Suggested commit message:** `Aim assist: only in front, and the body turns before the gun fires`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
