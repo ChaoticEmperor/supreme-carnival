@@ -1,0 +1,3 @@
+# kit_wall_2m_a: a plain wall, 2 metres long. Spec: art_src/specs/kit_wall_2m_a.md
+kit_wall_2m_a_mesh = paint(kit_wall(2), pal_wall_red()) | pivot((0, 0, 0))
+kit_wall_2m_a_colonly = kit_wall(2) | pivot((0, 0, 0))

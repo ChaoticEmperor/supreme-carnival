@@ -1,0 +1,5 @@
+# kit_wall_window_a: a 2 metre wall with a window. Spec: art_src/specs/kit_wall_window_a.md
+kit_wall_window_a_mesh = paint(kit_window_wall(), pal_wall_red()) | pivot((0, 0, 0))
+kit_wall_window_a_mesh_pane = paint(kit_window_pane(), pal_window()) | pivot((0, 0, 0))
+kit_wall_window_a_mesh_frame = paint(kit_window_frame(), pal_trim()) | pivot((0, 0, 0))
+kit_wall_window_a_colonly = kit_wall(2) | pivot((0, 0, 0))

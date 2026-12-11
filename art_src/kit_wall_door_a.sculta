@@ -1,0 +1,6 @@
+# kit_wall_door_a: a 2 metre wall with a closed door. Spec: art_src/specs/kit_wall_door_a.md
+kit_wall_door_a_mesh = paint(kit_door_wall(), pal_wall_red()) | pivot((0, 0, 0))
+kit_wall_door_a_mesh_leaf = paint(kit_door_leaf(), pal_wood_dark()) | pivot((0, 0, 0))
+kit_wall_door_a_mesh_frame = paint(kit_door_frame(), pal_trim()) | pivot((0, 0, 0))
+# The door stays shut, so the piece blocks like a plain wall.
+kit_wall_door_a_colonly = kit_wall(2) | pivot((0, 0, 0))

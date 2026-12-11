@@ -24,7 +24,7 @@ func test_every_visible_part_uses_the_one_palette_material() -> void:
 		var scene: Node = (load(path) as PackedScene).instantiate()
 		autofree(scene)
 		var parts: Array[Node] = scene.find_children("*", "MeshInstance3D", true, false)
-		assert_gt(parts.size(), 0, "%s has something to show" % path)
+		assert_eq(parts.size(), 1, "%s is one mesh, so it costs one draw call" % path)
 		for part: Node in parts:
 			var mesh: Mesh = (part as MeshInstance3D).mesh
 			for surface: int in mesh.get_surface_count():

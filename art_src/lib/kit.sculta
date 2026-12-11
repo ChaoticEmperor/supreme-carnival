@@ -1,0 +1,34 @@
+# The building kit: wall pieces on a 1 metre grid. Every piece runs along +X from
+# its bottom-left corner (x = 0, y = 0), is wall_thick deep (towards +Y, the
+# inside of the house) and wall_height high. The outside face is at y = 0.
+#
+# A piece is several shapes, one per colour, so each macro below returns one
+# shape and the generators paint them.
+
+kit_window_w = 1.0
+kit_window_h = 1.1
+kit_window_z = 1.0      # height of the window sill above the ground
+kit_trim = 0.08         # width and depth of frames round doors and windows
+kit_leaf_inset = 0.06   # how far a door or a pane sits behind the wall's outside face
+
+# A plain wall of the given length.
+def kit_wall(length) = box(length, wall_thick, wall_height, z0=0, at=(length / 2, wall_thick / 2, 0))
+
+# A 2 metre wall with a door opening in the middle.
+def kit_door_wall() = kit_wall(2)
+  | cut(box(door_width, wall_thick * 3, door_height + 1, z0=-1, at=(1, wall_thick / 2, 0)))
+# The closed door that fills the opening.
+def kit_door_leaf() = box(door_width, wall_thick - 2 * kit_leaf_inset, door_height, z0=0, at=(1, wall_thick / 2, 0))
+# The frame round the door: two posts and a lintel, standing proud of the wall.
+def kit_door_frame() = box(door_width + 2 * kit_trim, kit_trim, door_height + kit_trim, z0=0, at=(1, -kit_trim / 2 + 0.02, 0))
+  | cut(box(door_width, kit_trim * 3, door_height + 1, z0=-1, at=(1, 0, 0)))
+
+# A 2 metre wall with a window opening in the middle.
+def kit_window_wall() = kit_wall(2)
+  | cut(box(kit_window_w, wall_thick * 3, kit_window_h, z0=kit_window_z, at=(1, wall_thick / 2, 0)))
+# The glass that fills the opening.
+def kit_window_pane() = box(kit_window_w, wall_thick - 2 * kit_leaf_inset, kit_window_h, z0=kit_window_z, at=(1, wall_thick / 2, 0))
+# The frame round the window, with a cross bar.
+def kit_window_frame() = box(kit_window_w + 2 * kit_trim, kit_trim, kit_window_h + 2 * kit_trim, z0=kit_window_z - kit_trim, at=(1, -kit_trim / 2 + 0.02, 0))
+  | cut(box(kit_window_w, kit_trim * 3, kit_window_h, z0=kit_window_z, at=(1, 0, 0)))
+  | add(box(kit_window_w + kit_trim, kit_trim * 0.6, kit_trim * 0.6, z0=kit_window_z + kit_window_h / 2 - kit_trim * 0.3, at=(1, -kit_trim * 0.3 + 0.02, 0)))

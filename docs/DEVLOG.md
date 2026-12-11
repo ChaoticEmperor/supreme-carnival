@@ -797,6 +797,33 @@ should agree, but only a phone can show it.
 
 ---
 
+## 11 December 2026: Group 2.2, wall kit and the first house (build 19)
+
+**What was done**
+
+- The building kit, `art_src/lib/kit.sculta`: wall shapes on the 1 metre grid, and four kit
+  pieces built from it: `kit_wall_2m_a`, `kit_wall_4m_a`, `kit_wall_door_a`,
+  `kit_wall_window_a`. Each has a spec and passes the validator.
+- `bld_house_small_a`: a red house, 6 by 4 metres, put together from the same kit shapes by
+  its script, with a dark overhanging gable roof, a chimney and a stone slab. 596 triangles
+  were allowed 900. It passed the validator on the second build (the first spec forgot the
+  chimney's height).
+- The import script now joins all visible parts of a model into one mesh, so a house costs
+  one draw call instead of twelve.
+- Two houses and six crates stand in the test arena. Grey boxes give way to them, they block
+  the player, and the horde walks round them. 2 new tests (153 in all).
+
+**How to test:** reload until the screen says `build 19`. Walk left and up from the start:
+a red house and three crates are there. The catalogue page shows all seven models.
+
+**For the owner:** are the kit pieces and the house the look you want (three rounds at most
+per model)? The red is strong on purpose (one strong hue per kind of thing); the lighting is
+still the placeholder, so colours in the game are brighter than on the catalogue page.
+
+**Suggested commit message:** `Add the wall kit, the first house, and real models in the arena`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

@@ -3,9 +3,10 @@ extends EditorScenePostImport
 ## Runs inside Godot every time a model (.glb) is imported. It is set as the
 ## default import script in project.godot.
 ##
-## 1. Every visible part gets the one shared palette material, which shows the
-##    colours stored on the model's corners. (Godot would otherwise give each
-##    part its own plain material.)
+## 1. All visible parts are joined into one mesh named <model>_mesh with the one
+##    shared palette material, which shows the colours stored on the model's
+##    corners. (Godot would otherwise draw every part separately, each with its
+##    own plain material.)
 ## 2. The stored colours are changed from linear light to screen (sRGB) values.
 ##    A model file stores them in linear light, but Godot's Compatibility
 ##    renderer shows corner colours as they are, which made everything far too
@@ -20,9 +21,17 @@ const BOX_TOLERANCE: float = 0.001
 
 
 func _post_import(scene: Node) -> Object:
-	for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
-		var visual: MeshInstance3D = node as MeshInstance3D
-		visual.mesh = with_screen_colours(visual.mesh)
+	var visuals: Array[Node] = scene.find_children("*", "MeshInstance3D", true, false)
+	if not visuals.is_empty():
+		# All visible parts become one mesh, so a model costs one draw call, not one per part.
+		var merged: MeshInstance3D = MeshInstance3D.new()
+		merged.name = String(scene.name) + "_mesh"
+		merged.mesh = merged_mesh(visuals)
+		for node: Node in visuals:
+			node.get_parent().remove_child(node)
+			node.queue_free()
+		scene.add_child(merged)
+		merged.owner = scene
 	for node: Node in scene.find_children("*", "CollisionShape3D", true, false):
 		var collider: CollisionShape3D = node as CollisionShape3D
 		var box: BoxShape3D = box_for(collider.shape)
@@ -33,21 +42,37 @@ func _post_import(scene: Node) -> Object:
 	return scene
 
 
-## A copy of `mesh` whose corner colours are screen (sRGB) values, with the
-## palette material on every surface.
-static func with_screen_colours(mesh: Mesh) -> ArrayMesh:
+## One mesh made of every surface of the given parts, each moved to where its part
+## stands, with corner colours as screen (sRGB) values and the palette material.
+static func merged_mesh(parts: Array[Node]) -> ArrayMesh:
+	var points: PackedVector3Array = PackedVector3Array()
+	var normals: PackedVector3Array = PackedVector3Array()
+	var colours: PackedColorArray = PackedColorArray()
+	var indices: PackedInt32Array = PackedInt32Array()
+	for node: Node in parts:
+		var part: MeshInstance3D = node as MeshInstance3D
+		var place: Transform3D = part.transform
+		for surface: int in part.mesh.get_surface_count():
+			var arrays: Array = part.mesh.surface_get_arrays(surface)
+			var first: int = points.size()
+			for point: Vector3 in arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+				points.append(place * point)
+			for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+				normals.append((place.basis * normal).normalized())
+			var stored: Variant = arrays[Mesh.ARRAY_COLOR]
+			for index: int in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+				colours.append((stored as PackedColorArray)[index].linear_to_srgb() if stored != null else Color.WHITE)
+			for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				indices.append(first + index)
+	var arrays_out: Array = []
+	arrays_out.resize(Mesh.ARRAY_MAX)
+	arrays_out[Mesh.ARRAY_VERTEX] = points
+	arrays_out[Mesh.ARRAY_NORMAL] = normals
+	arrays_out[Mesh.ARRAY_COLOR] = colours
+	arrays_out[Mesh.ARRAY_INDEX] = indices
 	var result: ArrayMesh = ArrayMesh.new()
-	result.resource_name = mesh.resource_name
-	for surface: int in mesh.get_surface_count():
-		var arrays: Array = mesh.surface_get_arrays(surface)
-		var colours: Variant = arrays[Mesh.ARRAY_COLOR]
-		if colours != null:
-			var converted: PackedColorArray = colours as PackedColorArray
-			for index: int in converted.size():
-				converted[index] = converted[index].linear_to_srgb()
-			arrays[Mesh.ARRAY_COLOR] = converted
-		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		result.surface_set_material(surface, PALETTE_MATERIAL)
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays_out)
+	result.surface_set_material(0, PALETTE_MATERIAL)
 	return result
 
 

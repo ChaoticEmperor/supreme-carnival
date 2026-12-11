@@ -30,6 +30,7 @@ var hud: Hud
 var director: RunDirector
 var loot: LootSpawner
 var light: DayNightLight
+var props: ArenaProps
 var horde: HordeManager
 var waves: WaveDirector
 var readout: DebugReadout
@@ -43,6 +44,9 @@ func _ready() -> void:
 	add_child(light)
 	_add_box("Ground", Vector3(arena_size, 1.0, arena_size), Vector3(0.0, -0.5, 0.0), ground_colour)
 	_build_walls()
+	props = ArenaProps.new()
+	props.name = "Props"
+	add_child(props)
 	_build_obstacles()
 	player = PLAYER_SCENE.instantiate()
 	add_child(player)
@@ -124,11 +128,16 @@ func _build_walls() -> void:
 
 
 func _build_obstacles() -> void:
-	_obstacles = obstacle_layout(
+	var boxes: Array[AABB] = obstacle_layout(
 		obstacle_count, arena_size, clear_radius, obstacle_min_size, obstacle_max_size, layout_seed
 	)
-	for index: int in _obstacles.size():
-		var box: AABB = _obstacles[index]
+	_obstacles = props.footprints.duplicate()
+	for index: int in boxes.size():
+		var box: AABB = boxes[index]
+		# A grey box gives way to a real model that stands in its place.
+		if props.footprints.any(func(taken: AABB) -> bool: return taken.grow(1.5).intersects(box)):
+			continue
+		_obstacles.append(box)
 		_add_box("Obstacle%d" % index, box.size, box.get_center(), obstacle_colour)
 
 

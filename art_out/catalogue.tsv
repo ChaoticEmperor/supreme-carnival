@@ -1,2 +1,7 @@
+bld_house_small_a	492	7.00 x 5.00 x 5.20
+kit_wall_2m_a	12	2.00 x 0.20 x 2.80
+kit_wall_4m_a	12	4.00 x 0.20 x 2.80
+kit_wall_door_a	68	2.00 x 0.26 x 2.80
+kit_wall_window_a	104	2.00 x 0.26 x 2.80
 prop_crate_a	156	1.00 x 1.00 x 0.90
 ref_palette	480	9.40 x 5.80 x 0.20

@@ -54,3 +54,26 @@ func test_player_stands_on_the_ground_and_can_run() -> void:
 	Input.action_release("move_up")
 	assert_almost_eq(player.global_position.y, 0.0, 0.1, "the player does not fall through")
 	assert_lt(player.global_position.z, -1.0, "the player ran away from the camera")
+
+
+func test_real_models_stand_in_the_arena_and_block_the_horde() -> void:
+	var arena: Node3D = (load(SCENE_PATH) as PackedScene).instantiate() as Node3D
+	add_child_autofree(arena)
+	var props: ArenaProps = arena.get("props") as ArenaProps
+	assert_eq(props.get_child_count(), ArenaProps.LAYOUT.size(), "two houses and six crates")
+	assert_eq(props.footprints.size(), ArenaProps.LAYOUT.size(), "each one covers some ground")
+	var horde: HordeManager = arena.get("horde") as HordeManager
+	assert_true(horde.field.is_blocked_at(Vector3(-11.0, 0.0, -9.0)), "zombies cannot walk through the house")
+	assert_true(horde.field.is_blocked_at(Vector3(-6.0, 0.0, -5.5)), "nor through a crate")
+	for node: Node in arena.get_children():
+		if String(node.name).begins_with("Obstacle"):
+			var spot: Vector3 = (node as Node3D).position
+			for taken: AABB in props.footprints:
+				assert_false(taken.has_point(Vector3(spot.x, taken.get_center().y, spot.z)), "no grey box inside a model")
+
+
+func test_a_turned_box_covers_its_turned_ground() -> void:
+	var quarter_turn: Transform3D = Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(10.0, 1.4, 0.0))
+	var ground: AABB = ArenaProps.covered_ground(quarter_turn, Vector3(6.0, 2.8, 4.0))
+	assert_almost_eq(ground.size, Vector3(4.0, 2.8, 6.0), Vector3.ONE * 0.001, "6 by 4 becomes 4 by 6")
+	assert_almost_eq(ground.get_center(), Vector3(10.0, 1.4, 0.0), Vector3.ONE * 0.001)

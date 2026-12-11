@@ -447,7 +447,7 @@ Done when: running any generator produces a `.glb`, preview images, and a valida
 **2.2 Proof assets**
 
 - [x] \[A\] `prop_crate_a` through all nine model steps
-- [ ] \[A\] Four wall kit pieces, then `bld_house_small_a` assembled by script
+- [x] \[A\] Four wall kit pieces, then `bld_house_small_a` assembled by script
 - [ ] \[A\] `chr_zombie_base`: segmented mesh from Sculta, then the Godot build script for the shared skeleton and rigid skinning
 - [ ] \[A\] `shamble_loop` and `attack` animations through all eight animation steps
 - [ ] \[A\] In Godot: import, confirm loop flags, build the `AnimationTree`, and use the model for near zombies in the `HordeManager`
