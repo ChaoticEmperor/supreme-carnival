@@ -314,3 +314,9 @@ written down in `docs/ART_DIRECTION.md`. The references guide style only: all de
 our own, and nothing from that game or from asset packs is copied (rules 14 and 16). The
 follow camera was changed at once to the high, narrow-angle view; the rest applies from
 Phase 2.
+
+### 28. The owner tests in the browser; an APK only on request (owner, 11 December 2026)
+
+The owner tests mostly on the web page. The agent no longer builds and sends an `.apk` with
+every change, only when the owner asks. The web page says nothing about performance, so for
+the two performance gates (M2, M5) the agent will ask whether to build one.

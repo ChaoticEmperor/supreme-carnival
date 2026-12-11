@@ -11,7 +11,7 @@ and ask the owner.
 2. Find the current phase and the next unticked task in the plan's "Phase checklists".
 3. The owner reviews at milestones, not after every task ("Milestones and reviews" in the
    plan). Inside a milestone, go from task to task without waiting. At a milestone, stop and
-   hand over a test build and a review list. Work at most one milestone ahead of the last
+   hand over the web page and a review list. Build an `.apk` only when the owner asks for one. Work at most one milestone ahead of the last
    review, and never past an unreviewed gate (M2, M5). Say what is still open and who has to
    do it.
 

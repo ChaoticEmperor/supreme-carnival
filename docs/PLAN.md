@@ -212,7 +212,7 @@ Added on 11 December 2026, at the owner's request. The owner reviews the game at
 How it works:
 
 - **Inside a milestone** every task still gets its tests, a devlog entry with test steps, a commit, and a push to the session branch and to `main`. The owner does not have to read these as they come.
-- **At a milestone** the agent stops and hands over a new test build (the `.apk` file in the chat, and the web page), a short list of what to try, what it could not check itself, and the questions it needs answered.
+- **At a milestone** the agent stops and hands over the web page with the newest build (the owner tests mostly in the browser; the agent builds an `.apk` only when the owner asks, or when a review is about performance on the phone, as at M2 and M5, and then it asks first), a short list of what to try, what it could not check itself, and the questions it needs answered.
 - **The review is the gate.** The owner says "passed", or says what is wrong; the agent fixes that first.
 - **One milestone ahead at most.** While a review is waiting, the agent may work on the next milestone, but never on the one after it. It never builds content past a failed or unreviewed gate (M2 and M5).
 - **Tasks only the owner can do** (marked \[H\], such as recordings, music, story text and store forms) are listed in the hand-over of the milestone before they are needed.
