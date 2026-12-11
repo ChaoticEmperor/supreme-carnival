@@ -189,7 +189,7 @@ in the plan where they are tasks or bullets:
   repository; that changes `.mcp.json`, which the owner approved word for word (decision 4),
   so it waits for the owner.
 
-Not decided yet: where the validator and the preview script live and what they are written
+Decided on 11 December 2026, see decision 21. Before that it was open where the validator and the preview script live and what they are written
 in. The owner's plan named `validate.py` and `preview.py`; there is no Python now. Decide and
 record it here before task 2.1.
 
@@ -218,7 +218,7 @@ the npm build, say so in the devlog entry.
   (57 models at 9 steps, 13 animations at 8, 30 sounds at 4). Buildings are counted at the
   top of their range (10) and props as 29, which is what the list names.
 
-Still open: where the validator and the preview script live (see decision 17).
+The validator and preview script question was settled later the same day (decision 21).
 
 ### 20. An asset catalogue page with `<model-viewer>` (owner, 11 December 2026)
 
@@ -234,3 +234,16 @@ and whether its file is kept in the repository or loaded from the internet. Self
 asset libraries (Modelibr, Manyfold) were looked at and judged too heavy for one person.
 
 Nothing is built now: there are no assets before Phase 2.
+
+### 21. Where the validator and the preview script live (owner approved the agent's recommendation, 11 December 2026)
+
+The owner's plan named `validate.py` and `preview.py`, written in Blender's Python. There is
+no Python now.
+
+- **Validator:** a shell script, `tools/validate_asset.sh`. It reads the report Sculta writes
+  for each model, and `tools/build_assets.sh` runs it on every build.
+- **Preview:** no separate script for single models, because `tools/build_assets.sh` already
+  makes a picture of each one with Sculta's renderer. A small Godot script in `tools/` makes
+  the contact sheets from the game camera; it needs a screen or a virtual display.
+
+Both are written in Phase 2, group 2.1. Nothing is built now.

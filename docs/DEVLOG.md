@@ -332,6 +332,19 @@ scripts" and group 2.1.
 
 ---
 
+## 11 December 2026: Validator and preview script placement decided
+
+**What was done:** the owner approved the recommendation. The validator will be
+`tools/validate_asset.sh`; single-model pictures stay in `tools/build_assets.sh`; a small
+Godot script makes the contact sheets (decision 21). The plan's two bullets and the 2.1 task
+name these. Nothing was built.
+
+**How to test:** read decision 21 in `docs/DECISIONS.md`.
+
+**Suggested commit message:** `Plan: record where the validator and preview script live`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
