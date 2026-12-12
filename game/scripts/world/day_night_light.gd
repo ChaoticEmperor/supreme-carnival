@@ -16,6 +16,11 @@ extends Node3D
 ## The sun's height above the horizon at midday and at the start and end of the day.
 @export_range(5.0, 90.0, 1.0, "degrees") var noon_height: float = 44.0
 @export_range(5.0, 90.0, 1.0, "degrees") var low_height: float = 22.0
+## Shadows are drawn only this far from the camera. The view shows about 40 metres, so a
+## short distance spends the shadow map where it is seen and keeps the edges fine.
+@export_range(10.0, 200.0, 1.0, "suffix:m") var shadow_distance: float = 48.0
+## How wide the soft edge of a shadow is. 0 is hard.
+@export_range(0.0, 4.0, 0.1) var shadow_softness: float = 1.6
 ## How quickly the light follows a change, so that phases blend instead of jumping.
 @export_range(0.1, 20.0, 0.1) var blend_speed: float = 1.5
 
@@ -31,6 +36,9 @@ func _ready() -> void:
 	sun = DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = shadow_distance
+	sun.shadow_blur = shadow_softness
 	add_child(sun)
 	environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR

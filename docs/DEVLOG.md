@@ -1278,6 +1278,30 @@ changes to roll out to all models.
 
 ---
 
+## 12 December 2026: Soft shadows (build 34)
+
+The owner asked why the shadows are not soft. Two causes, both Godot defaults: on phones
+the shadow filter is "hard" (no smoothing), and one shadow map was stretched over 100 metres
+in several splits, so each step of its grid showed as a stair.
+
+- `project.godot`: the directional shadow filter is "soft low" (phones: "soft very low");
+  the shadow map is 4096 (phones: 2048).
+- `day_night_light.gd`: one shadow map over `shadow_distance` (48 m, a little more than the
+  view shows) instead of splits over 100 m, and `shadow_softness` (1.6) for the edge.
+
+**Checked:** `tools/run_tests.sh` passes, 183 tests. One web-build screenshot in a headless
+browser: the player's and the houses' shadows have smooth edges; draw calls with no zombies
+fell from about 290 to 158, because the scene is drawn into one shadow map, not several.
+
+**Not checked:** the phone. The softer filter costs a little per pixel; the single shadow
+map saves draw calls. Which wins there is for the soak test to say.
+
+**Owner's test steps:** reload until `build 34`; look at shadow edges; SOAK TEST; report FPS.
+
+**Suggested commit message:** `Soft shadows: one shadow map over the visible distance, soft filter`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch
