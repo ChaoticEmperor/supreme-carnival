@@ -1,0 +1,8 @@
+# prop_barrel_a: a wooden barrel with two bands. Spec: art_src/specs/prop_barrel_a.md
+
+barrel_r = 0.34
+barrel_h = 0.9
+
+prop_barrel_a_mesh = ground_fade(shade(cone(barrel_r * 0.85, barrel_r, barrel_h / 2, segs=8) | align_z0(0) | add(cone(barrel_r, barrel_r * 0.85, barrel_h / 2, segs=8) | align_z0(barrel_h / 2)) | flat(), pal_timber_cedar(), 0.3))
+prop_barrel_a_mesh_bands = paint(cyl(barrel_r * 0.95, 0.07, segs=8) | align_z0(0.14) | add(cyl(barrel_r * 0.95, 0.07, segs=8) | align_z0(barrel_h - 0.21)) | flat(), pal_plank_grey_dark())
+prop_barrel_a_colonly = box(0.6, 0.6, barrel_h, z0=0)

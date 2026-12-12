@@ -1,0 +1,10 @@
+# prop_pergola_a: a small shelter of posts and slats for a dock. Spec: art_src/specs/prop_pergola_a.md
+
+perg_len = 2.2
+perg_dep = 1.7
+perg_h = 1.9
+
+prop_pergola_a_mesh = ground_fade(shade(box(0.12, 0.12, perg_h, z0=0, at=[(-perg_len / 2 + 0.1, -perg_dep / 2 + 0.1, 0), (perg_len / 2 - 0.1, -perg_dep / 2 + 0.1, 0), (-perg_len / 2 + 0.1, perg_dep / 2 - 0.1, 0), (perg_len / 2 - 0.1, perg_dep / 2 - 0.1, 0)])
+  | add(box(perg_len + 0.3, 0.1, 0.12, z0=perg_h - 0.06, at=[(0, -perg_dep / 2 + 0.1, 0), (0, perg_dep / 2 - 0.1, 0)]))
+  | add(box(0.1, perg_dep, 0.1, z0=perg_h - 0.06, at=[(-perg_len / 2 + 0.1, 0, 0), (perg_len / 2 - 0.1, 0, 0)])), pal_deck_dark(), 0.2))
+prop_pergola_a_mesh_slats = paint([box(0.3, perg_dep + 0.3, 0.06, z0=perg_h + 0.05, at=(-perg_len / 2 + 0.2 + 0.45 * i, 0, 0)) for i in range(5)], pal_deck_brown())

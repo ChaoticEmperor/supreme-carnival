@@ -44,3 +44,7 @@ def most(a, b) = (a + b + abs(a - b)) / 2
 # always gives the same shape. Used to make rocks and stones uneven.
 def jitter(seed, k) = sin(seed * 91.7 + k * 37.3)
 
+# Sculta's sin, cos and atan2 work in radians, but rot() takes degrees. These take and give degrees.
+def sind(a) = sin(a * pi / 180)
+def cosd(a) = cos(a * pi / 180)
+def atan2d(y, x) = atan2(y, x) * 180 / pi

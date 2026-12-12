@@ -1,0 +1,6 @@
+# prop_ladder_a: a short ladder that hangs from a dock into the water. Spec: art_src/specs/prop_ladder_a.md
+
+ladder_h = 1.6
+ladder_w = 0.55
+
+prop_ladder_a_mesh = shade(box(0.07, 0.07, ladder_h, z0=0, at=[(-ladder_w / 2, 0, 0), (ladder_w / 2, 0, 0)]) | add([box(ladder_w, 0.06, 0.06, z0=0.2 + 0.32 * i) for i in range(5)]), pal_timber_honey(), 0.2)

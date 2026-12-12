@@ -1,0 +1,8 @@
+# env_shore_a: a low run of shore blocks for an island's rim. Spec: art_src/specs/env_shore_a.md
+# Length and seed describe it (art_src/lib/island.sculta, "Rock").
+
+shore_len = 6.0
+shore_seed = 11
+
+env_shore_a_mesh = env_shore(shore_len, shore_seed)
+env_shore_a_colonly = box(shore_len, 1.8, 1.6, z0=0)

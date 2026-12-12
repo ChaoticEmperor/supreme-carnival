@@ -1434,6 +1434,34 @@ catalogue.
 
 ---
 
+## 12 December 2026: the island study (build 38)
+
+The owner sent the island reference again and asked: "Recreate this piece by piece model by
+model in this style".
+
+- **Nineteen new models**, all from parameter scripts and the new shared file
+  `art_src/lib/island.sculta`: `bld_stilt_house_a`, `bld_stilt_hut_a`, `bld_hut_flat_a`,
+  `prop_water_tower_a`, `env_palm_a`, `env_palm_b`, `env_crag_a`, `env_shore_a`,
+  `env_shore_b`, `prop_deck_a`, `prop_steps_a`, `prop_awning_a`, `prop_umbrella_a`,
+  `prop_pergola_a`, `prop_buoy_a`, `prop_barrel_a`, `prop_pot_a`, `env_fern_a`,
+  `prop_ladder_a`. All pass the validator.
+- **Twelve palette colours** under "Island study". `asset_lib.sculta` gained `sind`, `cosd`
+  and `atan2d`, because Sculta's own work in radians while `rot()` takes degrees.
+- **Scene** `game/scenes/island_study.tscn` (`island_study.gd`), seen from a corner with a
+  camera without perspective, as the picture is. Opened with the new ISLAND STUDY debug
+  button. The parts it shares with the style target moved to `style_stage.gd`.
+- **Measured against the reference** (laid over it at 600 x 600): average difference 22
+  percent per colour channel; 34 percent of pixels differ strongly. Cost: 48 draw calls,
+  about 25,600 triangles.
+- **What agrees:** the layout, every kind of object, the terracotta, grey, brown, turquoise
+  and palm-green families, warm light from the right.
+- **What does not:** our shadows are harder and darker; walls, decks and rocks have no
+  plank or stone detail; the rocks are slabs, not many small stones; the palms' fronds are
+  straight blades; the sea has no reflection or gradient; the reference has roughly three
+  times as many small objects; the reference's camera looks less steeply.
+- Stopped after three rounds of revision, as the asset rule says.
+- Not done: no phone test; the Mobile renderer was not run.
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

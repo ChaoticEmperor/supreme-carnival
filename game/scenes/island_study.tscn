@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/island_study.gd" id="1"]
+
+[node name="IslandStudy" type="Node3D"]
+script = ExtResource("1")

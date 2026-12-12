@@ -1,0 +1,9 @@
+# prop_umbrella_a: a sun umbrella over a round table with two stools. Spec: art_src/specs/prop_umbrella_a.md
+
+umbrella_h = 2.3
+umbrella_r = 1.25
+
+prop_umbrella_a_mesh = paint(cone(umbrella_r, 0.08, 0.5, segs=8) | align_z0(umbrella_h - 0.5) | flat(), pal_terracotta())
+prop_umbrella_a_mesh_table = ground_fade(shade(cyl(0.05, umbrella_h - 0.3, segs=5) | align_z0(0) | add(cyl(0.6, 0.08, segs=8) | align_z0(0.7))
+  | add(cyl(0.2, 0.45, segs=6) | align_z0(0) | move(0.95, 0.1, 0)) | add(cyl(0.2, 0.45, segs=6) | align_z0(0) | move(-0.6, 0.75, 0)) | flat(), pal_timber_honey(), 0.25))
+prop_umbrella_a_colonly = box(1.2, 1.2, 1.0, z0=0)

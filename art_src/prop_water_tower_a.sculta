@@ -1,0 +1,17 @@
+# prop_water_tower_a: a water tank on a timber frame with a mast. Spec: art_src/specs/prop_water_tower_a.md
+
+tower_leg = 3.2        # height of the frame
+tower_foot = 0.95      # half the frame's width at the ground
+tower_head = 0.65      # half its width under the tank
+tower_tank_r = 0.85
+tower_tank_h = 1.3
+
+def tower_leg_at(sx, sy) = box(0.14, 0.14, tower_leg + 0.1) | rot(sy * 5.4, -sx * 5.4, 0) | move(sx * (tower_foot + tower_head) / 2, sy * (tower_foot + tower_head) / 2, tower_leg / 2)
+def tower_ring(z, half) = box(2 * half + 0.1, 0.09, 0.09, z0=z, at=[(0, -half, 0), (0, half, 0)]) | add(box(0.09, 2 * half + 0.1, 0.09, z0=z, at=[(-half, 0, 0), (half, 0, 0)]))
+prop_water_tower_a_mesh = ground_fade(shade(tower_leg_at(1, 1) | add(tower_leg_at(-1, 1)) | add(tower_leg_at(1, -1)) | add(tower_leg_at(-1, -1))
+  | add(tower_ring(1.0, tower_foot - 0.09)) | add(tower_ring(2.2, tower_foot - 0.2))
+  | add(box(2 * tower_head + 0.5, 2 * tower_head + 0.5, 0.12, z0=tower_leg)), pal_deck_dark(), 0.25))
+prop_water_tower_a_mesh_tank = shade(cyl(tower_tank_r, tower_tank_h, segs=8) | align_z0(tower_leg + 0.1) | flat(), pal_timber_cedar(), 0.3)
+prop_water_tower_a_mesh_cap = paint(cone(tower_tank_r + 0.12, 0.1, 0.5, segs=8) | align_z0(tower_leg + tower_tank_h + 0.08)
+  | add(box(0.07, 0.07, 1.6, z0=tower_leg + tower_tank_h + 0.4)) | add(box(0.7, 0.05, 0.05, z0=tower_leg + tower_tank_h + 1.5)) | flat(), pal_plank_grey_dark())
+prop_water_tower_a_colonly = box(2 * tower_foot, 2 * tower_foot, tower_leg, z0=0)

@@ -1,0 +1,20 @@
+# bld_stilt_hut_a: a small timber hut on stilts with a plank roof. Spec: art_src/specs/bld_stilt_hut_a.md
+# The numbers below describe it; the shapes come from art_src/lib/island.sculta.
+
+hut_len = 3.4
+hut_dep = 2.8
+hut_stilt = 0.9
+hut_wall = 1.9
+hut_rise = 0.9
+hut_over = 0.45
+hut_rows = 4
+hut_top = hut_stilt + hut_wall
+
+bld_stilt_hut_a_mesh = shade(isl_walls(hut_len, hut_dep, hut_stilt, hut_wall, hut_rise), pal_timber_cedar(), 0.2)
+bld_stilt_hut_a_mesh_stilts = ground_fade(shade(isl_stilts(hut_len, hut_dep, hut_stilt, 0.3), pal_deck_dark(), 0.3))
+bld_stilt_hut_a_mesh_roof = paint(isl_roof_rows(0, hut_rows, hut_len + 2 * hut_over, hut_dep / 2 + hut_over, hut_rise * (hut_dep / 2 + hut_over) / (hut_dep / 2), hut_top - hut_rise * hut_over / (hut_dep / 2), 0.12), pal_deck_brown())
+bld_stilt_hut_a_mesh_roof_b = paint(isl_roof_rows(1, hut_rows, hut_len + 2 * hut_over, hut_dep / 2 + hut_over, hut_rise * (hut_dep / 2 + hut_over) / (hut_dep / 2), hut_top - hut_rise * hut_over / (hut_dep / 2), 0.12) | add(box(hut_len + 2 * hut_over + 0.1, 0.26, 0.14, z0=hut_top + hut_rise + 0.02)), pal_deck_dark())
+bld_stilt_hut_a_mesh_door = paint(box(0.8, 0.1, 1.6, z0=hut_stilt, at=(0.8, -hut_dep / 2, 0)), pal_deck_dark())
+bld_stilt_hut_a_mesh_panes = paint(isl_pane(-0.7, -hut_dep / 2, hut_stilt + 0.8, 0.8, 0.6) | add(isl_pane_end(-hut_len / 2, 0, hut_stilt + 0.8, 0.8, 0.6)), pal_window())
+bld_stilt_hut_a_mesh_frames = paint(isl_shutters(-0.7, -hut_dep / 2, hut_stilt + 0.8, 0.8, 0.6) | add(isl_shutters_end(-hut_len / 2, 0, hut_stilt + 0.8, 0.8, 0.6)), pal_timber_honey())
+bld_stilt_hut_a_colonly = box(hut_len, hut_dep, hut_top, z0=0)

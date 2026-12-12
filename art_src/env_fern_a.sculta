@@ -1,0 +1,6 @@
+# env_fern_a: a low plant of five long leaves. Spec: art_src/specs/env_fern_a.md
+
+fern_leaf = 0.8
+
+env_fern_a_mesh_leaves = shade([box(fern_leaf, 0.24, 0.04) | move(fern_leaf / 2 + 0.3, 0, 0) | rot(0, -32 + 10 * jitter(6, i), 0) | rot(0, 0, i * 72 + 6 * jitter(6, i + 5)) for i in range(5)] | align_z0(0) | flat(), pal_palm_leaf_deep(), 0.35)
+env_fern_a_mesh = paint(cone(0.2, 0.1, 0.14, segs=5) | align_z0(0) | flat(), pal_palm_leaf_deep())

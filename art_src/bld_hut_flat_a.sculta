@@ -1,0 +1,17 @@
+# bld_hut_flat_a: a two-storey lookout hut with a flat roof and a rail. Spec: art_src/specs/bld_hut_flat_a.md
+# A wide lower room, a narrower upper room, a railed roof. The door is on the front (-Y).
+
+look_w = 2.8           # the lower room, square
+look_low = 2.2
+look_up_w = 2.2        # the upper room, square
+look_up = 1.8
+look_top = look_low + look_up
+
+bld_hut_flat_a_mesh = ground_fade(shade(box(look_w, look_w, look_low, z0=0) | add(box(look_up_w, look_up_w, look_up, z0=look_low - 0.01)), pal_plank_grey(), 0.2))
+bld_hut_flat_a_mesh_slabs = paint(box(look_w + 0.3, look_w + 0.3, 0.14, z0=look_low - 0.02) | add(box(look_up_w + 0.4, look_up_w + 0.4, 0.14, z0=look_top)), pal_plank_grey_dark())
+bld_hut_flat_a_mesh_rail = paint(box(0.1, 0.1, 0.6, z0=look_top + 0.1, at=[(-1.2, -1.2, 0), (1.2, -1.2, 0), (-1.2, 1.2, 0), (1.2, 1.2, 0)])
+  | add(box(2.5, 0.08, 0.08, z0=look_top + 0.62, at=[(0, -1.2, 0), (0, 1.2, 0)]))
+  | add(box(0.08, 2.5, 0.08, z0=look_top + 0.62, at=[(-1.2, 0, 0), (1.2, 0, 0)])), pal_cliff_top())
+bld_hut_flat_a_mesh_panes = paint(isl_pane(0.5, -look_w / 2, 1.0, 0.8, 0.7) | add(isl_pane(0, -look_up_w / 2, look_low + 0.7, 0.9, 0.6)) | add(isl_pane_end(look_up_w / 2, 0, look_low + 0.7, 0.9, 0.6)), pal_window())
+bld_hut_flat_a_mesh_door = paint(box(0.8, 0.1, 1.7, z0=0, at=(-0.7, -look_w / 2, 0)), pal_deck_dark())
+bld_hut_flat_a_colonly = box(look_w, look_w, look_top, z0=0)

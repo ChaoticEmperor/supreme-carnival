@@ -59,6 +59,11 @@ count="$(wc -l < "$DATA" | tr -d ' ')"
 <img class="sheet" src="style_target_1.7.png" alt="The style target from further back" loading="lazy">
 <img class="sheet" src="style_target_1.0.png" alt="The style target from the game camera" loading="lazy">'
 	fi
+	if [ -f art_out/island_study.png ]; then
+		trials="$trials"'<h2>Island study (docs/STYLE_BIBLE.md)</h2>
+<p class="note">A small island put together model by model after one of the owner&#39;s reference pictures, to measure how close the untextured low-poly pipeline comes to it. A study, not part of the game.</p>
+<img class="sheet" src="island_study.png" alt="The island study" loading="lazy">'
+	fi
 	if [ -f art_out/compare_look_wide.png ]; then
 		trials="$trials"'<h2>Trial of the look: stylized house and pine</h2>
 <p class="note">Upper row: the models as they are in the game. Lower row: the trial versions (names ending in _s), which are not used in the game. Both rows are seen from the game camera&#39;s angle, on grass, in the game&#39;s daylight.</p>

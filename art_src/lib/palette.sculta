@@ -87,3 +87,17 @@ def pal_pine_deep() = (0.18, 0.31, 0.25)
 def pal_autumn_orange() = (0.91, 0.46, 0.15)
 def pal_autumn_red() = (0.80, 0.24, 0.16)
 
+
+# ---- Island study (docs/STYLE_BIBLE.md, "The island study") ----
+def pal_plank_grey() = (0.52, 0.54, 0.55)
+def pal_plank_grey_dark() = (0.37, 0.39, 0.42)
+def pal_terracotta_deep() = (0.74, 0.33, 0.18)
+def pal_deck_brown() = (0.56, 0.38, 0.27)
+def pal_deck_dark() = (0.40, 0.27, 0.20)
+def pal_palm_leaf() = (0.56, 0.69, 0.22)
+def pal_palm_leaf_deep() = (0.33, 0.50, 0.21)
+def pal_palm_trunk() = (0.60, 0.47, 0.33)
+def pal_sand_pale() = (0.93, 0.89, 0.78)
+def pal_sea_grey() = (0.33, 0.42, 0.43)
+def pal_rock_warm() = (0.47, 0.47, 0.47)
+def pal_rock_warm_top() = (0.61, 0.60, 0.57)

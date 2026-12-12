@@ -1,0 +1,12 @@
+# prop_awning_a: a plank awning on two posts, to stand against a wall. Spec: art_src/specs/prop_awning_a.md
+# The wall is on the +Y side; the planks slope down towards -Y.
+
+awn_len = 2.8
+awn_dep = 1.5
+
+prop_awning_a_mesh_planks = shade([box(0.52, awn_dep, 0.07) | rot(18, 0, 0) | move(-awn_len / 2 + 0.3 + 0.55 * i, 0, 2.0) for i in range(5)], pal_deck_brown(), 0.2)
+prop_awning_a_mesh = ground_fade(paint(box(0.12, 0.12, 1.8, z0=0, at=[(-awn_len / 2 + 0.15, -awn_dep / 2 + 0.1, 0), (awn_len / 2 - 0.15, -awn_dep / 2 + 0.1, 0)])
+  | add(box(awn_len, 0.1, 0.1, z0=1.72, at=(0, -awn_dep / 2 + 0.1, 0)))
+  | add(box(awn_len, 0.1, 0.1, z0=2.1, at=(0, awn_dep / 2 - 0.08, 0)))
+  | add(box(0.1, awn_dep, 0.1) | rot(18, 0, 0) | move(-awn_len / 2 + 0.15, 0, 1.94))
+  | add(box(0.1, awn_dep, 0.1) | rot(18, 0, 0) | move(awn_len / 2 - 0.15, 0, 1.94)), pal_deck_dark()))

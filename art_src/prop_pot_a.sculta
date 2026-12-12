@@ -1,0 +1,7 @@
+# prop_pot_a: a clay pot with a leafy plant. Spec: art_src/specs/prop_pot_a.md
+
+pot_r = 0.3
+pot_h = 0.45
+
+prop_pot_a_mesh = ground_fade(paint(cone(pot_r * 0.65, pot_r, pot_h, segs=6) | align_z0(0) | flat(), pal_terracotta_deep()))
+prop_pot_a_mesh_plant = shade([box(0.6, 0.2, 0.04) | move(0.54, 0, 0) | rot(0, -50 + 12 * jitter(3, i), 0) | rot(0, 0, i * 90 + 8 * jitter(3, i + 5)) | move(0, 0, pot_h - 0.05) for i in range(4)] | flat(), pal_palm_leaf(), 0.35)

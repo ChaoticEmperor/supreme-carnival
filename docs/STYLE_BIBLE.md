@@ -71,3 +71,34 @@ textures to reproduce as shown. What carries over to an untextured phone game is
 choices: palette, trim contrast, warm light with cool shadows, proportions and density of
 props. What does not carry over is bounced light, soft crevice shading everywhere, and
 painted surface detail.
+
+## 5. The island study
+
+On 12 December 2026 the owner asked for one reference picture (a small tropical island seen
+from a corner, kept on this machine as `docs/style_refs/ref_island.jpg`, not in Git) to be
+recreated piece by piece. The result is `game/scenes/island_study.tscn`, opened with the
+ISLAND STUDY debug button. It is a study of the look, not part of the game.
+
+| What | How it is built |
+| --- | --- |
+| Big house on stilts, tiled roof | `bld_stilt_house_a`: roof rows in two terracotta tones, each row lying a little flatter than the roof so its edge stands proud |
+| Brown hut on stilts | `bld_stilt_hut_a`: the same macros with plank colours |
+| Two-storey lookout with a railed roof | `bld_hut_flat_a`, with `prop_awning_a` beside it |
+| Water tower | `prop_water_tower_a` |
+| Palms | `env_palm_a`, `env_palm_b`: height, bend, number of fronds and a seed |
+| Tall rock and the island's rim | `env_crag_a`, `env_shore_a`, `env_shore_b`: length and seed |
+| Decking, dock, steps, ladder | `prop_deck_a`, `prop_dock_a`, `prop_steps_a`, `prop_ladder_a` |
+| Small things | `prop_umbrella_a`, `prop_pergola_a`, `prop_buoy_a`, `prop_barrel_a`, `prop_pot_a`, `env_fern_a`, `prop_crate_a` |
+
+The shared shapes are in `art_src/lib/island.sculta`; the scene's light, flats and batches
+come from `game/scripts/maps/style_stage.gd`, which the style target uses too.
+
+**Cost** (Compatibility renderer, 600 x 600): 48 draw calls, about 25,600 triangles, 57 objects.
+
+**How close it is.** The render was laid over the reference at the same size. The average
+difference per colour channel is 22 percent of the full range, and 34 percent of pixels
+differ strongly. It is not a match and cannot become one with this pipeline: the layout,
+the kinds of thing and the colour families agree; the reference's soft bounced light,
+painted plank and stone detail, sea reflections and the sheer number of small objects do
+not. What the study shows the pipeline still lacks is listed in the development log entry
+for build 38.

@@ -1,0 +1,8 @@
+# prop_steps_a: four plank steps up to a floor 1.1 metres high. Spec: art_src/specs/prop_steps_a.md
+# They climb towards +Y; the top step meets the floor.
+
+steps_h = 1.1
+steps_n = 4
+steps_w = 1.0
+
+prop_steps_a_mesh = ground_fade(shade(isl_steps(0, 0.45, steps_h, steps_n, steps_w), pal_deck_brown(), 0.25))

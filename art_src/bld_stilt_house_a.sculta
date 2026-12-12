@@ -1,0 +1,21 @@
+# bld_stilt_house_a: the big house on stilts with a tiled roof. Spec: art_src/specs/bld_stilt_house_a.md
+# The numbers below describe it; the shapes come from art_src/lib/island.sculta.
+
+house_len = 4.6
+house_dep = 4.0
+house_stilt = 1.1      # height of the floor above the ground
+house_wall = 2.3
+house_rise = 1.5
+house_over = 0.5       # how far the roof sticks out past the walls
+house_rows = 6         # rows of tiles on each slope
+house_top = house_stilt + house_wall
+
+bld_stilt_house_a_mesh = shade(isl_walls(house_len, house_dep, house_stilt, house_wall, house_rise), pal_plank_grey(), 0.18)
+bld_stilt_house_a_mesh_stilts = ground_fade(shade(isl_stilts(house_len, house_dep, house_stilt, 0.4), pal_deck_dark(), 0.3))
+bld_stilt_house_a_mesh_roof = paint(isl_roof_rows(0, house_rows, house_len + 2 * house_over, house_dep / 2 + house_over, house_rise * (house_dep / 2 + house_over) / (house_dep / 2), house_top - house_rise * house_over / (house_dep / 2), 0.14), pal_terracotta())
+bld_stilt_house_a_mesh_roof_b = paint(isl_roof_rows(1, house_rows, house_len + 2 * house_over, house_dep / 2 + house_over, house_rise * (house_dep / 2 + house_over) / (house_dep / 2), house_top - house_rise * house_over / (house_dep / 2), 0.14) | add(box(house_len + 2 * house_over + 0.1, 0.3, 0.16, z0=house_top + house_rise + 0.02)), pal_terracotta_deep())
+bld_stilt_house_a_mesh_corners = paint(box(0.18, 0.18, house_wall, z0=house_stilt, at=[(-house_len / 2, -house_dep / 2, 0), (house_len / 2, -house_dep / 2, 0), (-house_len / 2, house_dep / 2, 0), (house_len / 2, house_dep / 2, 0)]), pal_plank_grey_dark())
+bld_stilt_house_a_mesh_door = paint(box(0.9, 0.1, 1.8, z0=house_stilt, at=(-1.0, -house_dep / 2, 0)), pal_deck_brown())
+bld_stilt_house_a_mesh_panes = paint(isl_pane(0.9, -house_dep / 2, house_stilt + 0.9, 0.9, 0.8) | add(isl_pane_end(house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)) | add(isl_pane_end(-house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)), pal_window())
+bld_stilt_house_a_mesh_shutters = paint(isl_shutters(0.9, -house_dep / 2, house_stilt + 0.9, 0.9, 0.8) | add(isl_shutters_end(house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)) | add(isl_shutters_end(-house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)), pal_barn_red())
+bld_stilt_house_a_colonly = box(house_len, house_dep, house_top, z0=0)

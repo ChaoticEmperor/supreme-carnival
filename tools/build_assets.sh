@@ -247,6 +247,13 @@ if command -v xvfb-run >/dev/null 2>&1 && . tools/godot_env.sh 2>/dev/null; then
           || echo "  NOTE  the style target could not be drawn." >&2
     done
   fi
+  # The island study (docs/STYLE_BIBLE.md), square, as its reference picture is.
+  if [ -f game/scenes/island_study.tscn ]; then
+    xvfb-run -a -s "-screen 0 900x900x24" "$GODOT" --path game --rendering-driver opengl3 \
+        --resolution 900x900 -s "$PWD/tools/render_scene.gd" -- res://scenes/island_study.tscn \
+        "$PWD/art_out/island_study.png" 2>&1 | grep "scene picture" \
+        || echo "  NOTE  the island study could not be drawn." >&2
+  fi
   # The line-up of modular characters put together from the part kit.
   if [ -f game/assets/models/chr_kit_base.glb ]; then
     xvfb-run -a -s "-screen 0 1600x900x24" "$GODOT" --path game --rendering-driver opengl3 \

@@ -1,0 +1,9 @@
+# env_crag_a: a tall outcrop of stacked stone blocks. Spec: art_src/specs/env_crag_a.md
+# Length, depth and seed describe it (art_src/lib/island.sculta, "Rock").
+
+crag_len = 6.0
+crag_dep = 3.2
+crag_seed = 4
+
+env_crag_a_mesh = env_crag(crag_len, crag_dep, crag_seed)
+env_crag_a_colonly = box(crag_len, crag_dep, 3.0, z0=0)

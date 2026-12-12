@@ -22,6 +22,20 @@ func test_the_scene_holds_what_the_style_bible_asks_for() -> void:
 	assert_gt(sun.light_color.r, sun.light_color.b, "the sun is warm")
 
 
+func test_the_island_study_is_put_together_from_batched_models() -> void:
+	var scene: Node3D = (load("res://scenes/island_study.tscn") as PackedScene).instantiate() as Node3D
+	add_child_autofree(scene)
+	var batches: Dictionary = scene.get("batches")
+	for model: String in ["bld_stilt_house_a", "bld_stilt_hut_a", "bld_hut_flat_a", "prop_water_tower_a", "env_crag_a", "prop_umbrella_a", "prop_pergola_a", "prop_buoy_a"]:
+		assert_eq((batches[model] as PropBatch).count, 1, "one %s" % model)
+	assert_gte((batches["env_palm_a"] as PropBatch).count + (batches["env_palm_b"] as PropBatch).count, 6, "palms")
+	assert_gte((batches["env_shore_a"] as PropBatch).count + (batches["env_shore_b"] as PropBatch).count, 8, "a rim of shore rocks")
+	var camera: Camera3D = scene.get_node("Camera") as Camera3D
+	assert_eq(camera.projection, Camera3D.PROJECTION_ORTHOGONAL, "seen without perspective, as the picture is")
+	assert_not_null(scene.get_node_or_null("Lagoon"))
+	assert_not_null(scene.get_node_or_null("Island"))
+
+
 func test_water_knows_how_far_each_corner_is_from_the_shore() -> void:
 	var island: PackedVector2Array = PackedVector2Array([Vector2(-5, -5), Vector2(5, -5), Vector2(5, 5), Vector2(-5, 5)])
 	assert_eq(WaterPlane.distance_to_shore(Vector2.ZERO, island), 0.0, "inside the land")
