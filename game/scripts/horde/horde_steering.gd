@@ -51,6 +51,7 @@ static func move(horde: HordeManager, index: int, goal: Vector3, delta: float) -
 		here.z += step.z
 	horde.positions[index] = here
 	horde.attack_left[index] = maxf(horde.attack_left[index] - delta, 0.0)
+	horde.since_hit[index] += delta
 	var before: float = horde.since_attack[index]
 	horde.since_attack[index] = before + delta
 	var gap: float = here.distance_to(Vector3(goal.x, 0.0, goal.z))

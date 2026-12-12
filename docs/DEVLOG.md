@@ -1202,6 +1202,44 @@ wrong. Then SOAK TEST and report FPS.
 
 ---
 
+## 12 December 2026: The axe in the hand, zombies flinch and fall, three kinds of house (build 32)
+
+The owner: "Proceed with the axe, zombie animations and house variants".
+
+- **Axe.** New model `wpn_axe_a` (handle and steel head, 1.25 m). `PlayerView` puts it on
+  the `right_hand` bone (`ModularCharacter.carry`); the swing clip now also turns the hand,
+  so the axe tips forward as it sweeps. The grey box axe (`axe_visual.gd`) is deleted. The
+  validator learnt `origin: grip` for carried things.
+- **Zombies.** Two new clips, `zombie_hit` (0.3 s flinch) and `zombie_death` (0.8 s fall
+  backwards). `HordeManager` records when each zombie was last hurt and when it was killed;
+  `HordeView` (so both the box and the modular horde) plays the flinch, and keeps showing a
+  killed zombie while it falls. A fallen zombie's place in the pool is not given away for
+  1.2 s if another is free. Sunrise still removes zombies at once.
+- **Houses.** `bld_house_small_b` (cream, low rust roof, blue door) and `bld_house_long_a`
+  (blue-grey, 8 m, three front windows), both from the kit and valid. The street is four
+  red, three cream and three long houses.
+
+**Checked:** asset build passes (22 models valid). `tools/run_tests.sh` passes, 183 tests
+(2 new). A picture of the woodcutter with the axe standing, running and swinging, drawn by
+Godot. One web-build screenshot at the crossroads: three kinds of house, the axe carried, no
+page errors.
+
+**Not checked:** the flinch and the fall were not seen on a screen by the agent, only
+tested. From the game camera the axe head is seen edge-on and is thin. The frame rate on the
+phone. `horde_manager.gd` (190 lines) and `horde_view.gd` (168) are over the 150 the rules
+ask for and want splitting.
+
+**Owner's test steps:** reload until `build 32`.
+
+1. Look at the street: red, cream and long blue houses.
+2. Swing the axe; it should be in the woodcutter's right hand and sweep with the swing.
+3. Hit a zombie once: it should flinch. Kill one: it should fall backwards and lie a moment.
+4. SOAK TEST, and report FPS.
+
+**Suggested commit message:** `Axe in the hand, zombie hit and death, two more houses`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

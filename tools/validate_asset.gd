@@ -113,13 +113,17 @@ func _check_spec(name: String, spec: String, triangles: int, low: Vector3, high:
 		var want: Vector3 = Vector3(wanted[0].to_float(), wanted[1].to_float(), wanted[2].to_float())
 		if maxf(maxf(absf(size.x - want.x), absf(size.y - want.y)), absf(size.z - want.z)) > tolerance:
 			_fail(name, "size is %.2f x %.2f x %.2f metres, but the spec says %.2f x %.2f x %.2f" % [size.x, size.y, size.z, want.x, want.y, want.z])
-	# Where the origin must be: "base" (bottom centre, the default) or "corner".
+	# Where the origin must be: "base" (bottom centre, the default), "corner", or "grip"
+	# (a carried thing: the origin is where it is held, at its lowest point).
 	var origin: String = spec_value(spec, "origin")
 	if absf(low.z) > tolerance:
 		_fail(name, "the model does not stand on the ground: its lowest point is at %.2f metres" % low.z)
 	if origin == "corner":
 		if absf(low.x) > tolerance or absf(low.y) > tolerance:
 			_fail(name, "the origin must be the bottom-left corner, but the model starts at (%.2f, %.2f)" % [low.x, low.y])
+	elif origin == "grip":
+		if low.x > tolerance or high.x < -tolerance or low.y > tolerance or high.y < -tolerance:
+			_fail(name, "the origin must be inside the thing that is held, but the model spans x %.2f to %.2f and y %.2f to %.2f" % [low.x, high.x, low.y, high.y])
 	elif absf(low.x + high.x) > tolerance * 2.0 or absf(low.y + high.y) > tolerance * 2.0:
 		_fail(name, "the origin must be the bottom centre, but the model's centre is at (%.2f, %.2f)" % [(low.x + high.x) / 2.0, (low.y + high.y) / 2.0])
 

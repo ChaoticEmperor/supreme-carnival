@@ -32,6 +32,8 @@ func test_the_pool_holds_sixty_and_no_more() -> void:
 
 
 func test_a_dead_zombie_gives_its_place_back() -> void:
+	# With no time kept for falling, the place is free at once.
+	_horde.corpse_time = -1.0
 	var first: int = _horde.spawn(Vector3(10.0, 0.0, 0.0))
 	watch_signals(_horde)
 	assert_false(_horde.damage(first, 10.0), "hurt, not dead")
@@ -193,3 +195,25 @@ func test_stepping_away_during_the_wind_up_makes_the_blow_miss() -> void:
 	_player.global_position = Vector3(-4.0, 0.0, 0.0)
 	await wait_seconds(_horde.attack_windup + 0.1)
 	assert_eq(_player.health.health, _player.max_health, "the player got out in time")
+
+
+func test_a_hurt_zombie_flinches_and_a_killed_one_is_seen_falling() -> void:
+	var view: HordeView = HordeView.new()
+	add_child_autofree(view)
+	view.setup(_horde)
+	_player.health.invulnerable = true
+	var index: int = _horde.spawn(Vector3(6.0, 0.0, 0.0))
+	await wait_physics_frames(3)
+	var arm: int = view.rig.bones.find("left_upper_arm")
+	var walking: Transform3D = view.frame_for(index, 0.0)[arm]
+	_horde.damage(index, 5.0)
+	assert_almost_eq(_horde.since_hit[index], 0.0, 0.001)
+	assert_false(walking.is_equal_approx(view.frame_for(index, 0.0)[arm]), "the flinch is another pose")
+	_horde.damage(index, 1000.0)
+	assert_almost_eq(_horde.died_time[index], _horde.clock, 0.001)
+	assert_eq(_horde.spawn(Vector3(9.0, 0.0, 0.0)) == index, false, "its place is not given away while it falls")
+	await wait_physics_frames(3)
+	assert_gt(view.batches[0].get_instance_transform(index).basis.get_scale().x + 1.0, 0.5)
+	await wait_seconds(_horde.corpse_time + 0.2)
+	_horde.kill_all()
+	assert_eq(_horde.spawn(Vector3(9.0, 0.0, 0.0)), index, "afterwards the place is free again")

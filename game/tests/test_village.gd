@@ -61,7 +61,11 @@ func test_the_scene_builds_the_world_player_camera_and_controls() -> void:
 	var world: VillageWorld = village.get("world") as VillageWorld
 	assert_not_null(world.get_node_or_null("Ground"), "there is ground")
 	assert_not_null(village.get_node_or_null("WallNorth"), "there are walls at the edge")
-	assert_eq(world.batches["bld_house_small_a"].count, 10)
+	var houses: int = 0
+	for kind: String in ["bld_house_small_a", "bld_house_small_b", "bld_house_long_a"]:
+		assert_gte(world.batches[kind].count, 3, "at least three of each kind of house")
+		houses += world.batches[kind].count
+	assert_eq(houses, 10)
 	assert_gt(world.batches["env_tree_pine_b"].count, 100, "a forest edge")
 	assert_gt(world.batches["env_grass_tuft_a"].count, 300)
 	assert_lt(world.get_child_count(), 30, "a few batches, not a node per tree")

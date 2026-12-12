@@ -4,4 +4,4 @@ extends RefCounted
 ## version a browser or phone is really running (browsers keep old copies).
 ## The agent raises it with every finished task (see CLAUDE.md).
 
-const LABEL: String = "build 31"
+const LABEL: String = "build 32"

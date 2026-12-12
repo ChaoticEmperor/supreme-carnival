@@ -164,7 +164,7 @@ func test_without_the_pistol_the_fire_input_swings_the_axe() -> void:
 	Input.action_release("fire")
 	assert_eq(deaths.size(), 1, "one axe blow kills an ordinary zombie")
 	assert_eq(_player.combat.pistol.magazine.rounds, _player.combat.pistol.magazine_size, "no shot was fired")
-	assert_true(_player.axe.is_swinging(), "the axe is seen swinging")
+	assert_eq(_player.view.current, "axe", "the axe is seen swinging")
 
 
 func test_an_axe_press_during_the_recovery_is_not_lost() -> void:

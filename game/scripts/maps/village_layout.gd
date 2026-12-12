@@ -11,6 +11,12 @@ const HOUSES: Array[Vector3] = [
 	Vector3(8.0, -11.0, 0.0), Vector3(20.0, -10.0, 0.0), Vector3(32.0, -11.0, 0.0),
 	Vector3(-25.0, 10.0, 180.0), Vector3(-11.0, 11.0, 180.0), Vector3(14.0, 10.0, 180.0), Vector3(27.0, 11.0, 180.0),
 ]
+## Which house model stands at each of those places.
+const HOUSE_KINDS: PackedStringArray = [
+	"bld_house_small_a", "bld_house_small_b", "bld_house_long_a",
+	"bld_house_small_a", "bld_house_small_b", "bld_house_small_a",
+	"bld_house_long_a", "bld_house_small_a", "bld_house_small_b", "bld_house_long_a",
+]
 ## Half the width of the road (along X) and of the lane that crosses it (along Z).
 const ROAD_HALF: float = 2.2
 const ROAD_LENGTH: float = 41.0
@@ -33,10 +39,12 @@ static func place(x: float, z: float, turn_degrees: float, scale: float = 1.0) -
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(turn_degrees)).scaled(Vector3.ONE * scale), Vector3(x, 0.0, z))
 
 
-func houses() -> Array[Transform3D]:
+## Where the houses of one kind (a model name from HOUSE_KINDS) stand.
+func houses(kind: String) -> Array[Transform3D]:
 	var places: Array[Transform3D] = []
-	for house: Vector3 in HOUSES:
-		places.append(place(house.x, house.y, house.z))
+	for index: int in HOUSES.size():
+		if HOUSE_KINDS[index] == kind:
+			places.append(place(HOUSES[index].x, HOUSES[index].y, HOUSES[index].z))
 	return places
 
 

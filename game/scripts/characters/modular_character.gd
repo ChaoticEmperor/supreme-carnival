@@ -42,6 +42,11 @@ func hold(clip: String, time: float) -> void:
 	player.pause()
 
 
+## Puts something in the character's hand (or on any bone): it then moves with that bone.
+func carry(bone: String, item: Node3D) -> void:
+	_holders[bone].add_child(item)
+
+
 ## The parts hanging from a bone: the body part first, then any pieces.
 func parts_on(bone: String) -> Array[Node]:
 	return _holders[bone].get_children()

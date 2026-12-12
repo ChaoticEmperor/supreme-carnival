@@ -20,17 +20,7 @@ var _wears: Array[PackedByteArray] = []
 func setup(the_horde: HordeManager) -> void:
 	horde = the_horde
 	var kit: CharacterKit = CharacterKit.shared()
-	var shamble: PoseClip = PoseClip.load_file(SHAMBLE_TABLE)
-	var attack: PoseClip = PoseClip.load_file(ATTACK_TABLE)
-	for frame: int in shamble_frames:
-		_shamble.append(kit.pose(shamble, shamble.length * float(frame) / float(shamble_frames)))
-	for frame: int in attack_frames:
-		_attack.append(kit.pose(attack, attack.length * float(frame) / float(maxi(attack_frames - 1, 1))))
-	_shamble_length = shamble.length
-	_attack_length = attack.length
-	_was_alive.resize(horde.pool_size)
-	_yaw.resize(horde.pool_size)
-	_cycle.resize(horde.pool_size)
+	_load_clips()
 	var names: PackedStringArray = CharacterGenerator.archetypes()
 	for index: int in horde.pool_size:
 		looks.append(CharacterGenerator.generate(names[index % names.size()], first_seed + index, true))
@@ -41,6 +31,16 @@ func setup(the_horde: HordeManager) -> void:
 	candidates.append_array(kit.pieces())
 	for part: String in candidates:
 		_add_batch(kit, part, bones.find(CharacterKit.bone_of(part)), not part.contains(CharacterKit.PIECE_MARK))
+
+
+func frames_of(clip: PoseClip, count: int) -> Array[Array]:
+	var kit: CharacterKit = CharacterKit.shared()
+	var frames: Array[Array] = []
+	# A looping clip's last frame stops one step before the end, which equals the start.
+	var steps: int = count if clip.loop else maxi(count - 1, 1)
+	for frame: int in count:
+		frames.append(kit.pose(clip, clip.length * float(frame) / float(steps)))
+	return frames
 
 
 ## The colour zombie `index` has on the part `part`.

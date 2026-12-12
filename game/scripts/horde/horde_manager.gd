@@ -32,6 +32,8 @@ const GROUP: StringName = &"horde"
 @export_range(0.2, 4.0, 0.1, "suffix:m") var separation_radius: float = 1.0
 @export_range(0.0, 20.0, 0.1) var separation_strength: float = 3.0
 @export_range(0.5, 30.0, 0.5) var push_fade: float = 8.0
+## A killed zombie's place in the pool is not given away for this long, if others are free.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var corpse_time: float = 1.2
 ## Seconds between two rebuilds of the flow field.
 @export_range(0.05, 2.0, 0.05, "suffix:s") var field_interval: float = 0.35
 ## Cells of the field worked out per physics step during a rebuild.
@@ -48,6 +50,12 @@ var _speed: PackedFloat32Array
 var attack_left: PackedFloat32Array
 ## Seconds since each zombie began its last attack (large if it never did). The view plays the attack from it.
 var since_attack: PackedFloat32Array
+## Seconds since each zombie was last hurt and lived (large if never). The view plays the flinch from it.
+var since_hit: PackedFloat32Array
+## When each zombie was killed, on `clock`. The view shows it falling for a moment after.
+var died_time: PackedFloat32Array
+## Seconds of physics time since the horde was set up.
+var clock: float = 0.0
 var wanted: PackedVector3Array
 var push: PackedVector3Array
 var _hash: SpatialHash = SpatialHash.new(2.0)
@@ -77,6 +85,9 @@ func setup(world_size: float, obstacles: Array[AABB], the_target: Node3D) -> voi
 	_speed.resize(pool_size)
 	attack_left.resize(pool_size)
 	since_attack.resize(pool_size)
+	since_hit.resize(pool_size)
+	died_time.resize(pool_size)
+	died_time.fill(-1000.0)
 
 
 func alive_count() -> int:
@@ -85,7 +96,7 @@ func alive_count() -> int:
 
 ## Wakes one pooled zombie at `at`. Returns its index, or -1 if the pool is used up.
 func spawn(at: Vector3) -> int:
-	var index: int = alive.find(0)
+	var index: int = _free_slot()
 	if index < 0:
 		return -1
 	alive[index] = 1
@@ -96,6 +107,7 @@ func spawn(at: Vector3) -> int:
 	_health[index] = max_health
 	attack_left[index] = attack_cooldown * 0.5
 	since_attack[index] = 1000.0
+	since_hit[index] = 1000.0
 	_speed[index] = move_speed * (1.0 + _rng.randf_range(-speed_variation, speed_variation))
 	if _rng.randf() < runner_share:
 		_speed[index] = runner_speed
@@ -111,8 +123,10 @@ func damage(index: int, amount: float, shove: Vector3 = Vector3.ZERO) -> bool:
 	_health[index] -= amount
 	push[index] = shove
 	if _health[index] > 0.0:
+		since_hit[index] = 0.0
 		return false
 	alive[index] = 0
+	died_time[index] = clock
 	_alive_count -= 1
 	zombie_died.emit(index, positions[index])
 	count_changed.emit(_alive_count)
@@ -126,6 +140,19 @@ func kill_all() -> void:
 	count_changed.emit(0)
 
 
+## A free place in the pool, or -1. A zombie that only just fell keeps its place a
+## moment longer if another is free, so that it can be seen falling.
+func _free_slot() -> int:
+	var fallback: int = -1
+	for index: int in pool_size:
+		if alive[index] == 1:
+			continue
+		if clock - died_time[index] > corpse_time:
+			return index
+		fallback = index
+	return fallback
+
+
 func speed_of(index: int) -> float:
 	return _speed[index]
 
@@ -137,6 +164,7 @@ func health_of(index: int) -> float:
 func _physics_process(delta: float) -> void:
 	if field == null or not is_instance_valid(target):
 		return
+	clock += delta
 	_update_field(delta)
 	_hash.clear()
 	for index: int in pool_size:

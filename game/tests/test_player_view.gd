@@ -59,3 +59,13 @@ func test_a_hit_flinches_and_death_stays_down() -> void:
 	assert_eq(_player.view.current, "death", "the dead do not get up")
 	var skeleton: Skeleton3D = _player.view.character.skeleton
 	assert_lt(skeleton.get_bone_global_pose(skeleton.find_bone("chest")).origin.y, 0.6, "the body lies on the ground")
+
+
+func test_the_axe_is_in_the_right_hand_and_moves_with_it() -> void:
+	var view: PlayerView = _player.view
+	assert_eq(view.axe.get_parent(), view.character.skeleton.get_node("RightHand"), "the hand holds it")
+	await wait_physics_frames(3)
+	var resting: Vector3 = view.axe.global_position
+	_player.combat.melee.swing(Vector3.FORWARD, _player)
+	await wait_seconds(0.15)
+	assert_gt(view.axe.global_position.distance_to(resting), 0.2, "the swing carries the axe")

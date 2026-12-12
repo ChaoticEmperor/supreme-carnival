@@ -31,7 +31,8 @@ func _ready() -> void:
 	var half: float = size / 2.0
 	var layout: VillageLayout = VillageLayout.new(layout_seed)
 	_add_ground(half)
-	_add("bld_house_small_a", layout.houses())
+	for kind: String in ["bld_house_small_a", "bld_house_small_b", "bld_house_long_a"]:
+		_add(kind, layout.houses(kind))
 	_add("prop_fence_a", layout.fences())
 	_add("prop_woodpile_a", layout.woodpiles())
 	_add("prop_campfire_a", [VillageLayout.place(-3.0, 21.0, 0.0), VillageLayout.place(23.0, -25.0, 40.0)])

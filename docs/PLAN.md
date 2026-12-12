@@ -470,16 +470,16 @@ Done when: 50 animated zombie models hold at least 30 frames per second on the t
 
 - [x] \[A\] `chr_player` generator on the shared skeleton (`chr_player_base`; the shared body is `art_src/lib/character.sculta`)
 - [x] \[A\] Two zombie variants from generator parameters (replaced on the owner's word by the modular character system, decision 31: five archetypes exist and are the default horde since build 30; the owner measured 60 frames per second, the same as the box horde)
-- [ ] \[A\] Pistol and melee tool models, with a hand attachment point on the skeleton
+- [ ] \[A\] Pistol and melee tool models, with a hand attachment point on the skeleton (the axe `wpn_axe_a` is carried on the `right_hand` bone, build 32; the pistol waits until the owner wants the gun back)
 - [ ] \[A\] Player animations through the animation steps: idle, walk, run, aim idle, shoot, melee, hit, death (idle, run, axe swing, hit and death are in, build 23; walk, aim idle and shoot wait for the pistol)
-- [ ] \[A\] Zombie animations through the animation steps: idle sway, hit, death (shamble and attack exist from phase 2)
+- [x] \[A\] Zombie animations through the animation steps: idle sway, hit, death (hit and death in build 32; a standing zombie sways by playing the shamble slowly)
 - [ ] \[A\] Procedural layers in Godot: aim twist, per-zombie sway and speed variation, hit flinch
 
 Done when: every animation plays correctly in game with no foot sliding visible at game camera distance.
 
 **3.2 Village**
 
-- [ ] \[A\] Complete the building kit, each piece through the model steps
+- [ ] \[A\] Complete the building kit, each piece through the model steps (three houses from the kit so far: red, cream, long blue)
 - [x] \[A\] Assemble the 8 to 10 buildings with a layout script, doors closed (`village_layout.gd`: ten houses along one road; all ten are the one house model so far)
 - [ ] \[A\] Build the props from the inventory, each through the model steps (so far: crate, fence, woodpile, campfire, two rocks, three pines, grass tuft)
 - [x] \[A\] Build the ground, paths, road, and boundary (sand, grass clearing, road and lane, forest edge with unseen walls behind it)

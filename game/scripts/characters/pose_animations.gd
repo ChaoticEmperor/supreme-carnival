@@ -6,7 +6,7 @@ extends RefCounted
 
 const TABLES: String = "res://assets/anim/%s.json"
 const CLIPS: PackedStringArray = [
-	"zombie_shamble_loop", "zombie_attack",
+	"zombie_shamble_loop", "zombie_attack", "zombie_hit", "zombie_death",
 	"player_idle", "player_run", "player_axe", "player_hit", "player_death",
 ]
 ## The name of the skeleton node inside a ModularCharacter; the animations address it.
