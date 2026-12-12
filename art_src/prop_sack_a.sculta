@@ -1,0 +1,5 @@
+# prop_sack_a: three full sacks, two lying and one on top. Spec: art_src/specs/prop_sack_a.md
+
+prop_sack_a_mesh = ground_fade(shade(cone(0.26, 0.2, 0.62, segs=6) | rot(0, 90, 0) | scale(1, 1, 0.7) | align_z0(0) | move(0, -0.22, 0)
+  | add(cone(0.26, 0.2, 0.62, segs=6) | rot(0, 90, 0) | scale(1, 1, 0.7) | rot(0, 0, 14) | align_z0(0) | move(0.05, 0.24, 0))
+  | add(cone(0.24, 0.18, 0.58, segs=6) | rot(0, 90, 0) | scale(1, 1, 0.7) | rot(0, 0, -30) | align_z0(0.3) | move(0, 0, 0)) | flat(), pal_sack_cloth(), 0.3))

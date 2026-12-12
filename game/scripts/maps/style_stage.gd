@@ -5,7 +5,6 @@ extends Node3D
 ## style_target.gd and island_study.gd build their scenes with these.
 
 const MODELS: String = "res://assets/models/%s.glb"
-const GAME_SCENE: String = "res://scenes/maps/village.tscn"
 
 ## The sun: how high it stands, where it comes from, its colour and strength.
 @export_range(10.0, 90.0, 1.0, "degrees") var sun_height: float = 50.0
@@ -21,13 +20,20 @@ const GAME_SCENE: String = "res://scenes/maps/village.tscn"
 ## How dark and how soft-edged the sun's shadows are.
 @export_range(0.0, 1.0, 0.05) var shadow_strength: float = 1.0
 @export_range(0.0, 8.0, 0.1) var shadow_softness: float = 1.4
+## Shadows are drawn up to this far from the camera.
+@export_range(10.0, 300.0, 1.0, "suffix:m") var shadow_distance: float = 60.0
+## Warm light thrown back up by the ground, so undersides are not flat. Works on every renderer.
+@export_range(0.0, 1.0, 0.01) var bounce_energy: float = 0.0
+## The phone's and the PC's renderers work in linear light, and with the same numbers they
+## draw shade much darker than the browser's renderer does. On those two the sun and the
+## sky's light are multiplied by these, which brings the three pictures level.
+@export_range(0.5, 4.0, 0.05) var linear_sun_scale: float = 1.0
+@export_range(0.5, 4.0, 0.05) var linear_ambient_scale: float = 1.0
+## 1 turns on the effects only the PC renderer (Forward+) has: shading in crevices, light
+## bounced between surfaces, glow, and shadows that soften with distance.
+@export_range(0.0, 1.0, 1.0) var ultra: float = 0.0
 
 var batches: Dictionary[String, PropBatch] = {}
-
-var _title: String = ""
-var _numbers: Label
-var _frames: int = 0
-var _since: float = 0.0
 
 
 static func place(x: float, z: float, turn_degrees: float, y: float = 0.0, scale: float = 1.0) -> Transform3D:
@@ -43,6 +49,10 @@ func add_models(model: String, places: Array[Transform3D]) -> void:
 
 
 func add_light() -> void:
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+		sun_energy *= linear_sun_scale
+		ambient_energy *= linear_ambient_scale
+		bounce_energy *= linear_ambient_scale
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-sun_height, sun_turn, 0.0)
@@ -50,7 +60,7 @@ func add_light() -> void:
 	sun.light_energy = sun_energy
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_max_distance = shadow_distance
 	sun.shadow_blur = shadow_softness
 	sun.shadow_opacity = shadow_strength
 	add_child(sun)
@@ -63,6 +73,15 @@ func add_light() -> void:
 	environment.fog_enabled = haze_density > 0.0
 	environment.fog_light_color = sky_colour
 	environment.fog_density = haze_density
+	if bounce_energy > 0.0:
+		var bounce: DirectionalLight3D = DirectionalLight3D.new()
+		bounce.name = "Bounce"
+		bounce.rotation_degrees = Vector3(70.0, sun_turn + 180.0, 0.0)
+		bounce.light_color = Palette.SAND_WARM
+		bounce.light_energy = bounce_energy
+		add_child(bounce)
+	if ultra > 0.5 and RenderingServer.get_current_rendering_method() == "forward_plus":
+		StyleUltra.apply(environment, sun)
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.name = "World"
 	world.environment = environment
@@ -112,34 +131,7 @@ func add_flat(flat_name: String, outline: PackedVector2Array, y: float, colour: 
 
 ## Frames per second and draw calls, and a way back to the game, for looking at this on a phone.
 func add_readout(title: String) -> void:
-	_title = title
-	var layer: CanvasLayer = CanvasLayer.new()
-	layer.name = "Readout"
-	add_child(layer)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 28)
-	column.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	layer.add_child(column)
-	_numbers = Label.new()
-	_numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_numbers.add_theme_font_size_override(&"font_size", 30)
-	_numbers.add_theme_color_override(&"font_outline_color", Color.BLACK)
-	_numbers.add_theme_constant_override(&"outline_size", 8)
-	column.add_child(_numbers)
-	var back: Button = Button.new()
-	back.text = tr("BACK TO GAME")
-	back.add_theme_font_size_override(&"font_size", 30)
-	back.focus_mode = Control.FOCUS_NONE
-	back.pressed.connect(func() -> void: get_tree().change_scene_to_file(GAME_SCENE))
-	column.add_child(back)
-
-
-func _process(delta: float) -> void:
-	_frames += 1
-	_since += delta
-	if _since < 0.5 or _numbers == null:
-		return
-	var draws: int = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	_numbers.text = "%s  %s\n%s" % [_title, BuildInfo.LABEL, tr("FPS %d   DRAWS %d") % [roundi(float(_frames) / _since), draws]]
-	_frames = 0
-	_since = 0.0
+	var readout: StyleReadout = StyleReadout.new()
+	readout.name = "Readout"
+	readout.title = title
+	add_child(readout)

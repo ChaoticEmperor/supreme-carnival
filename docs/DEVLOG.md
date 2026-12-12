@@ -1483,6 +1483,37 @@ The owner asked for another round on the island and for the reference's quality.
   the reference still has more small objects and its buildings have porches and balconies.
 - Not done: no phone test; the Mobile renderer was not run.
 
+## 12 December 2026: the island study, third pass, and the PC "ultra" look (build 40)
+
+The owner asked for the next phase and "100 percent ultra", then sent a flat-shaded low-poly
+version of the island and three sheets of single assets (props, foliage, structures). All
+five pictures are in `docs/style_refs/` on this machine only.
+
+- **Ultra (PC only):** `style_stage.gd` has an `ultra` switch; `style_ultra.gd` turns on
+  shading in crevices, light bounced between surfaces, glow and distance-softened shadows.
+  These exist only in the Forward+ renderer, so the browser and the phone never show them.
+  A warm upward "bounce" light and two factors that level the brightness between renderers
+  work everywhere.
+- **Renderers:** a software Vulkan driver (lavapipe, `apt-get install mesa-vulkan-drivers`)
+  let the PC and the phone renderers run on the agent's machine for the first time. The
+  phone's renderer drew every scene as if in shadow (see `docs/RISKS.md`, risk 3).
+- **Models:** stones are four-sided blocks that narrow upwards, in warm greys; palms have
+  broader hanging fronds and darker greens; the big house has one roof colour, a porch
+  (`prop_porch_a`) and braces under its floor; the water tower has cross braces and a
+  ladder; the buoy is red and white. New: `prop_sack_a`, `prop_planks_a`,
+  `prop_lantern_a`, `prop_rack_a`. 62 models in all.
+- **Scene:** the island is 15 percent larger with the buildings unchanged, the sea is one
+  calm blue-grey, the readout moved to `style_readout.gd`.
+- **Measured against the low-poly reference** (600 x 600): browser look 17.0 percent
+  average difference per channel, ultra 16.0 percent. Against the first, painted
+  reference the second pass stood at 18.6.
+- **Tried and undone:** enlarging the island by 45 percent and then the buildings by 30
+  percent made buildings collide and put plants in the lagoon.
+- **Still different:** the layout (our buildings sit further right and the lagoon is
+  smaller); the lookout is a closed box where the reference has an open timber frame; no
+  vines, nets, cart, basket or rope; foliage is blades where the sheets show leaf fans.
+- Not done: no phone test. The asset rule's three rounds were exceeded at the owner's request.
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

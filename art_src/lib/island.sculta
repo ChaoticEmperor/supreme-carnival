@@ -7,6 +7,9 @@
 def isl_stilts(L, D, h, over) = box(0.2, 0.2, h, z0=0, at=[(-L / 2 + 0.25, -D / 2 + 0.25, 0), (L / 2 - 0.25, -D / 2 + 0.25, 0), (-L / 2 + 0.25, D / 2 - 0.25, 0), (L / 2 - 0.25, D / 2 - 0.25, 0), (0, -D / 2 + 0.25, 0), (0, D / 2 - 0.25, 0)])
   | add(box(L + 2 * over, D + 2 * over, 0.16, z0=h - 0.16))
   | add(box(0.1, D - 0.5, 0.1, z0=h * 0.45, at=[(-L / 2 + 0.25, 0, 0), (L / 2 - 0.25, 0, 0)]))
+# A slanting brace from a corner stilt up to the floor, on the front (-Y) and back rows. sx is 1 or -1.
+def isl_brace(L, D, h, sx, sy) = box(0.1, 0.1, 0.8) | rot(0, sx * 45, 0) | move(sx * (L / 2 - 0.5), sy * (D / 2 - 0.25), h - 0.42)
+def isl_braces(L, D, h) = isl_brace(L, D, h, 1, 1) | add(isl_brace(L, D, h, -1, 1)) | add(isl_brace(L, D, h, 1, -1)) | add(isl_brace(L, D, h, -1, -1))
 # The walls as one block standing on the floor, with the two gable ends filled in.
 def isl_walls(L, D, h, wall, rise) = box(L, D, wall, z0=h) | add(kit_gable(D / 2, rise, -L / 2, L / 2) | move(0, 0, h + wall - 0.01))
 # Row i (0 is at the ridge) of n rows of tiles or planks on one side of a roof. Each row
@@ -45,7 +48,7 @@ def env_palm_trunk(h, lean, r) = ground_fade(shade(palm_length(h, lean, 0, r) | 
 # Frond i of n is three blades end to end, each hanging lower and narrower than the last.
 def palm_turn(i, n, seed) = i * 360 / n + 12 * jitter(seed, i)
 def palm_rise(i, seed) = 16 + 10 * jitter(seed, i + 20)
-def palm_fall(i, seed) = 30 + 6 * jitter(seed, i + 40)
+def palm_fall(i, seed) = 38 + 6 * jitter(seed, i + 40)
 # Where blade j of frond i starts, measured out from the crown and up.
 def palm_out(i, seed, len, j) = 0.22 + palm_on(j, 0) * len * 0.42 * cosd(palm_rise(i, seed)) + palm_on(j, 1) * len * 0.36 * cosd(palm_rise(i, seed) - palm_fall(i, seed))
 def palm_up(i, seed, len, j) = palm_on(j, 0) * len * 0.42 * sind(palm_rise(i, seed)) + palm_on(j, 1) * len * 0.36 * sind(palm_rise(i, seed) - palm_fall(i, seed))
@@ -57,14 +60,17 @@ def env_palm_mids(h, lean, n, seed, len) = paint(palm_at_top([palm_blade(i, n, s
 def env_palm_tips(h, lean, n, seed, len) = paint(palm_at_top([palm_blade(i, n, seed, len, 2, 0.3, 0.24) for i in range(n)], h, lean), pal_palm_leaf_deep())
 
 # ---- Rock ----
-# Stone number i of a row of n along X: a block of about `size`, uneven, turned and tipped.
-def isl_stone(i, n, length, y, z, size, seed) = box(size * (1 + 0.25 * jitter(seed, i)), size * (1 + 0.2 * jitter(seed, i + 9)), size * (0.95 + 0.4 * abs(jitter(seed, i + 20))), z0=z, at=(-length / 2 + length / n * (i + 0.5), y + 0.18 * jitter(seed, i + 30), 0), rot=(6 * jitter(seed, i + 50), 6 * jitter(seed, i + 60), 22 * jitter(seed, i + 40)))
+# Stone number i of a row of n along X: a four-sided block of about `size` that narrows
+# towards its top, as if chiselled; uneven, turned and tipped.
+def isl_stone(i, n, length, y, z, size, seed) = cone(size * 0.74, size * (0.5 + 0.08 * jitter(seed, i + 70)), size * (0.95 + 0.4 * abs(jitter(seed, i + 20))), segs=4) | rot(0, 0, 45)
+  | scale(1 + 0.25 * jitter(seed, i), 1 + 0.2 * jitter(seed, i + 9), 1) | rot(6 * jitter(seed, i + 50), 6 * jitter(seed, i + 60), 22 * jitter(seed, i + 40)) | align_z0(z)
+  | move(-length / 2 + length / n * (i + 0.5), y + 0.18 * jitter(seed, i + 30), 0)
 # Every second stone of a row, starting with stone `first` (0 or 1).
 def isl_stones(first, n, length, y, z, size, seed) = [isl_stone(first + 2 * i, n, length, y, z, size, seed) for i in range(n / 2)]
 def isl_rock_paint(m, c, cap) = paint_top(shade(m | flat(), c, 0.3), cap)
 # The rim of an island, `length` along X: big stones at the water (the -Y side) and smaller
 # ones stacked behind them. `first` picks every second stone, so two tones can be mixed.
-def env_shore_stones(first, length, seed) = isl_stones(first, length / 1.0, length, -0.4, 0, 1.05, seed) | add(isl_stones(1 - first, length / 1.0, length, 0.35, 0.75, 0.85, seed + 5))
+def env_shore_stones(first, length, seed) = isl_stones(first, length / 1.0, length, -0.4, 0, 1.3, seed) | add(isl_stones(1 - first, length / 1.0, length, 0.4, 0.7, 1.05, seed + 5))
 # A tall outcrop: four rows of stones, each row shorter, higher and set further back.
 def env_crag_stones(first, length, depth, seed) = isl_stones(first, 6, length, -depth * 0.25, 0, length / 6 * 1.1, seed)
   | add(isl_stones(1 - first, 4, length * 0.8, depth * 0.05, length / 6 * 0.9, length / 5 * 1.05, seed + 3))

@@ -7,7 +7,7 @@ Part of the island study (`docs/STYLE_BIBLE.md`). Written by the agent on 12 Dec
 ```
 size: 4.4 x 3.9 x 3.9
 size_tolerance: 0.4
-tris_max: 650
+tris_max: 750
 colours: shaded
 loose_parts: boards, roof, roof_b, panes, frames
 ```

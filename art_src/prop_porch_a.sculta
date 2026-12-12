@@ -1,0 +1,14 @@
+# prop_porch_a: a raised porch with a rail, to stand against a house on stilts. Spec: art_src/specs/prop_porch_a.md
+# The house is on the +Y side. The rail leaves a gap at the left of the front for steps.
+
+porch_len = 3.2
+porch_dep = 1.3
+porch_h = 1.1          # height of the floor, the same as the house's
+
+def porch_post(x, y, h) = box(0.12, 0.12, h, z0=0, at=(x, y, 0))
+prop_porch_a_mesh = ground_fade(shade(box(porch_len, porch_dep, 0.12, z0=porch_h - 0.14)
+  | add(porch_post(-porch_len / 2 + 0.1, -porch_dep / 2 + 0.1, porch_h + 0.9)) | add(porch_post(porch_len / 2 - 0.1, -porch_dep / 2 + 0.1, porch_h + 0.9)) | add(porch_post(-porch_len / 2 + 1.2, -porch_dep / 2 + 0.1, porch_h + 0.9))
+  | add(box(porch_len - 1.2, 0.07, 0.08, z0=porch_h + 0.8, at=(0.6, -porch_dep / 2 + 0.1, 0))) | add(box(porch_len - 1.2, 0.06, 0.07, z0=porch_h + 0.4, at=(0.6, -porch_dep / 2 + 0.1, 0)))
+  | add(box(0.07, porch_dep - 0.1, 0.08, z0=porch_h + 0.8, at=(porch_len / 2 - 0.1, 0, 0))) | add(box(0.06, porch_dep - 0.1, 0.07, z0=porch_h + 0.4, at=(porch_len / 2 - 0.1, 0, 0))), pal_deck_dark(), 0.25))
+prop_porch_a_mesh_planks = shade([box(0.36, porch_dep, 0.05, z0=porch_h - 0.03, at=(-porch_len / 2 + 0.2 + 0.4 * i, 0, 0)) for i in range(porch_len / 0.4)], pal_deck_brown(), 0.1)
+prop_porch_a_colonly = box(porch_len, porch_dep, porch_h, z0=0)

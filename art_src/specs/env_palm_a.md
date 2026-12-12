@@ -5,7 +5,7 @@ A palm 4.6 metres to the crown, its trunk bending to one side, with nine fronds 
 Part of the island study (`docs/STYLE_BIBLE.md`). Written by the agent on 12 December 2026.
 
 ```
-size: 4.6 x 4.6 x 5.5
+size: 4.5 x 4.7 x 5.1
 size_tolerance: 0.4
 tris_max: 1000
 colours: shaded

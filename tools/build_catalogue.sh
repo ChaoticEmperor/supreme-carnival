@@ -62,7 +62,11 @@ count="$(wc -l < "$DATA" | tr -d ' ')"
 	if [ -f art_out/island_study.png ]; then
 		trials="$trials"'<h2>Island study (docs/STYLE_BIBLE.md)</h2>
 <p class="note">A small island put together model by model after one of the owner&#39;s reference pictures, to measure how close the untextured low-poly pipeline comes to it. A study, not part of the game.</p>
-<img class="sheet" src="island_study.png" alt="The island study" loading="lazy">'
+<img class="sheet" src="island_study.png" alt="The island study as the browser and phone draw it" loading="lazy">'
+		if [ -f art_out/island_study_ultra.png ]; then
+			trials="$trials"'<p class="note">The same scene with the PC-only effects: shading in crevices, bounced light, glow.</p>
+<img class="sheet" src="island_study_ultra.png" alt="The island study with the PC-only effects" loading="lazy">'
+		fi
 	fi
 	if [ -f art_out/compare_look_wide.png ]; then
 		trials="$trials"'<h2>Trial of the look: stylized house and pine</h2>

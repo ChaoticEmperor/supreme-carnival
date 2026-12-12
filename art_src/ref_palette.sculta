@@ -78,3 +78,5 @@ ref_palette_mesh_rock_warm_top = paint(box(1.0, 1.0, 0.2, z0=0, at=(0.0, -10.8, 
 ref_palette_mesh_rock_warm_dark = paint(box(1.0, 1.0, 0.2, z0=0, at=(1.2, -10.8, 0)), pal_rock_warm_dark())
 ref_palette_mesh_sea_light = paint(box(1.0, 1.0, 0.2, z0=0, at=(2.4, -10.8, 0)), pal_sea_light())
 ref_palette_mesh_sea_dark = paint(box(1.0, 1.0, 0.2, z0=0, at=(3.6, -10.8, 0)), pal_sea_dark())
+ref_palette_mesh_sack_cloth = paint(box(1.0, 1.0, 0.2, z0=0, at=(4.8, -10.8, 0)), pal_sack_cloth())
+ref_palette_mesh_terracotta_light = paint(box(1.0, 1.0, 0.2, z0=0, at=(6.0, -10.8, 0)), pal_terracotta_light())

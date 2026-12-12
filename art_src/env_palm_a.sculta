@@ -3,7 +3,7 @@
 
 palm_h = 4.6
 palm_lean = 7         # degrees more bend in each quarter of the trunk
-palm_fronds = 9
+palm_fronds = 8
 palm_seed = 3
 palm_frond_len = 2.3
 

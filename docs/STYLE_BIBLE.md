@@ -110,3 +110,13 @@ the kinds of thing and the colour families agree; the reference's soft bounced l
 painted plank and stone detail, sea reflections and the sheer number of small objects do
 not. What the study shows the pipeline still lacks is listed in the development log entry
 for builds 38 and 39.
+
+### The third pass (build 40)
+
+- The target is now the flat-shaded low-poly version of the island (`ref_island_lowpoly.png`)
+  and the three asset sheets, all kept out of Git.
+- `ultra` in `style_stage.gd` turns on the PC-only effects (`style_ultra.gd`). The cost in
+  the island study under Forward+: 140 draw calls, about 92,000 triangles drawn (shadow
+  passes included), against 74 and about 46,600 in the browser's renderer.
+- Difference from the low-poly reference: 17.0 percent (browser look), 16.0 percent (ultra).
+

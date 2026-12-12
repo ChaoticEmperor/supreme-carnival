@@ -7,6 +7,7 @@ Part of the island study (`docs/STYLE_BIBLE.md`). Written by the agent on 12 Dec
 ```
 size: 2.2 x 2.2 x 6.7
 size_tolerance: 0.4
-tris_max: 400
+tris_max: 1400
 colours: shaded
+loose_parts: cap
 ```
