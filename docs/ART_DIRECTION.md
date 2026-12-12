@@ -98,3 +98,21 @@ slim, slightly tapered boxes; head and hands a little large; clothes in layers a
 colour blocks; a hat or hair shape that tells the type at a glance; the face only a dark
 brow. Built as the part kit `chr_kit_base` (decision 31, `docs/CHARACTERS.md`). The box
 figures stay in the game until the owner has compared the two on the phone.
+
+## Environment: the island picture (owner, 12 December 2026)
+
+The owner sent a picture of a small low-poly island (a lighthouse, a red cabin, pines,
+rocks, a jetty) as inspiration for the environment. Style only; nothing is copied. Taken
+from it:
+
+- **Ground in flat layers:** sand all round, a grass clearing on it, dirt paths on the grass.
+  Muted, matte colours.
+- **Green pines** in stacked six-sided skirts, two greens, in three sizes, with a few rust
+  ones among them. Trees stand in clumps and close the map as a forest edge.
+- **Small things that tell a story:** fences round yards, stacked firewood, a ring of stones
+  with logs, grey rocks in two sizes, tufts of dry grass.
+- **A red house with pale trim and a dark roof** (ours already is one). A porch, a chimney
+  with smoke and a jetty are not built.
+
+The low sun stays but is a little higher (22 to 44 degrees), so shadows are shorter than in
+build 25. The rust-only forest and the pale pink ground of build 25 are gone.

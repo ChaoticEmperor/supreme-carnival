@@ -1,0 +1,10 @@
+# prop_campfire_a: a ring of stones with logs leaning together. Spec: art_src/specs/prop_campfire_a.md
+
+fire_r = 0.5
+_stones = [box(0.2, 0.16, 0.14, z0=0, at=(fire_r * cos(i * pi / 3.5), fire_r * sin(i * pi / 3.5), 0), rot=(0, 0, i * 51.4)) for i in range(7)]
+# The stones sit on a low bed of ash, which also makes them one piece.
+prop_campfire_a_mesh = paint_top(paint(cyl(0.6, 0.03, segs=8) | align_z0(0) | add(_stones), pal_stone_dark()), pal_stone())
+# Three logs that lean on each other in the middle.
+_logs = [box(0.09, 0.09, 0.6, z0=0, rot=(-28, 0, i * 120), at=(0.14 * sin(i * 2 * pi / 3), -0.14 * cos(i * 2 * pi / 3), 0)) for i in range(3)]
+prop_campfire_a_mesh_logs = paint(_logs, pal_wood_dark())
+prop_campfire_a_colonly = box(1.1, 1.1, 0.4, z0=0)

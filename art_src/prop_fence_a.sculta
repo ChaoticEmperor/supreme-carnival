@@ -1,0 +1,11 @@
+# prop_fence_a: two metres of wooden fence. Spec: art_src/specs/prop_fence_a.md
+# It runs along X: a post at each end and two rails between them.
+
+fence_len = 2.0
+fence_h = 1.0
+fence_post = 0.11
+
+_posts = box(fence_post, fence_post, fence_h, z0=0, at=[(fence_len / 2 - fence_post / 2, 0, 0), (-fence_len / 2 + fence_post / 2, 0, 0)])
+_rails = box(fence_len, 0.05, 0.1, z0=0.38) | add(box(fence_len, 0.05, 0.1, z0=0.74))
+prop_fence_a_mesh = paint(_posts | add(_rails), pal_wood_pale())
+prop_fence_a_colonly = box(fence_len, 0.2, fence_h, z0=0)

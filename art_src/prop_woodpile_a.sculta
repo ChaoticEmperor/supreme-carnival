@@ -1,0 +1,13 @@
+# prop_woodpile_a: firewood stacked between two posts. Spec: art_src/specs/prop_woodpile_a.md
+# Six-sided logs lying along Y, in rows of four, three and two.
+
+log_r = 0.13
+log_len = 0.8
+def pile_log(x, z) = cyl(log_r, log_len, segs=6, axis=y, at=(x, 0, z))
+_logs = [pile_log(-0.39 + i * 0.26, log_r) for i in range(4)]
+  | add([pile_log(-0.26 + i * 0.26, log_r + 0.225) for i in range(3)])
+  | add([pile_log(-0.13 + i * 0.26, log_r + 0.45) for i in range(2)]) | flat()
+prop_woodpile_a_mesh = paint(_logs, pal_wood())
+# Two posts joined by a rail on the ground, so the logs do not roll away.
+prop_woodpile_a_mesh_posts = paint(box(0.08, 0.08, 0.85, z0=0, at=[(0.58, 0, 0), (-0.58, 0, 0)]) | add(box(1.24, 0.08, 0.04, z0=0)), pal_wood_dark())
+prop_woodpile_a_colonly = box(1.24, log_len, 0.85, z0=0)

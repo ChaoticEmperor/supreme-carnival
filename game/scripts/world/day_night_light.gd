@@ -14,8 +14,8 @@ extends Node3D
 @export var day_sky: Color = Color(0.45, 0.6, 0.75)
 @export var night_sky: Color = Color(0.02, 0.03, 0.07)
 ## The sun's height above the horizon at midday and at the start and end of the day.
-@export_range(5.0, 90.0, 1.0, "degrees") var noon_height: float = 34.0
-@export_range(5.0, 90.0, 1.0, "degrees") var low_height: float = 16.0
+@export_range(5.0, 90.0, 1.0, "degrees") var noon_height: float = 44.0
+@export_range(5.0, 90.0, 1.0, "degrees") var low_height: float = 22.0
 ## How quickly the light follows a change, so that phases blend instead of jumping.
 @export_range(0.1, 20.0, 0.1) var blend_speed: float = 1.5
 
@@ -24,7 +24,7 @@ var environment: Environment
 
 var _darkness: float = 0.0
 var _warmth: float = 0.0
-var _height: float = 34.0
+var _height: float = 44.0
 
 
 func _ready() -> void:

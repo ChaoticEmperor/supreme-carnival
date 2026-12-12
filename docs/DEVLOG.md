@@ -1164,6 +1164,44 @@ are villagers. Run, swing, get hit, die. Then SOAK TEST and report FPS.
 
 ---
 
+## 12 December 2026: Group 3.2, the village map, first version (build 31)
+
+The owner sent an island picture as inspiration for the environment and said to proceed
+with the milestone (M6). `docs/ART_DIRECTION.md` has a new section on what was taken.
+
+- **Eight new models,** all valid: `env_tree_pine_b` (green, 5.6 m), `env_tree_pine_c`
+  (young, 3.4 m), `env_rock_b`, `prop_fence_a`, `prop_woodpile_a`, `prop_campfire_a`,
+  `env_grass_tuft_a`; `env_tree_pine_a` rebuilt from cones (144 triangles, was 576).
+  Shared tree shapes are in `art_src/lib/env.sculta`.
+- **The map** (`village.tscn`, was `test_arena.tscn`): `VillageWorld` builds sand, a grass
+  clearing, a road with a lane across it, ten houses, fences in front of five, woodpiles
+  beside five, two campfires, a forest edge of 230 pines with 160 more beyond it for the
+  eye, 26 pines and 12 big rocks in the village, 45 small rocks, 14 crates, 380 grass tufts.
+  `VillageLayout` places them (houses by hand, the rest from a seed). The grey boxes, the
+  grey walls and `arena_props.gd` are gone.
+- **Batches:** `PropBatch` draws every copy of a model in one call and gives each a
+  collision box. The whole world is 19 nodes.
+- The sun is a little higher (22 to 44 degrees).
+
+**Checked:** asset build passes (19 models valid). `tools/run_tests.sh` passes, 181 tests
+(8 for the village replace 7 for the arena). Two screenshots of the web build in a headless
+browser, at the crossroads and in the forest edge: 283 to 292 draw calls with no zombies, no
+page errors.
+
+**Not checked:** frame rate on the phone with the village and a horde; night in the
+village; whether zombies get stuck (the plan asks for 20 runs). Known gaps: all ten houses
+are the same model; the building kit is not complete; no visibility ranges; loot was not
+looked at in the new map. Found on the way: Sculta's `loft` turns four corners into twelve
+sides, so the character kit has more triangles than it needs; cones do not.
+
+**Owner's test steps:** reload until `build 31`. Walk the road and the lane, go round a
+house, through a fenced yard, into the forest edge. Say what looks right and what looks
+wrong. Then SOAK TEST and report FPS.
+
+**Suggested commit message:** `Village map: ground, road, ten houses, yards, forest edge, in batches; eight environment models`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

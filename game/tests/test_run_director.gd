@@ -1,7 +1,7 @@
 extends GutTest
 ## Tests for a whole play-through of the arena (run_director.gd) and its displays.
 
-const SCENE_PATH: String = "res://scenes/maps/test_arena.tscn"
+const SCENE_PATH: String = "res://scenes/maps/village.tscn"
 
 var _arena: Node3D
 var _director: RunDirector

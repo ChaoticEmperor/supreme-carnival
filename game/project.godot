@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Untitled Zombie Game"
-run/main_scene="res://scenes/maps/test_arena.tscn"
+run/main_scene="res://scenes/maps/village.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 config/icon="res://icon.svg"
 

@@ -480,11 +480,11 @@ Done when: every animation plays correctly in game with no foot sliding visible 
 **3.2 Village**
 
 - [ ] \[A\] Complete the building kit, each piece through the model steps
-- [ ] \[A\] Assemble the 8 to 10 buildings with a layout script, doors closed
-- [ ] \[A\] Build the props from the inventory, each through the model steps
-- [ ] \[A\] Build the ground, paths, road, and boundary
-- [ ] \[A\] Place everything in the village scene and bake the navigation mesh
-- [ ] \[A\] Confirm the flow field routes zombies around buildings
+- [x] \[A\] Assemble the 8 to 10 buildings with a layout script, doors closed (`village_layout.gd`: ten houses along one road; all ten are the one house model so far)
+- [ ] \[A\] Build the props from the inventory, each through the model steps (so far: crate, fence, woodpile, campfire, two rocks, three pines, grass tuft)
+- [x] \[A\] Build the ground, paths, road, and boundary (sand, grass clearing, road and lane, forest edge with unseen walls behind it)
+- [ ] \[A\] Place everything in the village scene and bake the navigation mesh (placed, in batches; no navigation mesh: the horde uses the flow field, decision 30)
+- [x] \[A\] Confirm the flow field routes zombies around buildings (tested: houses and trunks are blocked, the road is open, nobody appears inside a tree; 20 runs with a horde not yet done)
 - [ ] \[A\] Set visibility ranges on small props and check draw calls in Godot's monitors
 - [ ] \[H\] Review the layout for play: at least three escape routes, chokepoints, loot spots, clear sight lines from the camera
 - [ ] \[H\] \[D\] Night-horde soak test in the finished village

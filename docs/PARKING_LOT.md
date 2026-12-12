@@ -11,3 +11,4 @@ build anything from this list, and do not discuss designs for it during version 
 Nothing is parked yet. The releases already planned for after version 1 (snow map, weather,
 weapons, zombie types, city, mountains, story) are listed in `docs/PLAN.md` under
 "After version 1" and do not need to be repeated here.
+- From the island picture (12 December 2026): water with a jetty and a rowing boat, a lighthouse, beach umbrellas, birds, chimney smoke. Water is outside version 1 ("extra biomes, weather, rivers").
