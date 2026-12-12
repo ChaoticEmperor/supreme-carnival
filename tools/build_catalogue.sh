@@ -53,8 +53,14 @@ count="$(wc -l < "$DATA" | tr -d ' ')"
 {
 	# Trials of the look, if their pictures were drawn (tools/build_assets.sh).
 	trials=""
+	if [ -f art_out/style_target_1.7.png ]; then
+		trials='<h2>Style target (docs/STYLE_BIBLE.md)</h2>
+<p class="note">A standalone scene that shows the look the whole game is to have: coast cottage, cliff blocks, pines, autumn bushes, dock, stylized water, warm sun and cool shadows. First from further back, then from the game camera. Not rolled out to the game yet.</p>
+<img class="sheet" src="style_target_1.7.png" alt="The style target from further back" loading="lazy">
+<img class="sheet" src="style_target_1.0.png" alt="The style target from the game camera" loading="lazy">'
+	fi
 	if [ -f art_out/compare_look_wide.png ]; then
-		trials='<h2>Trial of the look: stylized house and pine</h2>
+		trials="$trials"'<h2>Trial of the look: stylized house and pine</h2>
 <p class="note">Upper row: the models as they are in the game. Lower row: the trial versions (names ending in _s), which are not used in the game. Both rows are seen from the game camera&#39;s angle, on grass, in the game&#39;s daylight.</p>
 <img class="sheet" src="compare_look_wide.png" alt="Pine and house, current above and stylized below" loading="lazy">'
 	fi

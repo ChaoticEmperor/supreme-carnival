@@ -99,6 +99,7 @@ tools/sculta.sh spec --topic scene  pivot, group and exporting all parts; not in
 | `docs/DECISIONS.md` | Decisions and why they were made |
 | `docs/RISKS.md` | Known risks and what would trigger a fallback |
 | `docs/VERSIONS.md` | The exact tool versions this project is locked to |
+| `docs/STYLE_BIBLE.md` | The look as checkable rules, shown in the style target scene (waiting for the owner's approval) |
 | `docs/ART_DIRECTION.md` | The look the owner wants: camera, shapes, colour and light |
 | `docs/CHARACTERS.md` | The modular character system and how to add a piece or an archetype |
 | `docs/RESEARCH_NOTES.md` | What was read on the owner's request, and what the project takes from it |

@@ -117,6 +117,7 @@ trap 'exit 130' INT TERM
 
 # ---- 1. Sculta installed? -------------------------------------------------------------
 bash tools/setup_sculta.sh || stop "Sculta is not installed. Read the messages above."
+bash tools/build_palette.sh || stop "the palette files could not be written."
 echo "Using $(bash tools/sculta.sh --version)"
 
 # ---- 2. Self-test: build a cube and check it ------------------------------------------
@@ -236,6 +237,15 @@ if command -v xvfb-run >/dev/null 2>&1 && . tools/godot_env.sh 2>/dev/null; then
   # The running trial: current models (upper row) beside stylized ones (lower row).
   if [ -f game/assets/models/bld_house_small_s.glb ] && [ -f game/assets/models/env_tree_pine_s.glb ]; then
     compare compare_look_wide.png 19 10.5 env_tree_pine_b bld_house_small_b -- env_tree_pine_s bld_house_small_s
+  fi
+  # The style target scene (docs/STYLE_BIBLE.md), from the game camera and from further back.
+  if [ -f game/scenes/style_target.tscn ]; then
+    for view in 1.0 1.7; do
+      xvfb-run -a -s "-screen 0 1830x824x24" "$GODOT" --path game --rendering-driver opengl3 \
+          --resolution 1830x824 -s "$PWD/tools/render_scene.gd" -- res://scenes/style_target.tscn \
+          "$PWD/art_out/style_target_$view.png" "view_distance=$view" 2>&1 | grep "scene picture" \
+          || echo "  NOTE  the style target could not be drawn." >&2
+    done
   fi
   # The line-up of modular characters put together from the part kit.
   if [ -f game/assets/models/chr_kit_base.glb ]; then

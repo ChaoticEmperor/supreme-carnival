@@ -1,0 +1,8 @@
+# env_cliff_a: a run of angular cliff blocks. Spec: art_src/specs/env_cliff_a.md
+# Length and seed describe it (art_src/lib/env.sculta, "Coast style").
+
+cliff_len = 8.0
+cliff_seed = 5
+
+env_cliff_a_mesh = env_cliff(cliff_len, cliff_seed)
+env_cliff_a_colonly = box(cliff_len, 2.2, 2.0, z0=0)

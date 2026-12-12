@@ -24,11 +24,30 @@
 <body>
 <h1>Asset catalogue</h1>
 <p><a class="export" href="assets_review.zip" download>Export everything as a zip</a> <span class="note">Page, pictures, models, the Sculta scripts and specs, and the validator: one file to hand to a reviewer. (Made when the web page is built; the link does nothing in a local copy.)</span></p>
-<p class="note">26 models. Each is built from its script in art_src/. Drag a model on the right to turn it. Revisions are the changes to the model's script recorded in Git.</p>
-<h2>Trial of the look: stylized house and pine</h2>
+<p class="note">32 models. Each is built from its script in art_src/. Drag a model on the right to turn it. Revisions are the changes to the model's script recorded in Git.</p>
+<h2>Style target (docs/STYLE_BIBLE.md)</h2>
+<p class="note">A standalone scene that shows the look the whole game is to have: coast cottage, cliff blocks, pines, autumn bushes, dock, stylized water, warm sun and cool shadows. First from further back, then from the game camera. Not rolled out to the game yet.</p>
+<img class="sheet" src="style_target_1.7.png" alt="The style target from further back" loading="lazy">
+<img class="sheet" src="style_target_1.0.png" alt="The style target from the game camera" loading="lazy"><h2>Trial of the look: stylized house and pine</h2>
 <p class="note">Upper row: the models as they are in the game. Lower row: the trial versions (names ending in _s), which are not used in the game. Both rows are seen from the game camera&#39;s angle, on grass, in the game&#39;s daylight.</p>
 <img class="sheet" src="compare_look_wide.png" alt="Pine and house, current above and stylized below" loading="lazy">
 <div class="grid">
+<div class="card">
+<h2>bld_cottage_a</h2>
+<div class="views">
+<img src="bld_cottage_a_views.png" alt="Four views of bld_cottage_a, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
+<model-viewer src="view/bld_cottage_a.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="bld_cottage_a, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Silhouette</dt><dd><img class="sheet" src="bld_cottage_a_silhouette.png" alt="Black silhouette of bld_cottage_a" loading="lazy"><br>Left: enlarged. Right: as small as in the game. It should be recognisable in both.</dd>
+<dt>Left picture</dt><dd>drawn by the game engine: front, right side, top, three-quarter</dd>
+<dt>Triangles</dt><dd>840</dd>
+<dt>Size</dt><dd>7.48 x 5.49 x 5.91 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
+</div>
 <div class="card">
 <h2>bld_house_long_a</h2>
 <div class="views">
@@ -90,7 +109,7 @@
 <dt>Triangles</dt><dd>798</dd>
 <dt>Size</dt><dd>7.80 x 5.95 x 6.12 m</dd>
 <dt>Revisions</dt><dd>1</dd>
-<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+<dt>Changed on</dt><dd>2026-12-12 </dd>
 </dl>
 </div>
 <div class="card">
@@ -160,6 +179,38 @@
 <img class="sheet" src="chr_zombie_base_anim_hit.png" alt="Contact sheet of chr_zombie_base_anim_hit" loading="lazy">
 <p class="clip">Animation: shamble_loop (side view above, front view below, grey block = 1.8 m)</p>
 <img class="sheet" src="chr_zombie_base_anim_shamble_loop.png" alt="Contact sheet of chr_zombie_base_anim_shamble_loop" loading="lazy">
+</div>
+<div class="card">
+<h2>env_bush_a</h2>
+<div class="views">
+<img src="env_bush_a_views.png" alt="Four views of env_bush_a, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
+<model-viewer src="view/env_bush_a.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="env_bush_a, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Silhouette</dt><dd><img class="sheet" src="env_bush_a_silhouette.png" alt="Black silhouette of env_bush_a" loading="lazy"><br>Left: enlarged. Right: as small as in the game. It should be recognisable in both.</dd>
+<dt>Left picture</dt><dd>drawn by the game engine: front, right side, top, three-quarter</dd>
+<dt>Triangles</dt><dd>64</dd>
+<dt>Size</dt><dd>1.48 x 1.14 x 0.90 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
+</div>
+<div class="card">
+<h2>env_cliff_a</h2>
+<div class="views">
+<img src="env_cliff_a_views.png" alt="Four views of env_cliff_a, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
+<model-viewer src="view/env_cliff_a.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="env_cliff_a, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Silhouette</dt><dd><img class="sheet" src="env_cliff_a_silhouette.png" alt="Black silhouette of env_cliff_a" loading="lazy"><br>Left: enlarged. Right: as small as in the game. It should be recognisable in both.</dd>
+<dt>Left picture</dt><dd>drawn by the game engine: front, right side, top, three-quarter</dd>
+<dt>Triangles</dt><dd>282</dd>
+<dt>Size</dt><dd>7.97 x 2.76 x 2.63 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
 </div>
 <div class="card">
 <h2>env_grass_tuft_a</h2>
@@ -290,6 +341,38 @@
 </dl>
 </div>
 <div class="card">
+<h2>env_tree_pine_d</h2>
+<div class="views">
+<img src="env_tree_pine_d_views.png" alt="Four views of env_tree_pine_d, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
+<model-viewer src="view/env_tree_pine_d.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="env_tree_pine_d, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Silhouette</dt><dd><img class="sheet" src="env_tree_pine_d_silhouette.png" alt="Black silhouette of env_tree_pine_d" loading="lazy"><br>Left: enlarged. Right: as small as in the game. It should be recognisable in both.</dd>
+<dt>Left picture</dt><dd>drawn by the game engine: front, right side, top, three-quarter</dd>
+<dt>Triangles</dt><dd>144</dd>
+<dt>Size</dt><dd>2.90 x 2.51 x 5.40 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
+</div>
+<div class="card">
+<h2>env_tree_pine_e</h2>
+<div class="views">
+<img src="env_tree_pine_e_views.png" alt="Four views of env_tree_pine_e, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
+<model-viewer src="view/env_tree_pine_e.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="env_tree_pine_e, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Silhouette</dt><dd><img class="sheet" src="env_tree_pine_e_silhouette.png" alt="Black silhouette of env_tree_pine_e" loading="lazy"><br>Left: enlarged. Right: as small as in the game. It should be recognisable in both.</dd>
+<dt>Left picture</dt><dd>drawn by the game engine: front, right side, top, three-quarter</dd>
+<dt>Triangles</dt><dd>112</dd>
+<dt>Size</dt><dd>2.00 x 1.73 x 3.50 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
+</div>
+<div class="card">
 <h2>env_tree_pine_s</h2>
 <div class="views">
 <img src="env_tree_pine_s_views.png" alt="Four views of env_tree_pine_s, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
@@ -302,7 +385,7 @@
 <dt>Triangles</dt><dd>144</dd>
 <dt>Size</dt><dd>3.20 x 2.94 x 6.38 m</dd>
 <dt>Revisions</dt><dd>1</dd>
-<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+<dt>Changed on</dt><dd>2026-12-12 </dd>
 </dl>
 </div>
 <div class="card">
@@ -402,6 +485,22 @@
 </dl>
 </div>
 <div class="card">
+<h2>prop_dock_a</h2>
+<div class="views">
+<img src="prop_dock_a_views.png" alt="Four views of prop_dock_a, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
+<model-viewer src="view/prop_dock_a.glb" camera-controls auto-rotate shadow-intensity="0.6" exposure="1" alt="prop_dock_a, turnable"></model-viewer>
+</div>
+<dl>
+<dt>Kind</dt><dd>game model</dd>
+<dt>Silhouette</dt><dd><img class="sheet" src="prop_dock_a_silhouette.png" alt="Black silhouette of prop_dock_a" loading="lazy"><br>Left: enlarged. Right: as small as in the game. It should be recognisable in both.</dd>
+<dt>Left picture</dt><dd>drawn by the game engine: front, right side, top, three-quarter</dd>
+<dt>Triangles</dt><dd>392</dd>
+<dt>Size</dt><dd>4.00 x 1.80 x 0.86 m</dd>
+<dt>Revisions</dt><dd>1</dd>
+<dt>Changed on</dt><dd>(newest not yet committed)</dd>
+</dl>
+</div>
+<div class="card">
 <h2>prop_fence_a</h2>
 <div class="views">
 <img src="prop_fence_a_views.png" alt="Four views of prop_fence_a, drawn by the game engine: front, right side, top, three-quarter" loading="lazy">
@@ -443,10 +542,10 @@
 <dt>Kind</dt><dd>reference sheet, not in the game</dd>
 
 <dt>Left picture</dt><dd>Sculta's preview (this model is not in the game)</dd>
-<dt>Triangles</dt><dd>480</dd>
-<dt>Size</dt><dd>9.40 x 5.80 x 0.20 m</dd>
-<dt>Revisions</dt><dd>1</dd>
-<dt>Changed on</dt><dd>2026-12-11 </dd>
+<dt>Triangles</dt><dd>732</dd>
+<dt>Size</dt><dd>9.40 x 9.40 x 0.20 m</dd>
+<dt>Revisions</dt><dd>2</dd>
+<dt>Changed on</dt><dd>2026-12-11 (newest not yet committed)</dd>
 </dl>
 </div>
 <div class="card">

@@ -59,3 +59,31 @@ def pal_blood() = (0.55, 0.08, 0.08)
 def pal_warning() = (0.90, 0.72, 0.14)
 def pal_medkit() = (0.80, 0.16, 0.16)
 def pal_paper() = (0.90, 0.88, 0.80)
+
+# ---- Coast style (docs/STYLE_BIBLE.md): a tighter, sunlit set for the style target ----
+# Buildings
+def pal_barn_red() = (0.72, 0.20, 0.16)
+def pal_coast_blue() = (0.43, 0.56, 0.66)
+def pal_sage() = (0.62, 0.72, 0.60)
+def pal_terracotta() = (0.87, 0.42, 0.22)
+def pal_roof_slate() = (0.27, 0.29, 0.34)
+def pal_trim_white() = (0.95, 0.94, 0.89)
+def pal_brick() = (0.62, 0.30, 0.24)
+# Timber
+def pal_timber_honey() = (0.74, 0.54, 0.31)
+def pal_timber_cedar() = (0.56, 0.36, 0.22)
+# Ground, cliff and water
+def pal_grass_sun() = (0.50, 0.63, 0.30)
+def pal_sand_warm() = (0.89, 0.81, 0.63)
+def pal_cliff() = (0.31, 0.33, 0.39)
+def pal_cliff_top() = (0.55, 0.56, 0.57)
+def pal_water_shallow() = (0.31, 0.80, 0.77)
+def pal_water_deep() = (0.07, 0.31, 0.46)
+def pal_foam() = (0.96, 0.98, 0.97)
+# Plants
+def pal_pine_sun() = (0.38, 0.54, 0.30)
+def pal_pine_mid() = (0.27, 0.43, 0.28)
+def pal_pine_deep() = (0.18, 0.31, 0.25)
+def pal_autumn_orange() = (0.91, 0.46, 0.15)
+def pal_autumn_red() = (0.80, 0.24, 0.16)
+

@@ -136,3 +136,27 @@ def kit_fat_chimney(L, D, rise, x) = kit_centred(box(0.8, 0.8, rise + 0.5, z0=wa
   | add(box(1.0, 1.0, 0.22, z0=wall_height + rise + 0.5, at=(x, D / 2 + 0.5, 0)))
   | rot(0, 5, 0), L, D)
 
+# ---- Coast cottage (docs/STYLE_BIBLE.md): thick eaves, white trim, raised chimney ----
+# A roof as a shell of even thickness (measured straight down), lying along X.
+def kit_roof_shell(half_width, rise, thick, x0, x1) = kit_gable(half_width, rise, x0, x1)
+  | cut(kit_gable(half_width + 0.5, rise + 0.5 * rise / half_width, x0 - 1, x1 + 1) | move(0, 0, -thick - 0.5 * rise / half_width))
+def kit_cottage_roof(L, D, rise, over, thick) = kit_centred(kit_roof_shell(D / 2 + over, rise, thick, -over, L + over) | move(0, D / 2, wall_height), L, D)
+def kit_cottage_attic(L, D, rise, over, thick) = kit_gable(D / 2 + over, rise, 0, L) | move(0, D / 2, wall_height - thick / 2)
+  | intersect(box(L, D, rise + 1, z0=wall_height - 0.01, at=(L / 2, D / 2, 0)))
+def kit_cottage_walls(L, D, door_bay, back_windows, rise, over, thick) = kit_centred(kit_front_wall(L, door_bay)
+  | add(kit_back_wall(L, D, back_windows))
+  | add(kit_wall(D) | rot(0, 0, -90) | move(0, D, 0))
+  | add(kit_wall(D) | rot(0, 0, 90) | move(L, 0, 0))
+  | add(kit_cottage_attic(L, D, rise, over, thick)), L, D)
+# The white boards on the roof's edges: one along each gable end's slopes, one along each eave.
+def kit_rake_board(L, D, rise, over, thick, x) = kit_roof_shell(D / 2 + over + 0.07, rise * (D / 2 + over + 0.07) / (D / 2 + over), thick + 0.12, x - 0.09, x + 0.09) | move(0, D / 2, wall_height - 0.05)
+def kit_fascia(L, D, rise, over, thick) = kit_centred(kit_rake_board(L, D, rise, over, thick, -over)
+  | add(kit_rake_board(L, D, rise, over, thick, L + over))
+  | add(box(L + 2 * over + 0.18, 0.14, thick + 0.1, z0=wall_height - 0.1, at=(L / 2, -over + 0.02, 0)))
+  | add(box(L + 2 * over + 0.18, 0.14, thick + 0.1, z0=wall_height - 0.1, at=(L / 2, D + over - 0.02, 0))), L, D)
+# White boards up the four corners of the walls.
+def kit_corner_boards(L, D, t) = kit_centred(box(t, t, wall_height, z0=0, at=[(0, 0, 0), (L, 0, 0), (0, D, 0), (L, D, 0)]), L, D)
+# A chimney that stands well clear of the ridge, with a cap.
+def kit_tall_chimney(L, D, rise, x) = kit_centred(box(0.7, 0.7, rise + 0.75, z0=wall_height, at=(x, D / 2 + 0.45, 0))
+  | add(box(0.9, 0.9, 0.16, z0=wall_height + rise + 0.75, at=(x, D / 2 + 0.45, 0))), L, D)
+

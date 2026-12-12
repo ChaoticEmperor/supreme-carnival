@@ -1391,6 +1391,49 @@ bright in the game's daylight. The pine's lean and light tip read well from abov
 
 ---
 
+## 12 December 2026: Style bible and the style target scene (build 37)
+
+The owner supplied two reference pictures and asked for a style contract and a small
+standalone scene that shows it, to be approved before anything is rolled out.
+
+- **`docs/STYLE_BIBLE.md`**: proportions, palette, light, water and air as rules with the
+  macro or value that carries each, and a section on what the references have that this
+  pipeline cannot give.
+- **Palette:** 21 colours added under "Coast style". `tools/build_palette.sh` (run by the
+  asset build) now writes `game/scripts/data/palette.gd` and the reference sheet from the
+  palette; a test fails if a script's colour differs from the model's.
+- **Six new models,** all valid: `bld_cottage_a` (840 triangles), `env_cliff_a` (282),
+  `env_bush_a` (64), `prop_dock_a` (392), `env_tree_pine_d` (144), `env_tree_pine_e` (112).
+  New macros: "Coast cottage" in `kit.sculta`; `env_cliff`, `env_blob` in `env.sculta`.
+- **Water:** `assets/shaders/water.gdshader` and `water_plane.gd`. The sheet's corners carry
+  their distance from the shore, so the shader needs no depth or screen texture.
+- **The scene:** `game/scenes/style_target.tscn` (`style_target.gd`), reachable in the game
+  through a new debug button STYLE TARGET, with its own FPS and draw-call readout and a
+  button back. `tools/render_scene.gd` draws any scene and prints its cost.
+- The reference pictures are in `docs/style_refs/` on this machine but kept out of Git
+  (public repository, not our pictures).
+
+**Measured** (Compatibility renderer, as the browser uses; the Mobile renderer could not
+be run here): 18 draw calls and 14,192 triangles for the whole scene, of which the water
+sheet is 7,200. In the web build with its readout on screen: 24 draw calls.
+
+**Checked:** asset build passes (32 models valid). `tools/run_tests.sh` passes, 186 tests
+(3 new). The scene was drawn from the game camera and from 1.7 times further back, three
+rounds (the first was washed out: sun and sky light together were far above 1; the second
+had sun glints in rows). One web-build screenshot through the new button, no page errors.
+
+**Not checked:** frame rate on the phone; the Mobile renderer; night. Not done on purpose:
+rolling the style out to the village, moving `VillageWorld` and `archetypes.json` to
+`Palette` (both wait for the owner's approval).
+
+**Owner's test steps:** reload until `build 37`, press STYLE TARGET (third debug button),
+read FPS and DRAWS, press BACK TO GAME. The same two pictures are at the top of the asset
+catalogue.
+
+**Suggested commit message:** `Style bible, coast palette, style target scene with stylized water`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

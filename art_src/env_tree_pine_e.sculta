@@ -1,0 +1,14 @@
+# env_tree_pine_e: a young sunlit coast pine. Spec: art_src/specs/env_tree_pine_e.md
+# The four numbers below describe the whole tree (art_src/lib/env.sculta).
+
+tree_h = 3.5
+tree_trunk_h = 0.6
+tree_base_r = 1.0
+tree_tiers = 3
+
+env_tree_pine_e_mesh_trunk = env_pine_trunk(tree_trunk_h, tree_base_r)
+env_tree_pine_e_mesh = env_pine_skirt(0, tree_tiers, tree_h, tree_trunk_h, tree_base_r, pal_pine_deep())
+env_tree_pine_e_mesh_b = env_pine_skirt(1, tree_tiers, tree_h, tree_trunk_h, tree_base_r, pal_pine_mid())
+env_tree_pine_e_mesh_c = env_pine_skirt(2, tree_tiers, tree_h, tree_trunk_h, tree_base_r, pal_pine_sun())
+
+env_tree_pine_e_colonly = env_pine_collision(tree_base_r)

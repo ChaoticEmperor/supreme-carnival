@@ -1,0 +1,24 @@
+# bld_cottage_a: a coast cottage with thick eaves and white trim. Spec: art_src/specs/bld_cottage_a.md
+# The numbers and colours below describe the whole house; the shapes come from the
+# building kit (art_src/lib/kit.sculta, "Coast cottage").
+
+house_len = 6.0        # a whole number of 2 metre bays
+house_dep = 4.0
+house_door_bay = 1
+house_back_windows = 1
+house_roof_rise = 2.2
+house_roof_over = 0.65 # how far the roof sticks out past the walls
+house_roof_thick = 0.32
+house_chimney_x = 4.6
+
+bld_cottage_a_mesh = paint(kit_cottage_walls(house_len, house_dep, house_door_bay, house_back_windows, house_roof_rise, house_roof_over, house_roof_thick), pal_coast_blue())
+bld_cottage_a_mesh_base = ground_fade(paint(kit_stone_base(house_len, house_dep, house_door_bay, 0.42), pal_cliff_top()))
+bld_cottage_a_mesh_corners = paint(kit_corner_boards(house_len, house_dep, 0.22), pal_trim_white())
+bld_cottage_a_mesh_door = paint(kit_house_door(house_len, house_dep, house_door_bay), pal_barn_red())
+bld_cottage_a_mesh_door_frame = paint(kit_chunky_door_frame(house_len, house_dep, house_door_bay), pal_trim_white())
+bld_cottage_a_mesh_panes = paint(kit_house_panes(house_len, house_dep, house_door_bay, house_back_windows), pal_window())
+bld_cottage_a_mesh_frames = paint(kit_chunky_frames(house_len, house_dep, house_door_bay, house_back_windows), pal_trim_white())
+bld_cottage_a_mesh_roof = paint(kit_cottage_roof(house_len, house_dep, house_roof_rise, house_roof_over, house_roof_thick), pal_roof_slate())
+bld_cottage_a_mesh_fascia = paint(kit_fascia(house_len, house_dep, house_roof_rise, house_roof_over, house_roof_thick), pal_trim_white())
+bld_cottage_a_mesh_chimney = paint(kit_tall_chimney(house_len, house_dep, house_roof_rise, house_chimney_x), pal_brick())
+bld_cottage_a_colonly = kit_house_collision(house_len, house_dep)

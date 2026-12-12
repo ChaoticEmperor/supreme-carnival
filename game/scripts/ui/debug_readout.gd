@@ -4,6 +4,9 @@ extends CanvasLayer
 ## alive and draw calls, with a button that switches the soak test on and off and
 ## one that steps through the ways the horde is drawn (HordeViews.Mode).
 
+## The standalone scene that shows the look the game is to have (docs/STYLE_BIBLE.md).
+const STYLE_SCENE: String = "res://scenes/style_target.tscn"
+
 signal soak_toggled(on: bool)
 signal models_toggled(mode: int)
 
@@ -45,6 +48,12 @@ func _ready() -> void:
 	_models_button.focus_mode = Control.FOCUS_NONE
 	_models_button.pressed.connect(func() -> void: set_models((models_mode + 1) % HordeViews.Mode.size()))
 	column.add_child(_models_button)
+	var style: Button = Button.new()
+	style.text = tr("STYLE TARGET")
+	style.add_theme_font_size_override(&"font_size", font_size)
+	style.focus_mode = Control.FOCUS_NONE
+	style.pressed.connect(func() -> void: get_tree().change_scene_to_file(STYLE_SCENE))
+	column.add_child(style)
 	_window_start_usec = Time.get_ticks_usec()
 	_show_button()
 	show_numbers(0.0, 0.0)

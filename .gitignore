@@ -35,3 +35,7 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Reference pictures that are not ours to publish (docs/style_refs/README.md)
+docs/style_refs/*.jpg
+docs/style_refs/*.png

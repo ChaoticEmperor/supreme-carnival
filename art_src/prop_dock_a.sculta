@@ -1,0 +1,16 @@
+# prop_dock_a: four metres of wooden dock. Spec: art_src/specs/prop_dock_a.md
+# It runs along X: planks across with gaps between them, on two beams, on six posts
+# that stand a little proud of the deck.
+
+dock_len = 4.0
+dock_wid = 1.8
+dock_deck_z = 0.5      # height of the deck's underside above the model's foot
+dock_plank = 0.36      # width of a plank; the gap is what is left of 0.4
+
+prop_dock_a_mesh_planks = shade([box(dock_plank, dock_wid, 0.07, z0=dock_deck_z, at=(-dock_len / 2 + 0.2 + 0.4 * i, 0, 0)) for i in range(dock_len / 0.4)], pal_timber_honey(), 0.12)
+_beams = box(dock_len, 0.14, 0.14, z0=dock_deck_z - 0.13, at=[(0, dock_wid / 2 - 0.25, 0), (0, -dock_wid / 2 + 0.25, 0)])
+_posts = box(0.18, 0.18, dock_deck_z + 0.36, z0=0, at=[(-dock_len / 2 + 0.15, dock_wid / 2 - 0.25, 0), (-dock_len / 2 + 0.15, -dock_wid / 2 + 0.25, 0), (0, dock_wid / 2 - 0.25, 0), (0, -dock_wid / 2 + 0.25, 0), (dock_len / 2 - 0.15, dock_wid / 2 - 0.25, 0), (dock_len / 2 - 0.15, -dock_wid / 2 + 0.25, 0)])
+# Two cross beams tie the sides together.
+_ties = box(0.14, dock_wid - 0.4, 0.12, z0=dock_deck_z - 0.13, at=[(-dock_len / 4, 0, 0), (dock_len / 4, 0, 0)])
+prop_dock_a_mesh = shade(_beams | add(_posts) | add(_ties), pal_timber_cedar(), 0.3)
+prop_dock_a_colonly = box(dock_len, dock_wid, dock_deck_z + 0.07, z0=0)

@@ -1,0 +1,73 @@
+# Style bible
+
+The look the whole game is to have, as rules that can be checked. Written on 12 December
+2026 from two reference pictures the owner supplied (`docs/style_refs/ref_diorama.jpg`, an
+isometric coastal diorama, and `docs/style_refs/ref_lighthouse.jpg`, a Nordic coastal
+village). The pictures are a guide to style only; no shape, layout or design in them is
+copied. They are kept out of Git (see `docs/style_refs/README.md`).
+
+The pipeline does not change: Sculta only, no textures, colours stored on the model, rigid
+parts, batching, Godot's Mobile renderer on phones (Compatibility in the browser), and 60
+frames per second on phones as the floor.
+
+**Status: a target, not yet the game.** The rules below are shown in one standalone scene,
+`game/scenes/style_target.tscn`. Nothing else has been changed. The owner approves the
+scene's picture before the style is rolled out.
+
+## 1. Proportions and geometry
+
+| Rule | How it is built | Where |
+| --- | --- | --- |
+| Chunky diorama scale: trim is thicker than life | Roof 0.32 m thick, 0.65 m past the walls; white boards 0.14 m thick on every roof edge and 0.22 m up every corner; window frames 0.15 m wide with a sill that sticks out 0.26 m | `kit_cottage_roof`, `kit_fascia`, `kit_corner_boards`, `kit_chunky_frames` |
+| A visible foundation and a step | A stone band 0.42 m high, proud of the walls, fading into the ground; a step at the door | `kit_stone_base`, `kit_chunky_door_frame` |
+| A raised chimney | 0.75 m above the ridge, with a cap, near the ridge so it breaks the outline from the game camera | `kit_tall_chimney` |
+| Cliffs and rocks are stacked angular blocks | Boxes of uneven size, turned and tipped a few degrees, a smaller row on a larger; never a smooth or rounded shape | `env_cliff` |
+| Rock has a sunlit top and a dark side | Tops in `pal_cliff_top`, sides in `pal_cliff` darkening to the ground | `env_cliff`, `env_rock` |
+| Pines are stepped cones in two or three greens | Six-sided skirts, deep green at the bottom to sunlit green at the top | `env_pine_skirt` with `pal_pine_deep`, `pal_pine_mid`, `pal_pine_sun` |
+| Autumn bushes break up green and grey | Small faceted lumps in orange with a red side; a few, not many | `env_blob`, `env_bush_a` |
+| Timber shows its planks | Planks 0.36 m wide with a 0.04 m gap, on beams and posts that stand above the deck | `prop_dock_a` |
+
+## 2. Palette
+
+`art_src/lib/palette.sculta` is the only place a colour is written. `tools/build_palette.sh`
+writes `game/scripts/data/palette.gd` from it, so scripts use the same colours
+(`Palette.GRASS_SUN`); a test fails if the two differ.
+
+| Use | Colours |
+| --- | --- |
+| Walls | `pal_barn_red`, `pal_coast_blue`, `pal_sage`, `pal_wall_cream` |
+| Roofs | `pal_roof_slate`, `pal_terracotta` |
+| Trim | `pal_trim_white` on every edge that should read from far away |
+| Brick and timber | `pal_brick`, `pal_timber_honey` (decks), `pal_timber_cedar` (posts and beams) |
+| Ground | `pal_grass_sun`, `pal_sand_warm` |
+| Rock | `pal_cliff` (sides), `pal_cliff_top` (tops) |
+| Plants | `pal_pine_deep`, `pal_pine_mid`, `pal_pine_sun`; `pal_autumn_orange`, `pal_autumn_red` |
+| Water | `pal_water_shallow`, `pal_water_deep`, `pal_foam` |
+
+**Not done yet (waits for approval):** `VillageWorld` and `archetypes.json` still hold
+colours of their own. Rolling the style out includes moving them to `Palette`.
+
+## 3. Light, shade and air
+
+| Rule | Value in the style target |
+| --- | --- |
+| A warm sun, fairly high, with crisp but soft-edged shadows | 50 degrees up, colour (1.0, 0.93, 0.80), energy 0.82 |
+| A cool sky that fills every shadow, so shaded faces are slate-blue, never grey or black | Ambient (0.56, 0.68, 0.88), energy 0.34 |
+| The sun and the sky together must not wash out the pale colours | Sun plus ambient stays near 1.15; no tone mapping curve, so colours on screen are the palette's |
+| Things stand on the ground | `shade()` and `ground_fade()` on rocks, cliffs, trees, bushes, timber and foundations; never across a house's big flat walls |
+| Water | A flat sheet; turquoise at the shore to deep blue 10 m out; a white foam band against the shore and a thin foam line that drifts out; scattered sun glints. No depth or screen texture is read (`assets/shaders/water.gdshader`, `water_plane.gd`) |
+| Air | Depth fog in the sky's colour, density 0.0012: barely there at the game camera's distance |
+
+On PC and macOS the same scene may add glow, a longer shadow distance and a higher
+resolution scale; those are settings, not assets (decision 32).
+
+## 4. What the references have that this pipeline cannot give
+
+The two pictures are not renders of low-poly game scenes. They look like paintings made by
+an image generator: light bounces between surfaces, every crevice is softly darkened, and
+surfaces carry painted detail (roof tiles, plank grain, rock cracks, leaf clusters).
+Counting what is drawn, the diorama alone would need several hundred thousand triangles and
+textures to reproduce as shown. What carries over to an untextured phone game is the
+choices: palette, trim contrast, warm light with cool shadows, proportions and density of
+props. What does not carry over is bounced light, soft crevice shading everywhere, and
+painted surface detail.
