@@ -1,6 +1,7 @@
 bld_house_long_a	700	9.00 x 5.00 x 5.20
 bld_house_small_a	492	7.00 x 5.00 x 5.20
 bld_house_small_b	492	7.00 x 5.00 x 4.70
+bld_house_small_x	604	7.00 x 4.95 x 5.20
 chr_kit_base	2366	0.68 x 0.62 x 1.86
 chr_player_base	240	0.70 x 0.48 x 1.79
 chr_zombie_base	228	0.70 x 0.35 x 1.79
@@ -10,12 +11,14 @@ env_rock_b	48	0.87 x 0.68 x 0.40
 env_tree_pine_a	144	2.70 x 2.34 x 6.40
 env_tree_pine_b	144	3.00 x 2.60 x 5.60
 env_tree_pine_c	112	2.00 x 1.73 x 3.40
+env_tree_pine_x	144	3.00 x 2.60 x 5.60
 kit_wall_2m_a	12	2.00 x 0.20 x 2.80
 kit_wall_4m_a	12	4.00 x 0.20 x 2.80
 kit_wall_door_a	68	2.00 x 0.26 x 2.80
 kit_wall_window_a	104	2.00 x 0.26 x 2.80
 prop_campfire_a	254	1.20 x 1.21 x 0.57
 prop_crate_a	156	1.00 x 1.00 x 0.90
+prop_crate_x	380	1.00 x 1.00 x 0.90
 prop_fence_a	64	2.00 x 0.11 x 1.00
 prop_woodpile_a	382	1.24 x 0.80 x 0.85
 ref_palette	480	9.40 x 5.80 x 0.20

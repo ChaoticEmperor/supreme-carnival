@@ -375,3 +375,26 @@ default. A debug button swaps the horde to modular characters so the owner can m
 on the phone. The player is still the box figure. Version 1's scope said "one zombie type
 with two colour and shape variants"; five archetypes go beyond that on the owner's word.
 
+### 32. Platforms: phones first at 60 frames per second; PC and macOS on itch.io with the same assets (owner, 12 December 2026)
+
+Mobile is the primary target, and **60 frames per second on phones is the hard floor** (the
+plan's gates asked for 30). The game will also be released on itch.io for PC and macOS with
+the same assets and higher settings at run time: resolution scale, shadows, distance fog and
+post-processing. So the assets are built once for the phone, and everything that costs more
+is a setting, not a second set of models.
+
+### 33. The look: raise it with baked shading; keep the rules (owner, 12 December 2026)
+
+After the report in `docs/RESEARCH_NOTES.md` the owner decided:
+
+- Keep: Sculta only, no textures (vertex colours), rigid-part characters, strict batching.
+- Trial first, beside the current models, before anything in the game changes: baked
+  shading in corners and at bases, a fade towards the ground at the foot, softened edges
+  with weighted normals; and a black-silhouette check in the catalogue. Keep the triangle
+  cost tight.
+- Sizes and variety must come from programs, not from hand-built variants: parameterised
+  Sculta scripts, seeded generators, and a 27-slice shader where it fits, for houses,
+  fences, crates, rocks and trees, while staying friendly to batching.
+- Make this game look polished first; keep the asset rules, generators and validator clean
+  enough to reuse on later projects.
+

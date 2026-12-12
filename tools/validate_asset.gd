@@ -94,7 +94,7 @@ func _check(name: String) -> void:
 	summary.close()
 	if not is_reference:
 		_check_spec(name, spec, triangles, low, high)
-	_check_colours(name)
+	_check_colours(name, spec_value(spec, "colours") == "shaded")
 
 
 func _check_spec(name: String, spec: String, triangles: int, low: Vector3, high: Vector3) -> void:
@@ -129,7 +129,9 @@ func _check_spec(name: String, spec: String, triangles: int, low: Vector3, high:
 
 
 ## Every corner of every visible face must carry a palette colour.
-func _check_colours(name: String) -> void:
+## A spec that says "colours: shaded" may darken and fade its palette colours
+## (baked shading), so only missing and plain white colours are faults there.
+func _check_colours(name: String, shaded: bool = false) -> void:
 	var document: GLTFDocument = GLTFDocument.new()
 	var state: GLTFState = GLTFState.new()
 	if document.append_from_file("%s/art_out/%s.glb" % [_root, name], state) != OK:
@@ -148,7 +150,7 @@ func _check_colours(name: String) -> void:
 				continue
 			var strangers: Dictionary[Color, bool] = {}
 			for stored: Color in colours as PackedColorArray:
-				if not _in_palette(stored):
+				if (not shaded and not _in_palette(stored)) or (shaded and stored.is_equal_approx(Color.WHITE)):
 					strangers[stored.linear_to_srgb()] = true
 			for colour: Color in strangers:
 				var hint: String = " (plain white means a face lost its colour: paint after the last add, cut or bevel)" if colour.is_equal_approx(Color.WHITE) else ""

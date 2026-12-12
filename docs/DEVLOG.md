@@ -1240,6 +1240,44 @@ ask for and want splitting.
 
 ---
 
+## 12 December 2026: Trial of the look, and the silhouette check (build 33)
+
+The owner's answers to the report's questions are decisions 32 and 33. This entry is the
+trial; nothing in the game changed.
+
+- **Shared macros** (`art_src/lib/asset_lib.sculta`): `shade` (a colour that darkens
+  towards the part's base and underside), `ground_fade` (a fade towards the ground's shade
+  at the foot), `soft_edges` (a narrow bevel with weighted normals).
+- **Three trial models,** names ending in `_x`, valid, not used in the game:
+  `prop_crate_x` (380 triangles; the crate has 156), `bld_house_small_x` (604; 492),
+  `env_tree_pine_x` (144; 144).
+- **Validator:** a spec may say `colours: shaded`; then darkened palette colours are
+  allowed and only missing or plain white colours are faults.
+- **Catalogue:** a section at the top shows current models above and trials below, from the
+  game camera's angle, on grass, in the game's daylight (`tools/render_compare.gd`). Every
+  model has a black silhouette, enlarged and at game size (`tools/render_views.gd`).
+
+**What the pictures show (the agent's reading; the owner decides):**
+
+- Shading and the ground fade are visible from the game camera and cost no triangles: the
+  house's walls and the crate's sides darken towards the ground, the pine's skirts read as
+  layers. First round was too dark at the foot; softened once.
+- The softened edges cannot be seen from the game camera. They are where all the extra
+  triangles go (224 on the crate, 112 on the house).
+- Silhouettes at game size: characters, houses, pines read. The axe, the fence and the
+  grass tuft nearly vanish; for the axe that matters.
+
+**Checked:** asset build passes (25 models valid, 24 silhouettes, two comparisons).
+`tools/run_tests.sh` passes, 183 tests.
+
+**Owner's test steps:** open the asset catalogue (`/assets/`) once the page has rebuilt.
+The comparison is at the top; each model's silhouette is in its card. Say which of the three
+changes to roll out to all models.
+
+**Suggested commit message:** `Trial of the look: baked shading, ground fade, softened edges; silhouette check; platform decisions`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

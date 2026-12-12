@@ -20,6 +20,8 @@ The timings are starting values, stored in one balance resource and tuned during
 
 **In version 1**
 
+- Platforms (owner, 12 December 2026, decision 32): Android first, at 60 frames per second on phones; also PC and macOS on itch.io, same assets, higher settings
+
 - One map: a village of 8 to 10 buildings on a ground of roughly 100 by 100 metres
 - One player character, one pistol, one melee attack
 - One zombie type with two colour and shape variants, up to 50 on screen (widened by the owner on 11 December 2026 to modular villager zombies of several archetypes, decision 31)

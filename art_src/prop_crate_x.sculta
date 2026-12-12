@@ -1,0 +1,24 @@
+# prop_crate_x: the wooden crate with softened edges and shaded colours (a trial beside prop_crate_a). Spec: art_src/specs/prop_crate_x.md
+# Two visible parts (boards and frame), because one part can hold one colour
+# per direction only, and a collision box.
+
+crate_w = 1.0          # width and depth
+crate_h = 0.9
+crate_frame = 0.1      # width of the frame's rails and posts
+crate_inset = 0.03     # how far the boards sit behind the frame
+
+# The boards: one box, a little smaller than the frame, with a paler lid.
+_boards = box(crate_w - 2 * crate_inset, crate_w - 2 * crate_inset, crate_h - crate_inset, z0=0)
+prop_crate_x_mesh = paint_top(ground_fade(shade(_boards, pal_wood())), pal_wood_pale())
+
+# The frame: a rail round the bottom, a rail round the top, a post on each corner.
+_rail = box(crate_w, crate_w, crate_frame, z0=0)
+  | cut(box(crate_w - 2 * crate_frame, crate_w - 2 * crate_frame, crate_frame * 3, z0=-crate_frame))
+_corner = (crate_w - crate_frame) / 2
+_posts = box(crate_frame, crate_frame, crate_h, z0=0,
+  at=[(_corner, _corner, 0), (-_corner, _corner, 0), (_corner, -_corner, 0), (-_corner, -_corner, 0)])
+_frame = _rail | add(_rail, at=(0, 0, crate_h - crate_frame)) | add(_posts)
+prop_crate_x_mesh_frame = ground_fade(shade(soft_edges(_frame, 0.015), pal_wood_dark(), 0.2))
+
+# Collision: the plain outer box.
+prop_crate_x_colonly = box(crate_w, crate_w, crate_h, z0=0)

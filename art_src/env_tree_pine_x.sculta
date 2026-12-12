@@ -1,0 +1,13 @@
+# env_tree_pine_x: the green pine with skirts that darken underneath (a trial beside env_tree_pine_b). Spec: art_src/specs/env_tree_pine_x.md
+
+tree_h = 5.6
+tree_trunk_h = 0.9
+tree_base_r = 1.5
+
+env_tree_pine_x_mesh_trunk = ground_fade(env_trunk(0.2, tree_trunk_h + 0.4))
+env_tree_pine_x_mesh = env_skirt_shaded(tree_trunk_h, 2.7, tree_base_r, 0, pal_leaf_green_dark())
+env_tree_pine_x_mesh_b = env_skirt_shaded(1.9, 3.7, tree_base_r * 0.82, 30, pal_leaf_green())
+env_tree_pine_x_mesh_c = env_skirt_shaded(2.9, 4.7, tree_base_r * 0.62, 12, pal_leaf_green_dark())
+env_tree_pine_x_mesh_d = env_skirt_shaded(3.9, tree_h, tree_base_r * 0.42, 44, pal_leaf_green())
+
+env_tree_pine_x_colonly = box(0.6, 0.6, 2.0, z0=0)

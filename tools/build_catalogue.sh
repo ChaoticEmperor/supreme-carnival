@@ -51,6 +51,14 @@ done < "$DATA"
 # 2. Write the page.
 count="$(wc -l < "$DATA" | tr -d ' ')"
 {
+	# Trials of the look, if their pictures were drawn (tools/build_assets.sh).
+	trials=""
+	if [ -f art_out/compare_look_wide.png ] && [ -f art_out/compare_look_close.png ]; then
+		trials='<h2>Trial of the look: baked shading, ground fade, softened edges</h2>
+<p class="note">Upper row: the models as they are in the game. Lower row: the trial versions (names ending in _x), which are not used in the game. Both rows are seen from the game camera&#39;s angle, on grass, in the game&#39;s daylight.</p>
+<img class="sheet" src="compare_look_wide.png" alt="Pine and house, current above and trial below" loading="lazy">
+<img class="sheet" src="compare_look_close.png" alt="Crate, current above and trial below" loading="lazy">'
+	fi
 	cat <<HEAD
 <!DOCTYPE html>
 <html lang="en">
@@ -77,6 +85,7 @@ count="$(wc -l < "$DATA" | tr -d ' ')"
 <body>
 <h1>Asset catalogue</h1>
 <p class="note">$count models. Each is built from its script in art_src/. Drag a model on the right to turn it. Revisions are the changes to the model's script recorded in Git.</p>
+$trials
 <div class="grid">
 HEAD
 	while IFS=$'\t' read -r name tris size; do
@@ -97,6 +106,10 @@ HEAD
 			views="${name}_views.png"
 			views_note="drawn by the game engine: front, right side, top, three-quarter"
 		fi
+		silhouette_row=""
+		if [ -f "art_out/${name}_silhouette.png" ]; then
+			silhouette_row="<dt>Silhouette</dt><dd><img class=\"sheet\" src=\"${name}_silhouette.png\" alt=\"Black silhouette of $name\" loading=\"lazy\"><br>Left: enlarged. Right: as small as in the game. It should be recognisable in both.</dd>"
+		fi
 		cat <<CARD
 <div class="card">
 <h2>$name</h2>
@@ -106,6 +119,7 @@ HEAD
 </div>
 <dl>
 <dt>Kind</dt><dd>$kind</dd>
+$silhouette_row
 <dt>Left picture</dt><dd>$views_note</dd>
 <dt>Triangles</dt><dd>$tris</dd>
 <dt>Size</dt><dd>$size m</dd>

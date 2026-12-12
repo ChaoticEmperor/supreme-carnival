@@ -222,7 +222,21 @@ if command -v xvfb-run >/dev/null 2>&1 && . tools/godot_env.sh 2>/dev/null; then
         --resolution 1024x1024 -s "$PWD/tools/render_views.gd" -- \
         "res://assets/models/$name.glb" "$PWD/art_out/${name}_views.png" \
         2>&1 | grep -q "views .*: OK" || echo "  NOTE  the game-engine views of $name could not be drawn." >&2
+    xvfb-run -a -s "-screen 0 768x384x24" "$GODOT" --path game --rendering-driver opengl3 \
+        --resolution 768x384 -s "$PWD/tools/render_views.gd" -- \
+        "res://assets/models/$name.glb" "$PWD/art_out/${name}_silhouette.png" silhouette \
+        2>&1 | grep -q "views .*: OK" || echo "  NOTE  the silhouette of $name could not be drawn." >&2
   done
+  # Trials of the look: current models (upper row) beside trial ones (lower row).
+  compare() {   # compare <out.png> <metres high> <spacing> <models> -- <models>
+    xvfb-run -a -s "-screen 0 1600x1000x24" "$GODOT" --path game --rendering-driver opengl3 \
+        --resolution 1600x1000 -s "$PWD/tools/render_compare.gd" -- "$PWD/art_out/$1" "${@:2}" \
+        2>&1 | grep "comparison" || echo "  NOTE  the comparison $1 could not be drawn." >&2
+  }
+  if [ -f game/assets/models/bld_house_small_x.glb ] && [ -f game/assets/models/prop_crate_x.glb ] && [ -f game/assets/models/env_tree_pine_x.glb ]; then
+    compare compare_look_wide.png 17 9.5 env_tree_pine_b bld_house_small_a -- env_tree_pine_x bld_house_small_x
+    compare compare_look_close.png 5 2.2 prop_crate_a -- prop_crate_x
+  fi
   # The line-up of modular characters put together from the part kit.
   if [ -f game/assets/models/chr_kit_base.glb ]; then
     xvfb-run -a -s "-screen 0 1600x900x24" "$GODOT" --path game --rendering-driver opengl3 \
