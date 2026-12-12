@@ -1,0 +1,59 @@
+# env_plant_a: a tall broad-leaf plant on a thin stalk, with a clump of low leaves and grass at its foot. Spec: art_src/specs/env_plant_a.md
+
+stalk_h = 1.35        # metres from the ground to where the big leaves start
+stalk_r = 0.038
+leaf_len = 1.05       # the big leaves
+leaf_wide = 0.22
+side_len = 0.5        # the short pale leaf at the left, as a share of leaf_len
+broad_len = 0.95      # the broad olive leaf
+broad_wide = 0.3
+broad_drop = 0.35     # it starts this far below the other big leaves
+wisp_n = 4            # thin dry stems on the right
+wisp_h = 1.45
+wisp_r = 0.022
+low_n = 8             # broad low leaves round the foot
+low_len = 0.8
+low_rise = 60         # degrees the low leaves stand up before they arch over
+low_wide = 0.2
+blade_n = 16          # grass blades between the low leaves
+blade_h = 0.95
+plant_seed = 4
+lf_sq = 0.08          # leaves are built squashed flat and stretched back after painting (see lf_paint)
+lf_fold = 0.22        # how far the edges hang below the rib, as a share of the width
+lf_thick = 0.035
+lf_stem = 0.05        # a leaf starts this far from the middle
+
+# ---- Leaves (kept in each plant generator; the build reads one file) ----
+# A leaf is a folded sheet through four stations along its rib: narrow at the stem, widest a
+# third of the way out, pointed at the tip. It starts `rise` degrees above level and each of
+# its three lengths bends `fall` degrees further down. Both edges lie below the rib.
+def lf_pt(x, z, a, y, d) = (x + d * sind(a), y, (z - d * cosd(a)) * lf_sq)
+def lf_row(x, z, a, ww) = [lf_pt(x, z, a, -ww / 2, lf_fold * ww), lf_pt(x, z, a, 0, 0), lf_pt(x, z, a, ww / 2, lf_fold * ww)]
+def lf_sheet(w, a0, a1, a2, x1, z1, x2, z2, x3, z3) = sheet([lf_row(lf_stem, 0, a0, w * 0.2), lf_row(x1, z1, (a0 + a1) / 2, w), lf_row(x2, z2, (a1 + a2) / 2, w * 0.75), lf_row(x3, z3, a2, w * 0.04)], t=lf_thick * lf_sq)
+def lf_arc(w, a, b, c, a0, a1, a2) = lf_sheet(w, a0, a1, a2, lf_stem + a * cosd(a0), a * sind(a0), lf_stem + a * cosd(a0) + b * cosd(a1), a * sind(a0) + b * sind(a1), lf_stem + a * cosd(a0) + b * cosd(a1) + c * cosd(a2), a * sind(a0) + b * sind(a1) + c * sind(a2))
+def lf_leaf(len, w, rise, fall) = lf_arc(w, len * 0.3, len * 0.35, len * 0.35, rise, rise - fall, rise - 2 * fall)
+# One leaf turned `turn` degrees round the plant (0 is +X) and lifted to height z.
+def lf_one(len, w, rise, fall, turn, z) = lf_leaf(len, w, rise, fall) | rot(0, 0, turn) | move(0, 0, z * lf_sq)
+# Leaf i of a ring of n, uneven in length, rise and turn.
+def lf_ring_leaf(i, n, seed, len, w, rise, fall, turn0, z) = lf_one(len * (1 + 0.15 * jitter(seed, i + 60)), w, rise + 8 * jitter(seed, i + 20), fall, turn0 + i * 360 / n + 10 * jitter(seed, i), z)
+# A dark colour all over, then a sunny one on every face that looks up; then stretched back to full height.
+def lf_paint(m, under, c) = paint_top(shade(m | flat(), under, 0.3), c) | scale(1, 1, 1 / lf_sq)
+# A grass blade: a flat three-sided spike leaning outward, i of a ring of n at radius r.
+def lf_blade(i, n, seed, r, h, lean, turn0) = cone(0.05, 0.004, h * (1 + 0.2 * jitter(seed, i + 30)), segs=3) | align_z0(0) | scale(1, 0.35, 1) | rot(0, lean + 8 * jitter(seed, i + 40), 0) | move(r, 0, 0.03) | rot(0, 0, turn0 + i * 360 / n + 9 * jitter(seed, i + 50))
+
+# The stalk and a low root, one piece.
+env_plant_a_mesh = ground_fade(shade(cone(stalk_r, stalk_r * 0.6, stalk_h + 0.05, segs=5) | align_z0(0) | add(cone(0.26, 0.16, 0.07, segs=6) | align_z0(0)) | flat(), pal_frond_shade(), 0.2))
+# Big leaves at the top: one standing almost straight up, and a broad olive one that starts lower
+# on the stalk and reaches up to the right of the picture (screen right is turn 45).
+env_plant_a_mesh_leaves = lf_paint(lf_one(leaf_len, leaf_wide, 80, 3, 100, stalk_h), pal_plant_gold(), pal_plant_leaf())
+# The pale leaves that catch the sun: a long one out to the right, a short one to the left.
+env_plant_a_mesh_leaves_c = lf_paint(lf_one(leaf_len * 0.8, leaf_wide * 0.8, 24, 9, 48, stalk_h + 0.02) | add(lf_one(leaf_len * side_len, leaf_wide * 0.8, 22, 10, 225, stalk_h)), pal_plant_gold(), pal_plant_cream())
+env_plant_a_mesh_leaves_b = lf_paint(lf_one(broad_len, broad_wide, 42, 7, 35, stalk_h - broad_drop) | add(lf_one(leaf_len * 0.5, leaf_wide, 55, 10, 160, stalk_h - 0.1)) | add(lf_one(leaf_len * 0.45, leaf_wide * 0.8, 40, 12, 285, stalk_h - 0.15)), pal_frond_shade(), pal_jungle_mid())
+# Low leaves and grass round the foot: a dark olive mound.
+# (Every second leaf goes in its own part: neighbours touch at the stem, and Sculta would weld them.)
+env_plant_a_mesh_low = lf_paint([lf_ring_leaf(2 * i, low_n, plant_seed, low_len, low_wide, low_rise, 14, 20, 0.04) for i in range(low_n / 2)], pal_jungle_deep(), pal_frond_mid())
+env_plant_a_mesh_low_b = lf_paint([lf_ring_leaf(2 * i + 1, low_n, plant_seed, low_len * 0.85, low_wide, low_rise - 8, 16, 20, 0.04) for i in range(low_n / 2)], pal_jungle_deep(), pal_plant_clump())
+env_plant_a_mesh_blades = shade([lf_blade(i, blade_n, plant_seed, 0.14, blade_h, 14, 10) for i in range(blade_n)] | flat(), pal_frond_mid(), 0.45)
+env_plant_a_mesh_blades_b = shade([lf_blade(i, blade_n, plant_seed + 3, 0.36, blade_h * 0.62, 26, 0) for i in range(blade_n)] | flat(), pal_plant_clump(), 0.45)
+# A few thin dry stems reaching up on the right of the picture, as high as the big leaves.
+env_plant_a_mesh_wisps = shade([cone(wisp_r, 0.003, wisp_h * (1 - 0.12 * i), segs=3) | align_z0(0) | rot(0, 16 + 5 * i, 0) | move(0.2, 0, 0.03) | rot(0, 0, 20 + 16 * i) for i in range(wisp_n)] | flat(), pal_jungle_lime(), 0.3)

@@ -1,10 +1,35 @@
-# prop_pergola_a: a small shelter of posts and slats for a dock. Spec: art_src/specs/prop_pergola_a.md
+# prop_pergola_a: a small dock with a low slatted shelter on it. Spec: art_src/specs/prop_pergola_a.md
+# A plank platform on posts over the water (planks along Y), and on its middle a shelter
+# of four posts with a lean-to roof of boards that rises towards +X.
 
-perg_len = 2.2
-perg_dep = 1.7
-perg_h = 1.9
+perg_plat_x = 1.9
+perg_plat_y = 2.1
+perg_deck_z = 0.5         # underside of the planks above the model's foot (the lagoon bed)
+perg_plank_t = 0.07
+perg_n = 7                # deck planks
+perg_post_dx = 0.72       # shelter posts stand at x = +-this
+perg_post_dy = 0.40       # and at y = +-this
+perg_h = 1.0              # height of the roof above the deck at the middle
+perg_pitch = 12           # degrees the roof rises towards +X
+perg_roof_x = 1.75
+perg_roof_y = 0.9
+perg_boards = 6           # roof boards
+perg_top = perg_deck_z + perg_plank_t
+perg_rise = sind(perg_pitch) / cosd(perg_pitch)
 
-prop_pergola_a_mesh = ground_fade(shade(box(0.12, 0.12, perg_h, z0=0, at=[(-perg_len / 2 + 0.1, -perg_dep / 2 + 0.1, 0), (perg_len / 2 - 0.1, -perg_dep / 2 + 0.1, 0), (-perg_len / 2 + 0.1, perg_dep / 2 - 0.1, 0), (perg_len / 2 - 0.1, perg_dep / 2 - 0.1, 0)])
-  | add(box(perg_len + 0.3, 0.1, 0.12, z0=perg_h - 0.06, at=[(0, -perg_dep / 2 + 0.1, 0), (0, perg_dep / 2 - 0.1, 0)]))
-  | add(box(0.1, perg_dep, 0.1, z0=perg_h - 0.06, at=[(-perg_len / 2 + 0.1, 0, 0), (perg_len / 2 - 0.1, 0, 0)])), pal_deck_dark(), 0.2))
-prop_pergola_a_mesh_slats = paint([box(0.3, perg_dep + 0.3, 0.06, z0=perg_h + 0.05, at=(-perg_len / 2 + 0.2 + 0.45 * i, 0, 0)) for i in range(5)], pal_deck_brown())
+def perg_deck_plank(i) = box(perg_plat_x / perg_n - 0.03, perg_plat_y - 0.03 * (1 + jitter(2, i)), perg_plank_t, z0=perg_deck_z, at=(-perg_plat_x / 2 + perg_plat_x / perg_n * (i + 0.5), 0.015 * jitter(4, i), 0))
+def perg_post(sx, sy) = box(0.09, 0.09, perg_h + sx * perg_post_dx * perg_rise, z0=perg_top - 0.02, at=(sx * perg_post_dx, sy * perg_post_dy, 0))
+def perg_rail(sy) = box(perg_roof_x - 0.04, 0.07, 0.11) | rot(0, -perg_pitch, 0) | move(0, sy * perg_post_dy, perg_top + perg_h - 0.02)
+def perg_tie(sx) = box(0.07, perg_roof_y - 0.06, 0.07, at=(sx * perg_post_dx, 0, perg_top + perg_h + sx * perg_post_dx * perg_rise - 0.03))
+def perg_board(i) = box(perg_roof_x + 0.04 * jitter(6, i), perg_roof_y / perg_boards - 0.015, 0.045) | move(0.02 * jitter(8, i), -perg_roof_y / 2 + perg_roof_y / perg_boards * (i + 0.5), 0) | rot(0, -perg_pitch, 0) | move(0, 0, perg_top + perg_h + 0.05)
+
+prop_pergola_a_mesh_planks = shade([perg_deck_plank(i) for i in range(perg_n)], pal_pergola_deck(), 0.12)
+prop_pergola_a_mesh_frame = shade(perg_post(-1, -1) | add(perg_post(1, -1)) | add(perg_post(-1, 1)) | add(perg_post(1, 1)) | add(perg_rail(-1)) | add(perg_rail(1)) | add(perg_tie(-1)) | add(perg_tie(1)), pal_pergola_post(), 0.15)
+# The roof boards in two weathered tones, turn about.
+prop_pergola_a_mesh_slats = shade([perg_board(2 * i) for i in range(perg_boards / 2)], pal_pergola_roof_warm(), 0.1)
+prop_pergola_a_mesh_slats_b = shade([perg_board(2 * i + 1) for i in range(perg_boards / 2)], pal_pergola_roof_streak(), 0.1)
+# Under the deck: a dark apron of beams, on four short posts.
+_apron = box(perg_plat_x - 0.1, perg_plat_y - 0.1, 0.12, z0=perg_deck_z - 0.11)
+_stilts = box(0.14, 0.14, perg_deck_z - 0.1, z0=0, at=[(-perg_plat_x / 2 + 0.2, -perg_plat_y / 2 + 0.2, 0), (perg_plat_x / 2 - 0.2, -perg_plat_y / 2 + 0.2, 0), (-perg_plat_x / 2 + 0.2, perg_plat_y / 2 - 0.2, 0), (perg_plat_x / 2 - 0.2, perg_plat_y / 2 - 0.2, 0)])
+prop_pergola_a_mesh = shade(_apron | add(_stilts), pal_dock_under(), 0.2)
+prop_pergola_a_colonly = box(perg_plat_x, perg_plat_y, perg_top, z0=0)

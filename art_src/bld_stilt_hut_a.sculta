@@ -1,21 +1,119 @@
-# bld_stilt_hut_a: a small timber hut on stilts with a plank roof. Spec: art_src/specs/bld_stilt_hut_a.md
-# The numbers below describe it; the shapes come from art_src/lib/island.sculta.
+# bld_stilt_hut_a: the island's right-hand cabin: brown planks, short stilts, a low sloping plank roof, a lean-to behind. Spec: art_src/specs/bld_stilt_hut_a.md
+# The long wall with the two windows is the front (-Y); the roof slopes down to the front.
+# The +X end is the sunny end with the three-pane window; the lean-to roof runs back (+Y) from that end.
 
-hut_len = 3.4
-hut_dep = 2.8
-hut_stilt = 0.9
-hut_wall = 1.9
-hut_rise = 0.9
-hut_over = 0.45
-hut_rows = 4
-hut_top = hut_stilt + hut_wall
+hu_len = 3.3          # the walls, along the ridge (X)
+hu_dep = 1.7          # the walls, across (Y)
+hu_stilt = 1.6        # height of the floor above the beach (the deck in the picture is 0.7 higher)
+hu_wall = 1.7         # height of the walls up to the eaves
+hu_rise = 0.10        # how much higher the back wall is than the front wall
+hu_over_e = 0.10      # how far the roof passes the walls at the eaves
+hu_over_g = 0.2       # and at the two ends
+hu_rows = 13           # roof planks from the front eave to the back
+hu_plank_t = 0.05     # thickness of a roof plank
+hu_boards = 7         # planks up a wall
+hu_post = 0.14        # radius of a stilt
+hu_store_len = 2.2    # the boarded store under the left of the front: length along X
+hu_ledge_len = 1.3    # the ledge in front of it: length along X
+hu_ledge_out = 0.4    # how far it stands out
+hu_ledge_down = 0.6   # and how far below the floor it is
+lt_wide = 1.0         # the lean-to roof: width (X)
+lt_long = 2.6         # its length (Y), running back from the hut
+lt_in = 0.35          # how far its inner edge is inside the hut's +X end
+lt_up = 0.05          # how much higher its top is than the hut floor
+lt_drop = 0.06        # how much lower its far end is
+lt_planks = 5
+hu_cx = 0.22          # the middle of the whole model, so that it is built around the origin
+hu_cy = 1.1
 
-bld_stilt_hut_a_mesh = shade(isl_walls(hut_len - 0.08, hut_dep - 0.08, hut_stilt, hut_wall, hut_rise), pal_deck_dark(), 0.2)
-bld_stilt_hut_a_mesh_boards = shade(isl_boards(hut_len, hut_dep, hut_stilt, hut_wall, 6), pal_timber_cedar(), 0.12)
-bld_stilt_hut_a_mesh_stilts = ground_fade(shade(isl_stilts(hut_len, hut_dep, hut_stilt, 0.3) | add(isl_braces(hut_len, hut_dep, hut_stilt)), pal_deck_dark(), 0.3))
-bld_stilt_hut_a_mesh_roof = paint(isl_roof_rows(0, hut_rows, hut_len + 2 * hut_over, hut_dep / 2 + hut_over, hut_rise * (hut_dep / 2 + hut_over) / (hut_dep / 2), hut_top - hut_rise * hut_over / (hut_dep / 2), 0.12), pal_deck_brown())
-bld_stilt_hut_a_mesh_roof_b = paint(isl_roof_rows(1, hut_rows, hut_len + 2 * hut_over, hut_dep / 2 + hut_over, hut_rise * (hut_dep / 2 + hut_over) / (hut_dep / 2), hut_top - hut_rise * hut_over / (hut_dep / 2), 0.12) | add(box(hut_len + 2 * hut_over + 0.1, 0.26, 0.14, z0=hut_top + hut_rise + 0.02)), pal_deck_dark())
-bld_stilt_hut_a_mesh_door = paint(box(0.8, 0.1, 1.6, z0=hut_stilt, at=(0.8, -hut_dep / 2, 0)), pal_deck_dark())
-bld_stilt_hut_a_mesh_panes = paint(isl_pane(-0.7, -hut_dep / 2, hut_stilt + 0.8, 0.8, 0.6) | add(isl_pane_end(-hut_len / 2, 0, hut_stilt + 0.8, 0.8, 0.6)), pal_window())
-bld_stilt_hut_a_mesh_frames = paint(isl_shutters(-0.7, -hut_dep / 2, hut_stilt + 0.8, 0.8, 0.6) | add(isl_shutters_end(-hut_len / 2, 0, hut_stilt + 0.8, 0.8, 0.6)), pal_timber_honey())
-bld_stilt_hut_a_colonly = box(hut_len, hut_dep, hut_top, z0=0)
+hu_eave = hu_stilt + hu_wall
+hu_ridge = hu_eave + hu_rise
+hu_wr = hu_dep / 2 + hu_over_e
+hu_rr = hu_rise * 2 * hu_wr / hu_dep
+hu_pitch = atan2d(hu_rise, hu_dep)
+hu_slope = sqrt(4 * hu_wr * hu_wr + hu_rr * hu_rr)
+lt_z = hu_stilt + lt_up
+hu_bh = hu_wall / hu_boards
+hu_yf = -hu_dep / 2
+hu_xe = hu_len / 2
+lt_x0 = hu_xe - lt_in
+lt_y0 = hu_dep / 2 - 0.05
+lt_tilt = atan2d(lt_drop, lt_long)
+lt_pw = lt_wide / lt_planks
+
+def hu_put(m) = m | move(-hu_cx, -hu_cy, 0)
+
+# Walls: one dark block with the low gables (the gaps between planks), and planks laid on it.
+def hu_core() = box(hu_len - 0.06, hu_dep - 0.06, hu_wall, z0=hu_stilt) | add(extrude2d([(-hu_dep / 2 + 0.03, 0), (hu_dep / 2 - 0.03, 0), (hu_dep / 2 - 0.03, hu_rise)], -hu_len / 2 + 0.03, hu_len / 2 - 0.03) | rot(90, 0, 0) | rot(0, 0, 90) | move(0, 0, hu_eave - 0.01))
+def hu_long_boards() = [box(hu_len, 0.05, hu_bh * 0.84, z0=hu_stilt + hu_bh * (i + 0.08), at=[(0, hu_yf, 0), (0, -hu_yf, 0)]) for i in range(hu_boards)]
+def hu_end_boards(x) = [box(0.05, hu_dep, hu_bh * 0.84, z0=hu_stilt + hu_bh * (i + 0.08), at=(x, 0, 0)) for i in range(hu_boards)]
+
+# Roof: long planks lying across the slope, each a little flatter than the roof and of its own length.
+# i counts from the front eave (0) to the back.
+def hu_row(i) = box(hu_len + 2 * hu_over_g + 0.22 * jitter(3, i), hu_slope / hu_rows + 0.05, hu_plank_t)
+  | rot(hu_pitch - 2, 0, 0)
+  | move(0.08 * jitter(5, i), -hu_wr + 2 * hu_wr * (i + 0.5) / hu_rows, hu_eave - hu_rise * hu_over_e / hu_dep + hu_rr * (i + 0.5) / hu_rows + 0.05)
+
+# Windows. fw is the dark one on the front, sw the shuttered one left of it, ew the one in the +X end.
+fw_x = 0.95
+fw_w = 0.9
+fw_h = 0.6
+fw_z = hu_stilt + 0.84
+sw_x = -0.69
+sw_w = 0.64
+sw_h = 0.64
+sw_z = hu_stilt + 0.74
+sill_z = hu_stilt + 0.44   # the ledge board along the front wall, under the windows
+lamp_r = 0.13
+ew_y = 0.14
+ew_w = 0.8
+ew_h = 0.75
+ew_z = hu_stilt + 0.76
+def hu_frame_front(x, z, w, h) = box(w + 0.12, 0.14, 0.06, z0=z - 0.06, at=(x, hu_yf, 0)) | add(box(w + 0.12, 0.14, 0.06, z0=z + h, at=(x, hu_yf, 0)))
+  | add(box(0.06, 0.14, h, z0=z, at=[(x - w / 2 - 0.03, hu_yf, 0), (x + w / 2 + 0.03, hu_yf, 0), (x, hu_yf, 0)]))
+def hu_frame_end(y, z, w, h) = box(0.14, w + 0.12, 0.06, z0=z - 0.06, at=(hu_xe, y, 0)) | add(box(0.14, w + 0.12, 0.06, z0=z + h, at=(hu_xe, y, 0)))
+  | add(box(0.14, 0.06, h, z0=z, at=[(hu_xe, y - w / 2 - 0.03, 0), (hu_xe, y + w / 2 + 0.03, 0), (hu_xe, y - w / 6, 0), (hu_xe, y + w / 6, 0)]))
+
+# Under the floor: round stilts, the floor, a dark boarded back, and the low porch at the front left.
+def hu_posts() = cyl(hu_post, hu_stilt - 0.1, segs=6, at=[(-hu_xe + 0.2, hu_yf + 0.2, 0), (hu_xe - 0.2, hu_yf + 0.2, 0), (-hu_xe + 0.2, -hu_yf - 0.2, 0), (hu_xe - 0.2, -hu_yf - 0.2, 0)]) | align_z0(0)
+def hu_floor() = box(hu_len + 0.1, hu_dep + 0.1, 0.16, z0=hu_stilt - 0.16)
+  | add(box(hu_len - 0.9, 0.08, hu_stilt - 0.1, z0=0, at=(-0.45, -hu_yf - 0.2, 0)))
+  | add(box(0.08, hu_dep - 0.3, hu_stilt - 0.1, z0=0, at=(-hu_xe + 0.2, 0, 0)))
+  | add(box(hu_store_len, 0.08, hu_stilt - 0.1, z0=0, at=(-hu_xe + 0.1 + hu_store_len / 2, hu_yf + 0.07, 0)))
+lg_x = -hu_xe + 0.05 + hu_ledge_len / 2
+lg_y = hu_yf + 0.1 - hu_ledge_out / 2
+lg_z = hu_stilt - hu_ledge_down
+def hu_ledge() = box(hu_ledge_len, hu_ledge_out, 0.08, z0=lg_z - 0.08, at=(lg_x, lg_y, 0))
+  | add(box(0.09, 0.09, lg_z - 0.04, z0=0, at=(lg_x - hu_ledge_len / 2 + 0.06, lg_y - hu_ledge_out / 2 + 0.06, 0)))
+  | add(box(0.1, 0.1, hu_stilt - 0.1, z0=0, at=(lg_x + hu_ledge_len / 2 - 0.05, lg_y - hu_ledge_out / 2 + 0.06, 0)))
+  | add(box(hu_ledge_len - 0.1, 0.05, 0.3, z0=lg_z - 0.5, at=(lg_x, lg_y - hu_ledge_out / 2 + 0.06, 0)))
+
+# The lean-to: planks running back from the hut, a little lower at the far end, on a frame and thin posts.
+def lt_lay(m, x, back, down) = m | rot(-lt_tilt, 0, 0) | move(x, lt_y0 + back, lt_z - down - lt_drop * back / lt_long)
+def lt_plank(k) = lt_lay(box(lt_pw - 0.025, lt_long - 0.25 + 0.22 * jitter(8, k), 0.05) | move(0, (lt_long - 0.25 + 0.22 * jitter(8, k)) / 2, 0), lt_x0 + lt_pw * (k + 0.5), 0, 0.025)
+def lt_frame() = lt_lay(box(0.07, lt_long - 0.3, 0.1) | move(0, (lt_long - 0.3) / 2, 0), lt_x0 + 0.1, 0, 0.1)
+  | add(lt_lay(box(0.07, lt_long - 0.3, 0.1) | move(0, (lt_long - 0.3) / 2, 0), lt_x0 + lt_wide - 0.06, 0, 0.1))
+  | add(lt_lay(box(lt_wide, 0.07, 0.1), lt_x0 + lt_wide / 2, lt_long - 0.4, 0.1))
+  | add(lt_lay(box(lt_wide, 0.07, 0.1), lt_x0 + lt_wide / 2, 0.2, 0.1))
+def lt_post(x, back) = box(0.08, 0.08, lt_z - 0.12 - lt_drop * back / lt_long, z0=0, at=(x, lt_y0 + back, 0))
+def lt_posts() = lt_post(lt_x0 + lt_wide - 0.06, 0.2) | add(lt_post(lt_x0 + lt_wide - 0.06, lt_long - 0.4)) | add(lt_post(lt_x0 + 0.1, lt_long - 0.4))
+
+bld_stilt_hut_a_mesh = shade(hu_put(hu_core()), pal_timber_red(), 0.1)
+bld_stilt_hut_a_mesh_boards = shade(hu_put(hu_long_boards() | add(hu_end_boards(-hu_xe))), pal_cabin_wall_deep(), 0.1)
+bld_stilt_hut_a_mesh_sideboards = shade(hu_put(hu_end_boards(hu_xe) | add(box(0.1, hu_dep + 0.14, 0.18, z0=hu_stilt - 0.17, at=(hu_xe + 0.03, 0, 0)))), pal_hut_awning_mid(), 0.1)
+bld_stilt_hut_a_mesh_trim = paint(hu_put(box(0.08, 0.08, hu_wall, z0=hu_stilt, at=(hu_xe + 0.01, hu_yf - 0.01, 0)) | add(box(0.1, 0.22, hu_wall, z0=hu_stilt, at=(hu_xe + 0.01, -hu_yf - 0.08, 0)))), pal_hut_awning_sun())
+bld_stilt_hut_a_mesh_roof = paint(hu_put(union([hu_row(0), hu_row(3), hu_row(4), hu_row(5), hu_row(8), hu_row(10), hu_row(12)])), pal_cabin_roof_dark())
+bld_stilt_hut_a_mesh_roof_b = paint(hu_put(union([hu_row(2), hu_row(6), hu_row(9)])), pal_deck_dark())
+bld_stilt_hut_a_mesh_roof_c = paint(hu_put(union([hu_row(1), hu_row(7), hu_row(11)])), pal_cabin_roof())
+bld_stilt_hut_a_mesh_panes = paint(hu_put(box(fw_w, 0.1, fw_h, z0=fw_z, at=(fw_x, hu_yf, 0)) | add(box(0.1, ew_w, ew_h, z0=ew_z, at=(hu_xe, ew_y, 0)))), pal_cabin_glass())
+bld_stilt_hut_a_mesh_shutter = paint(hu_put(box(sw_w, 0.1, sw_h, z0=sw_z, at=(sw_x, hu_yf, 0))), pal_hut_awning_shade())
+bld_stilt_hut_a_mesh_frames = paint(hu_put(hu_frame_end(ew_y, ew_z, ew_w, ew_h)), pal_deck_brown())
+bld_stilt_hut_a_mesh_frames_front = paint(hu_put(hu_frame_front(fw_x, fw_z, fw_w, fw_h) | add(hu_frame_front(sw_x, sw_z, sw_w, sw_h)) | add(box(sw_w, 0.14, 0.06, z0=sw_z + sw_h * 0.5, at=(sw_x, hu_yf, 0))) | add(box(hu_len + 0.04, 0.12, 0.07, z0=sill_z, at=(0, hu_yf - 0.02, 0)))), pal_deck_dark())
+bld_stilt_hut_a_mesh_lights = paint(hu_put(box(0.2, 0.12, 0.2, z0=sw_z + 0.06, at=(sw_x + sw_w / 4 + 0.01, hu_yf, 0)) | add(box(0.2, 0.12, 0.2, z0=sw_z + sw_h / 2 + 0.06, at=(sw_x + sw_w / 4 + 0.01, hu_yf, 0)))), pal_deck_brown())
+bld_stilt_hut_a_mesh_dark = shade(hu_put(box(0.1, 0.1, hu_wall, z0=hu_stilt, at=[(-hu_xe, hu_yf, 0), (-hu_xe, -hu_yf, 0)]) | add(box(0.08, 0.09, 1.05, z0=hu_stilt + 0.42, at=(hu_xe + 0.02, ew_y - ew_w / 2 - 0.2, 0))) | add(hu_ledge()) | add(lt_frame())), pal_wood_dark(), 0.15)
+bld_stilt_hut_a_mesh_floor = shade(hu_put(hu_floor()), pal_timber_red(), 0.2)
+bld_stilt_hut_a_mesh_stilts = ground_fade(shade(hu_put(hu_posts() | add(lt_posts())), pal_rock_warm(), 0.25))
+bld_stilt_hut_a_mesh_leanto = paint(hu_put(union([lt_plank(0), lt_plank(2), lt_plank(4)])), pal_hut_awning_sun())
+bld_stilt_hut_a_mesh_leanto_b = paint(hu_put(union([lt_plank(1), lt_plank(3)])), pal_hut_awning_mid())
+bld_stilt_hut_a_mesh_lamp = paint(hu_put(sphere(lamp_r, segs=6, rings=4) | move(fw_x - 0.1, hu_yf - lamp_r, hu_stilt + 0.3)), pal_cabin_lamp())
+bld_stilt_hut_a_colonly = hu_put(box(hu_len, hu_dep, hu_ridge, z0=0))

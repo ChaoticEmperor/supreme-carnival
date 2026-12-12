@@ -1,12 +1,72 @@
-# env_crag_a: a tall outcrop of stacked stones with bushes on top. Spec: art_src/specs/env_crag_a.md
-# Length, depth and seed describe it (art_src/lib/island.sculta, "Rock"). Its face is the -Y side.
+# env_crag_a: a tall outcrop of stacked angular grey blocks with jungle plants on its ledges. Spec: art_src/specs/env_crag_a.md
+# Copied from the reference island. Its face is the -Y side; it steps up towards +Y (the back).
 
-crag_len = 6.0
-crag_dep = 3.6
+crag_len = 4.4       # along X
+crag_dep = 3.7       # along Y
+crag_h = 5.9         # top of the highest small cube (the big slab top is at 5.2)
 crag_seed = 4
+crag_tilt = 6.0      # how many degrees a block may tip
+crag_turn = 16       # how many degrees a block may be turned
+crag_oy = 0.19       # moves the layout below so the whole crag is centred in Y
 
-env_crag_a_mesh = paint(box(crag_len * 0.8, crag_dep * 0.6, 1.2, z0=0) | add(box(crag_len * 0.5, crag_dep * 0.4, 3.0, z0=0, at=(0, crag_dep * 0.15, 0))), pal_rock_warm_dark())
-env_crag_a_mesh_light = isl_rock_paint(env_crag_stones(0, crag_len, crag_dep, crag_seed), pal_rock_warm(), pal_rock_warm_top())
-env_crag_a_mesh_dark = isl_rock_paint(env_crag_stones(1, crag_len, crag_dep, crag_seed), pal_rock_warm_dark(), pal_rock_warm())
-env_crag_a_mesh_green = shade(env_blob(0.7, 0.8, -0.9, 0.4, 0) | move(0, 0, 3.0) | add(env_blob(0.55, 0.7, 0.9, 0.9, 30) | move(0, 0, 3.7)) | add(env_blob(0.6, 0.7, 1.9, -0.2, 50) | move(0, 0, 2.1)) | add(env_blob(0.5, 0.6, -2.2, -0.5, 10) | move(0, 0, 1.2)), pal_palm_leaf_deep(), 0.35)
-env_crag_a_colonly = box(crag_len, crag_dep, 3.0, z0=0)
+kx = crag_len / 4.4
+ky = crag_dep / 3.7
+kz = crag_h / 5.9
+
+# Block k: a four-sided block that narrows a little towards its top, sx by sy on the ground,
+# standing from z0 up to z1 at (x, y), tipped and turned by the seed. Sizes are for a
+# 4.4 x 3.7 x 5.9 crag and stretch with crag_len, crag_dep and crag_h.
+def crag_blk(k, x, y, z0, z1, sx, sy) = cone(0.7071, 0.7071 * (0.92 + 0.05 * jitter(crag_seed, k)), 1, segs=4) | rot(0, 0, 45)
+  | scale(sx * kx, sy * ky, (z1 - z0) * kz) | rot(crag_tilt * jitter(crag_seed, k + 20), crag_tilt * jitter(crag_seed, k + 40), crag_turn * jitter(crag_seed, k + 60))
+  | align_z0(z0 * kz) | move(x * kx, (y + crag_oy) * ky, 0)
+def crag_box(x, y, z1, sx, sy) = box(sx * kx, sy * ky, z1 * kz, z0=0, at=(x * kx, (y + crag_oy) * ky, 0))
+
+# The dark heart that shows in the crevices between the blocks: one connected piece.
+def crag_core() = crag_box(-0.1, -0.2, 1.9, 3.5, 2.7) | add(crag_box(-0.1, 0.55, 2.9, 3.5, 1.7)) | add(crag_box(-1.5, 0.6, 4.9, 1.0, 1.6)) | add(crag_box(0.5, 1.1, 4.8, 2.5, 0.7))
+
+# From the back to the face: the big pale slab at the -X end and a back row with small cubes
+# on it (the top, 5.2 m and more), a recess beside the slab where the plants grow (4 m), a
+# ledge 1.5 m below the slab top with rubble on it, then columns of uneven height standing
+# in front of the ledge. Three tones: warm grey (a), cool grey (b) and the dark foot (c).
+def crag_blocks_a() = [crag_blk(1, -1.5, 0.6, 3.3, 5.2, 1.3, 1.9),
+  crag_blk(3, 0.7, 1.15, 3.3, 5.5, 1.0, 1.0), crag_blk(5, -0.2, 1.3, 5.25, 5.6, 0.55, 0.45), crag_blk(7, 1.6, 1.25, 5.1, 5.5, 0.5, 0.5),
+  crag_blk(9, -1.35, 0.3, 5.2, 5.32, 0.7, 0.45),
+  crag_blk(11, -0.3, 0.1, 2.5, 4.0, 1.1, 1.0), crag_blk(13, 1.65, 0.05, 2.0, 4.5, 1.0, 1.1),
+  crag_blk(15, -1.65, -0.9, 0, 3.7, 0.95, 1.2), crag_blk(17, 0.1, -0.95, 0, 3.8, 0.9, 1.1), crag_blk(19, 1.7, -0.9, 0, 3.0, 0.85, 1.2),
+  crag_blk(21, -1.2, -1.0, 3.6, 3.95, 0.45, 0.4), crag_blk(23, -0.6, -0.7, 3.5, 3.9, 0.5, 0.45)]
+def crag_blocks_b() = [crag_blk(2, -0.35, 1.1, 3.3, 5.25, 1.1, 1.0), crag_blk(4, 1.65, 1.1, 3.0, 5.1, 0.95, 1.1),
+  crag_blk(6, 0.75, 1.2, 5.5, 5.9, 0.5, 0.5), crag_blk(8, 0.2, 0.85, 5.3, 5.6, 0.4, 0.4), crag_blk(10, -1.2, 1.25, 5.2, 5.5, 0.45, 0.4),
+  crag_blk(12, 0.65, 0.15, 2.5, 4.3, 0.9, 1.0),
+  crag_blk(14, -0.75, -0.9, 0, 3.5, 0.85, 1.2), crag_blk(16, 0.95, -0.9, 0, 3.3, 0.85, 1.2),
+  crag_blk(18, -1.7, -0.6, 3.7, 4.15, 0.5, 0.5), crag_blk(20, 0.0, -1.1, 3.8, 4.1, 0.4, 0.4)]
+def crag_blocks_c() = [crag_blk(22, -1.5, -1.55, 0, 2.9, 0.7, 0.45), crag_blk(24, -0.7, -1.6, 0, 2.3, 0.8, 0.5), crag_blk(26, 0.15, -1.55, 0, 3.0, 0.75, 0.45),
+  crag_blk(28, 1.0, -1.6, 0, 2.0, 0.8, 0.5), crag_blk(30, 1.75, -1.55, 0, 2.5, 0.6, 0.45),
+  crag_blk(32, -1.1, -1.9, 0, 0.9, 0.6, 0.35), crag_blk(34, 0.5, -1.9, 0, 1.2, 0.55, 0.35), crag_blk(36, 1.5, -1.9, 0, 0.6, 0.6, 0.35)]
+# Narrow columns of uneven height standing in a row before the face, and rubble on the ledge:
+# column or stone i, every second one in another tone.
+def crag_col(i) = crag_blk(50 + i, -1.95 + 0.43 * i + 0.1 * jitter(crag_seed, i + 90), -2.1 + 0.12 * jitter(crag_seed, i + 95), 0, 1.3 + 1.5 * abs(jitter(crag_seed, i + 99)), 0.44, 0.42)
+def crag_rub(i) = crag_blk(80 + i, -1.85 + 0.41 * i, -0.6 + 0.45 * jitter(crag_seed, i + 83), 3.3, 3.95 + 0.35 * abs(jitter(crag_seed, i + 87)), 0.42, 0.4)
+def crag_cols(first) = [crag_col(first + 2 * i) for i in range(5)] | add([crag_rub(first + 2 * i) for i in range(5)])
+def crag_paint(m, c) = paint_top(shade(m | flat(), c, 0.3), pal_crag_cap())
+
+# ---- The plants: the same broad-leaf shrub as env_bush_b, of size s, at (x, y, z) ----
+def crag_leaf(r, dist, z, tilt, az) = cyl(r, 0.035, segs=6) | scale(1, 0.85, 1) | rot(0, tilt, 0) | move(dist, 0, z) | rot(0, 0, az)
+def crag_ring_leaf(i, n, seed, r, dist, z, tilt, off) = crag_leaf(r * (1 + 0.1 * jitter(seed, i)), dist * (1 + 0.06 * jitter(seed, i + 7)), z + 0.05 * jitter(seed, i + 31), tilt + 8 * jitter(seed, i + 13), off + i * 360 / n + 5 * jitter(seed, i + 21))
+def crag_put(m, s, x, y, z) = m | scale(s, s, s) | move(x * kx, (y + crag_oy) * ky, z * kz)
+def crag_low(s, x, y, z, seed) = crag_put([crag_ring_leaf(i, 6, seed, 0.27, 0.41, 0.19, 45, 0) for i in range(6)], s, x, y, z)
+def crag_mid(s, x, y, z, seed) = crag_put([crag_ring_leaf(i, 5, seed + 5, 0.25, 0.29, 0.38, 28, 30) for i in range(5)], s, x, y, z)
+def crag_sun(s, x, y, z, seed) = crag_put([crag_ring_leaf(i, 3, seed + 9, 0.21, 0.18, 0.56, 10, 75) for i in range(3)], s, x, y, z)
+def crag_heart(s, x, y, z) = crag_put(cone(0.43, 0.2, 0.6, segs=6) | align_z0(-0.1), s, x, y, z)
+# A long pointed frond hanging over the ledge, `droop` degrees below level, pointing `az`.
+def crag_frond(len, wide, droop, az) = extrude2d([(0, 0), (0.4, -0.5), (1, 0), (0.4, 0.5)], 0, 0.035) | scale(len, wide, 1) | move(0.12, 0, 0) | rot(0, droop, 0) | rot(0, 0, az)
+def crag_fronds(x, y, z) = [crag_frond(0.95 + 0.12 * jitter(crag_seed, i + 70), 0.3, 8 + 6 * i, -170 + 36 * i) for i in range(5)] | move(x * kx, (y + crag_oy) * ky, z * kz)
+
+env_crag_a_mesh = paint(crag_core(), pal_crag_crevice())
+env_crag_a_mesh_light = crag_paint(crag_blocks_a(), pal_crag_wall())
+env_crag_a_mesh_dark = crag_paint(crag_blocks_b() | add(crag_cols(0)), pal_crag_cool())
+env_crag_a_mesh_foot = crag_paint(crag_blocks_c() | add(crag_cols(1)), pal_crag_wall_dark())
+env_crag_a_mesh_stems = paint([crag_heart(1.25, -0.3, 0.1, 4.0), crag_heart(1.15, 0.65, 0.15, 4.3), crag_heart(0.95, 0.15, 1.0, 5.3), crag_heart(1.15, 1.6, 0.0, 4.5)] | flat(), pal_jungle_deep())
+env_crag_a_mesh_leaf_low = paint([crag_low(1.25, -0.3, 0.1, 4.0, 3), crag_low(1.15, 0.65, 0.15, 4.3, 5), crag_low(0.95, 0.15, 1.0, 5.3, 8), crag_low(1.15, 1.6, 0.0, 4.5, 11)] | flat(), pal_jungle_deep())
+env_crag_a_mesh_leaf_mid = paint([crag_mid(1.25, -0.3, 0.1, 4.0, 3), crag_mid(1.15, 0.65, 0.15, 4.3, 5), crag_mid(0.95, 0.15, 1.0, 5.3, 8), crag_mid(1.15, 1.6, 0.0, 4.5, 11)] | add(crag_fronds(0.1, -0.3, 4.25)) | flat(), pal_jungle_lime())
+env_crag_a_mesh_leaf_sun = paint([crag_sun(1.25, -0.3, 0.1, 4.0, 3), crag_sun(1.15, 0.65, 0.15, 4.3, 5), crag_sun(0.95, 0.15, 1.0, 5.3, 8), crag_sun(1.15, 1.6, 0.0, 4.5, 11)] | flat(), pal_jungle_sun())
+env_crag_a_colonly = box(crag_len * 0.9, crag_dep * 0.85, 3.0, z0=0)

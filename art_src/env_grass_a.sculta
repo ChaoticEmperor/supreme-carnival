@@ -1,0 +1,22 @@
+# env_grass_a: a clump of grass blades with paler tips. Spec: art_src/specs/env_grass_a.md
+
+grass_h = 0.72        # the tallest blades, metres
+grass_seed = 7
+in_n = 9              # blades standing in the middle
+mid_n = 12            # blades round them, leaning out
+out_n = 14            # short blades round the edge, leaning further
+blade_r = 0.044       # half the width of a blade at its foot
+tip_from = 0.72       # the pale tip starts this share of the way up a blade
+blade_ao = 0.25       # how much darker the blades are at the foot
+
+# A grass blade: a flat three-sided spike leaning outward, i of a ring of n at radius r. It starts
+# a share f0 of the way up (0 for a whole blade; more for a tip that sits on a blade).
+def gr_h(i, seed, h) = h * (1 + 0.2 * jitter(seed, i + 30))
+def gr_spike(i, n, seed, r, h, lean, turn0, r0, f0) = cone(r0, 0.004, gr_h(i, seed, h) * (1 - f0), segs=3) | align_z0(gr_h(i, seed, h) * f0) | scale(1, 0.35, 1) | rot(0, lean + 8 * jitter(seed, i + 40), 0) | move(r, 0, 0.03) | rot(0, 0, turn0 + i * 360 / n + 9 * jitter(seed, i + 50))
+
+# A low root holds the clump together; the blades stand in it.
+env_grass_a_mesh = paint(cone(0.26, 0.18, 0.05, segs=6) | align_z0(0) | flat(), pal_grass_blade())
+env_grass_a_mesh_blades = shade([gr_spike(i, in_n, grass_seed, 0.09, grass_h, 7, 0, blade_r, 0) for i in range(in_n)] | flat(), pal_grass_blade(), blade_ao)
+env_grass_a_mesh_blades_b = shade([gr_spike(i, mid_n, grass_seed + 2, 0.19, grass_h * 0.9, 17, 15, blade_r, 0) for i in range(mid_n)] | flat(), pal_palm_leaf(), blade_ao)
+env_grass_a_mesh_blades_c = shade([gr_spike(i, out_n, grass_seed + 4, 0.27, grass_h * 0.62, 22, 5, blade_r, 0) for i in range(out_n)] | flat(), pal_jungle_mid(), blade_ao)
+env_grass_a_mesh_tips = paint([gr_spike(i, in_n, grass_seed, 0.09, grass_h, 7, 0, 0.026, tip_from) for i in range(in_n)] | add([gr_spike(i, mid_n, grass_seed + 2, 0.19, grass_h * 0.9, 17, 15, 0.026, tip_from) for i in range(mid_n)]) | flat(), pal_jungle_lime())

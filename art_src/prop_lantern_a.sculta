@@ -1,6 +1,23 @@
-# prop_lantern_a: a post with a lit lantern hanging from an arm. Spec: art_src/specs/prop_lantern_a.md
+# prop_lantern_a: a glass lantern in a dark cage, hanging on a cord from a small plate. Spec: art_src/specs/prop_lantern_a.md
+# It hangs: raise it in the scene until the top plate touches the eave or beam above.
 
-lantern_h = 2.4
+lamp_r = 0.15          # the glass at its widest
+lamp_h = 0.32          # height of the glass
+lamp_sides = 8
+lamp_base_h = 0.035    # the dark ring under the glass
+lamp_cap_h = 0.06      # the dark cap over it
+lamp_cord = 0.3        # length of the cord
+lamp_cord_w = 0.022
+lamp_plate = 0.1       # the square plate the cord hangs from
 
-prop_lantern_a_mesh = ground_fade(shade(box(0.12, 0.12, lantern_h, z0=0) | add(box(0.6, 0.08, 0.08, z0=lantern_h - 0.2, at=(0.25, 0, 0))) | add(box(0.26, 0.26, 0.05, z0=lantern_h - 0.36, at=(0.45, 0, 0))) | add(box(0.04, 0.04, 0.12, z0=lantern_h - 0.32, at=(0.45, 0, 0))), pal_deck_dark(), 0.2))
-prop_lantern_a_mesh_light = paint(cone(0.09, 0.11, 0.24, segs=4) | align_z0(lantern_h - 0.6) | move(0.45, 0, 0) | flat(), pal_window_lit())
+def lamp_glass() = revolve([(0, 0), (lamp_r * 0.75, 0), (lamp_r, lamp_h * 0.3), (lamp_r * 0.9, lamp_h * 0.7), (lamp_r * 0.45, lamp_h), (0, lamp_h)], segs=lamp_sides) | align_z0(lamp_base_h)
+# The cage: base ring, cap, four thin bars between them, the cord and the plate.
+def lamp_bar(turn) = box(0.022, 0.022, lamp_h + 0.03, z0=0.005, at=(lamp_r * 0.6, 0, 0)) | rot(0, 0, turn)
+def lamp_cage() = cyl(lamp_r * 0.85, lamp_base_h, segs=lamp_sides) | align_z0(0)
+  | add(cone(lamp_r * 0.7, lamp_r * 0.2, lamp_cap_h, segs=lamp_sides) | align_z0(lamp_base_h + lamp_h - 0.02))
+  | add(lamp_bar(22)) | add(lamp_bar(112)) | add(lamp_bar(202)) | add(lamp_bar(292))
+  | add(box(lamp_cord_w, lamp_cord_w, lamp_cord + 0.04, z0=lamp_base_h + lamp_h + lamp_cap_h - 0.04))
+  | add(box(lamp_plate, lamp_plate, 0.03, z0=lamp_base_h + lamp_h + lamp_cap_h + lamp_cord - 0.03))
+
+prop_lantern_a_mesh = paint(lamp_cage() | flat(), pal_door_dark())
+prop_lantern_a_mesh_glass = paint(lamp_glass() | flat(), pal_cabin_lamp())

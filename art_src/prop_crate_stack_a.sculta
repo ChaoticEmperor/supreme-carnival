@@ -1,0 +1,30 @@
+# prop_crate_stack_a: three small crates, one on another and one beside. Spec: art_src/specs/prop_crate_stack_a.md
+
+stack_big = 0.5        # the bottom crate: width and depth
+stack_big_h = 0.4
+stack_top = 0.38       # the crate on top
+stack_top_h = 0.3
+stack_top_turn = 18    # degrees the top crate is turned
+stack_side = 0.34      # the crate beside
+stack_side_h = 0.28
+stack_rail = 0.045     # width of a crate's frame
+stack_inset = 0.015    # how far the boards sit behind the frame
+
+def stack_boards(w, h) = box(w - 2 * stack_inset, w - 2 * stack_inset, h - stack_inset, z0=0)
+def stack_ring(w) = box(w, w, stack_rail, z0=0) | cut(box(w - 2 * stack_rail, w - 2 * stack_rail, stack_rail * 3, z0=-stack_rail))
+# The frame: a rail round the lid and a post on each corner.
+def stack_frame(w, h) = stack_ring(w) | move(0, 0, h - stack_rail)
+  | add(box(stack_rail, stack_rail, h, z0=0, at=[((w - stack_rail) / 2, (w - stack_rail) / 2, 0), (-(w - stack_rail) / 2, (w - stack_rail) / 2, 0), ((w - stack_rail) / 2, -(w - stack_rail) / 2, 0), (-(w - stack_rail) / 2, -(w - stack_rail) / 2, 0)]))
+
+_side_x = stack_big / 2 + stack_side / 2 - 0.02
+_shift = -(stack_side - 0.02) / 2      # centres the whole stack on the origin
+def stack_place_top(m) = m | rot(0, 0, stack_top_turn) | move(_shift - 0.03, 0.03, stack_big_h - stack_inset - 0.005)
+def stack_place_side(m) = m | rot(0, 0, -8) | move(_shift + _side_x, -0.05, 0)
+
+prop_crate_stack_a_mesh = paint_top(ground_fade(shade(stack_boards(stack_big, stack_big_h) | move(_shift, 0, 0)
+  | add(stack_place_top(stack_boards(stack_top, stack_top_h)))
+  | add(stack_place_side(stack_boards(stack_side, stack_side_h))), pal_crate_side_dull(), 0.25)), pal_crate_lid_pale())
+prop_crate_stack_a_mesh_frame = ground_fade(shade(stack_frame(stack_big, stack_big_h) | move(_shift, 0, 0)
+  | add(stack_place_top(stack_frame(stack_top, stack_top_h)))
+  | add(stack_place_side(stack_frame(stack_side, stack_side_h))), pal_crate_frame(), 0.2))
+prop_crate_stack_a_colonly = box(stack_big + stack_side, stack_big, stack_big_h + stack_top_h, z0=0)

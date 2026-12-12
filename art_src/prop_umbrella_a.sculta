@@ -1,9 +1,57 @@
-# prop_umbrella_a: a sun umbrella over a round table with two stools. Spec: art_src/specs/prop_umbrella_a.md
+# prop_umbrella_a: an orange sun umbrella over a grey picnic table with two benches. Spec: art_src/specs/prop_umbrella_a.md
+# Turned 0 degrees the short bench (-Y side) is at the lower left and the long bench (+X side) at the lower right.
 
-umbrella_h = 2.3
-umbrella_r = 1.25
+umb_table_x = 1.3        # table top, along X
+umb_table_y = 1.1        # table top, along Y
+umb_table_h = 0.62       # top of the table
+umb_top_t = 0.07         # thickness of the table top
+umb_leg = 0.09
+umb_bench_h = 0.38       # top of the benches
+umb_bench_w = 0.26
+umb_bench_gap = 0.1     # between table edge and bench
+umb_r = 0.56             # canopy radius
+umb_rim_z = 1.3         # height of the canopy rim
+umb_rise = 0.3          # apex above the rim
+umb_gores = 12           # canopy panels (an even number)
+umb_pole_r = 0.025
+umb_pot_r = 0.17        # the orange tub the pole stands in, on the table
+umb_pot_h = 0.3
+umb_pole_dx = -0.2       # the pole stands this far along X from the middle of the table
+umb_gore_fill = 0.95     # a panel is this much of its slice wide, so a thin dark rib line shows between panels
+# The table is not in the middle of the model (benches on two sides only), so everything is shifted.
+umb_ox = -((umb_table_x / 2 + umb_bench_gap + umb_bench_w) + least(-umb_table_x / 2, umb_pole_dx - umb_r)) / 2
+umb_oy = ((umb_table_y / 2 + umb_bench_gap + umb_bench_w) - most(umb_table_y / 2, umb_r)) / 2
 
-prop_umbrella_a_mesh = paint(cone(umbrella_r, 0.08, 0.5, segs=8) | align_z0(umbrella_h - 0.5) | flat(), pal_terracotta())
-prop_umbrella_a_mesh_table = ground_fade(shade(cyl(0.05, umbrella_h - 0.3, segs=5) | align_z0(0) | add(cyl(0.6, 0.08, segs=8) | align_z0(0.7))
-  | add(cyl(0.2, 0.45, segs=6) | align_z0(0) | move(0.95, 0.1, 0)) | add(cyl(0.2, 0.45, segs=6) | align_z0(0) | move(-0.6, 0.75, 0)) | flat(), pal_timber_honey(), 0.25))
-prop_umbrella_a_colonly = box(1.2, 1.2, 1.0, z0=0)
+umb_lx = umb_table_x / 2 - 0.12     # legs, from the table's centre
+umb_ly = umb_table_y / 2 - 0.14
+umb_bx = umb_table_x / 2 + umb_bench_gap + umb_bench_w / 2    # centre line of the +X bench
+umb_by = umb_table_y / 2 + umb_bench_gap + umb_bench_w / 2    # centre line of the -Y bench
+
+def umb_frame() = box(umb_leg, umb_leg, umb_table_h - umb_top_t + 0.01, z0=0, at=[(umb_lx, umb_ly, 0), (-umb_lx, umb_ly, 0), (umb_lx, -umb_ly, 0), (-umb_lx, -umb_ly, 0)])
+  | add(box(umb_lx * 2, 0.05, 0.1, z0=umb_table_h - umb_top_t - 0.09, at=[(0, umb_ly, 0), (0, -umb_ly, 0)]))
+  | add(box(0.05, umb_ly * 2, 0.1, z0=umb_table_h - umb_top_t - 0.09, at=[(umb_lx, 0, 0), (-umb_lx, 0, 0)]))
+  | add(box(umb_bx - umb_lx + 0.04, 0.07, 0.07, z0=umb_bench_h - 0.11, at=[((umb_bx + umb_lx) / 2, umb_ly, 0), ((umb_bx + umb_lx) / 2, -umb_ly, 0)]))
+  | add(box(0.07, 0.07, umb_bench_h - 0.04, z0=0, at=[(umb_bx, umb_ly, 0), (umb_bx, -umb_ly, 0)]))
+  | add(box(umb_bench_w, umb_table_y - 0.1, 0.05, z0=umb_bench_h - 0.05, at=(umb_bx, 0, 0)))
+  | add(box(0.07, umb_by - umb_ly + 0.04, 0.07, z0=umb_bench_h - 0.11, at=[(umb_lx, -(umb_by + umb_ly) / 2, 0), (-umb_lx, -(umb_by + umb_ly) / 2, 0)]))
+  | add(box(0.07, 0.07, umb_bench_h - 0.04, z0=0, at=[(umb_lx, -umb_by, 0), (-umb_lx, -umb_by, 0)]))
+  | add(box(umb_table_x - 0.06, umb_bench_w, 0.05, z0=umb_bench_h - 0.05, at=(0, -umb_by, 0)))
+
+# One canopy panel: a flat strip from just under the apex down to the rim; twelve make the cone.
+# (Panels of one colour must not touch each other, so they stop short of the apex; the pole's knob covers the hole.)
+umb_half = 180 / umb_gores
+umb_gw = umb_r * sind(umb_half) * umb_gore_fill
+umb_apo = umb_r * cosd(umb_half)
+umb_slant = sqrt(umb_apo * umb_apo + umb_rise * umb_rise)
+def umb_gore(k) = extrude2d([(umb_slant * 0.08, -umb_gw * 0.08), (umb_slant, -umb_gw), (umb_slant, umb_gw), (umb_slant * 0.08, umb_gw * 0.08)], 0, 0.025)
+  | rot(0, atan2d(umb_rise, umb_apo), 0) | rot(0, 0, k * 2 * umb_half - umb_half) | move(umb_ox + umb_pole_dx, umb_oy, umb_rim_z + umb_rise)
+
+prop_umbrella_a_mesh = ground_fade(shade(umb_frame() | move(umb_ox, umb_oy, 0), pal_deck_brown(), 0.25))
+prop_umbrella_a_mesh_top = shade(box(umb_table_x, umb_table_y, umb_top_t, z0=umb_table_h - umb_top_t) | move(umb_ox, umb_oy, 0), pal_pergola_roof_warm(), 0.12)
+prop_umbrella_a_mesh_pot = shade(cone(umb_pot_r * 0.8, umb_pot_r, umb_pot_h, segs=8) | align_z0(umb_table_h) | move(umb_ox + umb_pole_dx, umb_oy, 0), pal_terracotta_light(), 0.25)
+prop_umbrella_a_mesh_pole = paint(cyl(umb_pole_r, umb_rim_z + umb_rise - umb_table_h - 0.02, segs=5) | align_z0(umb_table_h) | add(cone(0.07, 0.02, 0.1, segs=6) | align_z0(umb_rim_z + umb_rise - 0.05)) | move(umb_ox + umb_pole_dx, umb_oy, 0), pal_tower_pole())
+# Three oranges round the canopy, as painted: pale on the sunny side (towards +X and +Y), deep red-orange on the far side.
+prop_umbrella_a_mesh_canopy = paint([umb_gore(i) for i in range(4)], pal_tile_pale())
+prop_umbrella_a_mesh_canopy_b = paint([umb_gore(4 + i) for i in range(2)] | add([umb_gore(10 + i) for i in range(2)]), pal_terracotta())
+prop_umbrella_a_mesh_canopy_c = paint([umb_gore(6 + i) for i in range(4)], pal_terracotta_deep())
+prop_umbrella_a_colonly = box(umb_table_x + umb_bench_gap + umb_bench_w, umb_table_y + umb_bench_gap + umb_bench_w, 0.7, z0=0)

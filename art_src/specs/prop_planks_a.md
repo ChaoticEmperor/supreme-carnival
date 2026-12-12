@@ -1,12 +1,13 @@
 # prop_planks_a
 
-A small pile of sawn honey-coloured planks.
+Three pale boards with pointed ends, standing on end and leaning back, as they lean against the drying rack beside the cabin in the island picture. The longest is nearly two metres.
 
-Part of the island study (`docs/STYLE_BIBLE.md`). Written by the agent on 12 December 2026.
+Part of the island study (`docs/STYLE_BIBLE.md`). Rebuilt by the agent on 12 December 2026.
 
 ```
-size: 1.9 x 0.9 x 0.4
+size: 0.65 x 0.5 x 1.9
 size_tolerance: 0.4
 tris_max: 120
 colours: shaded
+loose_parts: b, c
 ```

@@ -1,0 +1,47 @@
+# prop_pier_a: a short dock with a landing and a ladder down into the water. Spec: art_src/specs/prop_pier_a.md
+# The deck runs along X with its planks lengthwise. At the -X end a small landing sticks
+# out on the front (-Y) side; a ladder hangs from the landing's front between the two posts that carry the landing.
+
+pier_len = 2.6
+pier_wid = 1.5
+pier_n = 6                # deck planks
+pier_deck_z = 1.25        # underside of the planks above the model's foot (the lagoon bed)
+pier_plank_t = 0.08
+pier_land_x = 0.9         # the landing
+pier_land_y = 0.6
+pier_ladder_w = 0.5
+pier_rungs = 5
+pier_post = 0.13
+# Everything is shifted by this in Y so the whole model is centred on the origin.
+pier_dy = (pier_land_y + 0.07) / 2
+pier_top = pier_deck_z + pier_plank_t
+pier_land_cx = -pier_len / 2 + pier_land_x / 2
+pier_land_cy = pier_dy - pier_wid / 2 - pier_land_y / 2
+pier_front = pier_dy - pier_wid / 2 - pier_land_y
+
+def pier_plank(i) = box(pier_len - 0.04 * (1 + jitter(3, i)), pier_wid / pier_n - 0.03, pier_plank_t, z0=pier_deck_z, at=(0.02 * jitter(5, i), pier_dy - pier_wid / 2 + pier_wid / pier_n * (i + 0.5), 0))
+def pier_land_plank(i) = box(pier_land_x / 3 - 0.025, pier_land_y + 0.02, pier_plank_t + 0.05, z0=pier_deck_z - 0.15, at=(pier_land_cx - pier_land_x / 3 + pier_land_x / 3 * i, pier_land_cy, 0))
+
+# A lower step of one wide plank along the front of the deck, from the landing to the far end.
+pier_step_w = 0.3
+pier_step_drop = 0.3
+_step = box(pier_len - pier_land_x - 0.06, pier_step_w, 0.07, z0=pier_deck_z - pier_step_drop, at=(pier_land_x / 2, pier_dy - pier_wid / 2 - pier_step_w / 2, 0))
+_step_bearer = box(pier_len - pier_land_x - 0.2, 0.5, 0.1, z0=pier_deck_z - pier_step_drop - 0.09, at=(pier_land_x / 2, pier_dy - pier_wid / 2 - 0.05, 0))
+# The landing stands on two pale legs of its own; a round mooring post stands on the deck.
+pier_leg = 0.14
+_legs = box(pier_leg, pier_leg, pier_deck_z - 0.1, z0=0, at=[(pier_land_cx - pier_land_x / 2 + 0.08, pier_front + 0.07, 0), (pier_land_cx + pier_land_x / 2 - 0.08, pier_front + 0.07, 0)])
+pier_bollard_r = 0.075
+pier_bollard_h = 0.7
+prop_pier_a_mesh_stand = shade(_legs, pal_pier_stand(), 0.2)
+prop_pier_a_mesh_bollard = shade(cyl(pier_bollard_r, pier_bollard_h, segs=8) | add(cyl(pier_bollard_r + 0.025, 0.06, segs=8) | move(0, 0, pier_bollard_h / 2 - 0.02)) | move(0.45, pier_dy + 0.25, pier_top - 0.02 + pier_bollard_h / 2), pal_pier_bollard(), 0.15)
+prop_pier_a_mesh_planks = shade([pier_plank(i) for i in range(pier_n)] | add(_step), pal_walk_plank(), 0.12)
+prop_pier_a_mesh_landing = shade([pier_land_plank(i) for i in range(3)], pal_walk_plank(), 0.12)
+prop_pier_a_mesh_ladder = shade(box(0.06, 0.05, pier_deck_z, z0=0, at=[(pier_land_cx - pier_ladder_w / 2, pier_front - 0.045, 0), (pier_land_cx + pier_ladder_w / 2, pier_front - 0.045, 0)])
+  | add([box(pier_ladder_w, 0.05, 0.05, z0=0.12 + (pier_deck_z - 0.25) / (pier_rungs - 1) * i, at=(pier_land_cx, pier_front - 0.045, 0)) for i in range(pier_rungs)]), pal_ladder_pale(), 0.15)
+# Under the deck: a dark apron of beams on four posts; the landing's bearer and its two
+# front posts, and a mooring post near the far end.
+_apron = box(pier_len - 0.1, pier_wid - 0.1, 0.14, z0=pier_deck_z - 0.13, at=(0, pier_dy, 0))
+_posts = box(pier_post, pier_post, pier_deck_z - 0.12, z0=0, at=[(pier_len / 2 - 0.2, pier_dy - pier_wid / 2 + 0.18, 0), (-pier_len / 2 + 0.2, pier_dy - pier_wid / 2 + 0.18, 0), (-pier_len / 2 + 0.2, pier_dy + pier_wid / 2 - 0.18, 0), (pier_len / 2 - 0.2, pier_dy + pier_wid / 2 - 0.18, 0)])
+_bearer = box(pier_land_x - 0.3, pier_land_y + 0.1, 0.1, z0=pier_deck_z - 0.2, at=(pier_land_cx, pier_land_cy + 0.1, 0))
+prop_pier_a_mesh = shade(_apron | add(_posts) | add(_bearer) | add(_step_bearer), pal_dock_under(), 0.25)
+prop_pier_a_colonly = box(pier_len, pier_wid, pier_top, z0=0, at=(0, pier_dy, 0))

@@ -1,5 +1,26 @@
-# env_bush_b: a leafy green bush of three lumps. Spec: art_src/specs/env_bush_b.md
-# Faceted lumps (art_src/lib/env.sculta). Nothing bumps into it.
+# env_bush_b: a broad-leaf jungle shrub, a mound of round flat leaves. Spec: art_src/specs/env_bush_b.md
+# Copied from the plants on the reference island's crag. Nothing bumps into it.
 
-env_bush_b_mesh = ground_fade(shade(env_blob(0.55, 0.8, 0, 0, 0), pal_palm_leaf_deep(), 0.35))
-env_bush_b_mesh_side = ground_fade(shade(env_blob(0.4, 0.6, 0.48, -0.15, 25) | add(env_blob(0.3, 0.45, -0.4, 0.3, 50)), pal_palm_leaf(), 0.35))
+bush_r = 0.62        # how far the outer leaves reach from the middle
+bush_h = 0.62        # height of the top leaves
+bush_seed = 3
+bush_leaf_r = 0.27   # radius of one leaf
+bush_leaf_t = 0.035  # leaf thickness
+
+# One leaf: a round six-cornered disc of radius r, a little longer than wide, pushed `dist`
+# out from the middle at height z, its face leaning `tilt` degrees outwards, turned `az`
+# degrees round the middle.
+def bush_leaf(r, dist, z, tilt, az) = cyl(r, bush_leaf_t, segs=6) | scale(1, 0.85, 1) | rot(0, tilt, 0) | move(dist, 0, z) | rot(0, 0, az)
+# Leaf i of a ring of n: uneven in size, height, lean and turn.
+def bush_ring_leaf(i, n, seed, r, dist, z, tilt, off) = bush_leaf(r * (1 + 0.1 * jitter(seed, i)), dist * (1 + 0.06 * jitter(seed, i + 7)), z + 0.05 * jitter(seed, i + 31), tilt + 8 * jitter(seed, i + 13), off + i * 360 / n + 5 * jitter(seed, i + 21))
+# Three rings on a dome: low leaves hang outwards, top leaves lie nearly flat in the sun.
+def bush_low_ring(r, h, seed) = [bush_ring_leaf(i, 6, seed, bush_leaf_r, r * 0.66, h * 0.3, 45, 0) for i in range(6)]
+def bush_mid_ring(r, h, seed) = [bush_ring_leaf(i, 5, seed + 5, bush_leaf_r * 0.92, r * 0.47, h * 0.62, 28, 30) for i in range(5)]
+def bush_top_ring(r, h, seed) = [bush_ring_leaf(i, 3, seed + 9, bush_leaf_r * 0.8, r * 0.29, h * 0.9, 10, 75) for i in range(3)]
+# The dark inside of the shrub that shows between the leaves.
+def bush_core(r, h) = cone(r * 0.7, r * 0.34, h * 0.8, segs=6) | align_z0(0)
+
+env_bush_b_mesh = ground_fade(paint(bush_core(bush_r, bush_h) | flat(), pal_jungle_deep()))
+env_bush_b_mesh_low = shade(bush_low_ring(bush_r, bush_h, bush_seed) | flat(), pal_jungle_deep(), 0.2)
+env_bush_b_mesh_mid = paint(bush_mid_ring(bush_r, bush_h, bush_seed) | flat(), pal_jungle_lime())
+env_bush_b_mesh_sun = paint(bush_top_ring(bush_r, bush_h, bush_seed) | flat(), pal_jungle_sun())

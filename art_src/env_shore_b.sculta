@@ -1,10 +1,60 @@
-# env_shore_b: a run of shore stones for an island's rim. Spec: art_src/specs/env_shore_b.md
-# Length and seed describe it (art_src/lib/island.sculta, "Rock"). The water is on the -Y side.
+# env_shore_b: a 2.0 m run of the island's cliff, narrow pale grey stone columns, standing in the water. Spec: art_src/specs/env_shore_b.md
+# The run lies along X with the water on the -Y side. A wall of tall slabs stands at the back
+# (their pale flat tops are the edge of the sand; some have the water-side top edge broken off),
+# fewer and lower blocks of very uneven size lean against it, and small stones sit at the
+# waterline. Neighbouring blocks are in different parts, so two tones mix; the dark core
+# behind them shows as the gaps.
 
-shore_len = 4.0
-shore_seed = 23
+shore_len = 2.0          # length of the run along X
+shore_seed = 23         # changes every block
+shore_height = 2.4      # the tallest wall slab; the scene sinks the run into the sea
+back_n = 4             # slabs in the wall (even)
+back_y = 0.3            # centre line of the wall
+back_depth = 0.95
+back_low = 2.2          # the lowest wall slab
+back_chip = 0.12        # largest broken-off top edge, as a share of the slab's depth and height
+front_n = 4            # lower blocks in front of the wall (even)
+front_y = -0.28
+front_depth = 0.7
+front_low = 1.5         # front blocks stand between these two heights
+front_high = 2.0
+front_chip = 0.2
+foot_n = 2             # small stones at the waterline (even)
+foot_y = -0.52
+foot_size = 0.7
+taper = 0.82            # how much a block narrows towards its top
 
-env_shore_b_mesh = paint(box(shore_len - 0.6, 1.0, 1.1, z0=0), pal_rock_warm_dark())
-env_shore_b_mesh_light = isl_rock_paint(env_shore_stones(0, shore_len, shore_seed), pal_rock_warm(), pal_rock_warm_top())
-env_shore_b_mesh_dark = isl_rock_paint(env_shore_stones(1, shore_len, shore_seed), pal_rock_warm_dark(), pal_rock_warm())
-env_shore_b_colonly = box(shore_len, 1.8, 1.6, z0=0)
+# The unit block: four sides, narrowing towards its top, with the top edge on the water side
+# broken off by `chip` (0 to 0.5) of its depth and height.
+def shr_unit(chip) = cone(0.7071, 0.7071 * taper, 1, segs=4) | rot(0, 0, 45) | align_z0(0)
+  | cut(box(3, 1, 1) | rot(45, 0, 0) | move(0, -0.5 * taper - (0.7071 - chip) / 2, 1 + (0.7071 - chip) / 2))
+# A block w x d x h, turned and tipped a little, standing on z.
+def shr_block(x, y, z, w, d, h, turn, tipx, tipy, chip) = shr_unit(chip) | scale(w, d, h)
+  | rot(tipx, tipy, turn) | align_z0(z) | move(x, y, 0)
+def shr_x(i, n) = -shore_len / 2 + shore_len / n * (i + 0.5)
+# Slab i of the wall: tall, wide, nearly upright, packed tight.
+def shr_back(i, s) = shr_block(shr_x(i, back_n) + 0.08 * jitter(s, i), back_y + 0.08 * jitter(s, i + 30), 0,
+  shore_len / back_n * (1.0 + 0.12 * jitter(s, i + 9)), back_depth + 0.12 * jitter(s, i + 12),
+  back_low + (shore_height - back_low) * abs(jitter(s, i + 20)), 4 * jitter(s, i + 40), 1 * jitter(s, i + 50), 1 * jitter(s, i + 60),
+  0.04 + back_chip * abs(jitter(s, i + 70)))
+# Block i in front of the wall: lower, of very uneven size, turned and tipped more.
+def shr_front(i, s) = shr_block(shr_x(i, front_n) + 0.14 * jitter(s, i + 3), front_y + 0.1 * jitter(s, i + 33), 0,
+  shore_len / front_n * (0.88 + 0.26 * jitter(s, i + 7)), front_depth + 0.2 * jitter(s, i + 14),
+  front_low + (front_high - front_low) * (0.5 + 0.5 * jitter(s, i + 22)), 8 * jitter(s, i + 44), 2 * jitter(s, i + 55), 2 * jitter(s, i + 66),
+  0.06 + front_chip * abs(jitter(s, i + 77)))
+# Small stone i at the waterline.
+def shr_foot(i, s) = shr_block(shr_x(i, foot_n) + 0.3 * jitter(s, i + 5), foot_y + 0.1 * jitter(s, i + 35), 0,
+  foot_size * (1 + 0.3 * jitter(s, i + 8)), foot_size * (1 + 0.25 * jitter(s, i + 15)), foot_size * (1.5 + 0.5 * jitter(s, i + 25)),
+  25 * jitter(s, i + 45), 6 * jitter(s, i + 56), 6 * jitter(s, i + 67), 0.3)
+# Every second block, starting with block `first` (0 or 1); the low blocks start the other way round.
+def shr_wall(first, s) = [shr_back(first + 2 * i, s) for i in range(back_n / 2)]
+def shr_lows(first, s) = [shr_front(1 - first + 2 * i, s + 5) for i in range(front_n / 2)]
+  | add([shr_foot(first + 2 * i, s + 9) for i in range(foot_n / 2)])
+def shr_paint(m, c, c_top) = paint_top(shade(m | flat(), c, 0.55), c_top)
+
+env_shore_b_mesh = paint(box(shore_len - 0.5, 0.75, front_low - 0.25, z0=0, at=(0, -0.05, 0)) | add(box(shore_len - 0.5, 0.45, back_low - 0.15, z0=0, at=(0, back_y + 0.1, 0))), pal_shore_gap())
+env_shore_b_mesh_light = shr_paint(shr_wall(0, shore_seed), pal_cliff_top(), pal_shore_top())
+env_shore_b_mesh_dark = shr_paint(shr_wall(1, shore_seed), pal_stone(), pal_shore_top())
+env_shore_b_mesh_low_light = shr_paint(shr_lows(0, shore_seed), pal_cliff_top(), pal_shore_top_low())
+env_shore_b_mesh_low_dark = shr_paint(shr_lows(1, shore_seed), pal_stone(), pal_shore_top_low())
+env_shore_b_colonly = box(shore_len, 1.6, shore_height, z0=0)

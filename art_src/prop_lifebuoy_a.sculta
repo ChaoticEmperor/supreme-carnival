@@ -1,3 +1,29 @@
-# prop_lifebuoy_a: a life ring that leans against something. Spec: art_src/specs/prop_lifebuoy_a.md
+# prop_lifebuoy_a: an orange life ring with pale bands, standing on edge between two short mooring posts. Spec: art_src/specs/prop_lifebuoy_a.md
+# The ring's flat face looks along -Y before it is turned; ring_turn turns ring and post together.
 
-prop_lifebuoy_a_mesh = paint(torus(0.3, 0.09, segs=8, rings=4) | rot(78, 0, 0) | align_z0(0) | flat(), pal_autumn_orange())
+ring_R = 0.4          # centre line of the ring
+ring_r = 0.095         # thickness of the ring
+ring_lean = 10         # degrees the ring leans back on the post
+ring_turn = -30        # degrees about Z
+ring_band = 22         # width of a pale band, degrees
+post_r = 0.09
+post_h = 1.15
+post_ax = -0.13        # the tall post behind the ring (it leans on this one)
+post_ay = 0.15
+post_b_r = 0.1         # the shorter, thicker post beside it
+post_b_h = 0.9
+post_bx = -0.27
+post_by = -0.27
+
+def ring_place(m) = m | move(0, 0, ring_R + ring_r) | rot(-ring_lean, 0, 0) | rot(0, 0, ring_turn)
+def ring_band_at(a) = cyl(ring_r + 0.012, 2 * ring_R * sind(ring_band / 2), segs=6, axis=x) | move(0, 0, ring_R) | rot(0, a, 0)
+
+# The ring is painted darker and redder at the bottom, so it is cut in two at ring_split of its height.
+ring_split = 0.42
+ring_cut_z = (ring_split - 0.5) * 2 * (ring_R + ring_r)
+def ring_raw() = torus(ring_R, ring_r, segs=12, rings=6) | rot(90, 0, 0)
+prop_lifebuoy_a_mesh = ring_place(ring_raw() | intersect(box(2, 2, 2, z0=ring_cut_z))) | vcolor(color=pal_terracotta_deep())
+prop_lifebuoy_a_mesh_low = ring_place(ring_raw() | intersect(box(2, 2, 2, z0=ring_cut_z - 2))) | vcolor(color=pal_tile_red())
+prop_lifebuoy_a_mesh_bands = ring_place(ring_band_at(45) | add(ring_band_at(135)) | add(ring_band_at(225)) | add(ring_band_at(315))) | vcolor(color=pal_rack_cloth_pale())
+prop_lifebuoy_a_mesh_post = ground_fade(shade(cyl(post_r, post_h, segs=6) | align_z0(0) | move(post_ax, post_ay, 0) | add(cyl(post_b_r, post_b_h, segs=6) | align_z0(0) | move(post_bx, post_by, 0)), pal_plank_grey_dark(), 0.2))
+prop_lifebuoy_a_mesh_cap = paint(cone(post_r + 0.03, post_r, 0.12, segs=6) | align_z0(post_h) | move(post_ax, post_ay, 0) | add(cone(post_b_r + 0.02, post_b_r - 0.02, 0.12, segs=6) | align_z0(post_b_h) | move(post_bx, post_by, 0)), pal_hut_fascia())

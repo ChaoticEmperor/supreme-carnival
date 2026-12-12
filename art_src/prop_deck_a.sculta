@@ -1,8 +1,27 @@
-# prop_deck_a: a square of plank decking that lies on the ground. Spec: art_src/specs/prop_deck_a.md
-# Planks along Y with a gap between each, on two bearers. Pieces are set side by side.
+# prop_deck_a: a two metre square of plaza decking that tiles. Spec: art_src/specs/prop_deck_a.md
+# Four unequal panels of planks on a dark bed; the planks of neighbouring panels run
+# crosswise, and the bed shows in the small gaps. Squares are set side by side.
 
-deck_size = 3.0
-deck_plank = 0.46      # width of a plank; the gap is what is left of 0.5
+deck_size = 2.0
+deck_big = 1.2                  # the wide column and the deep row; the others take the rest
+deck_small = deck_size - deck_big
+deck_plank_w = 0.2              # width of a plank with its gap
+deck_n_big = 6                  # planks across the big side (deck_big / deck_plank_w)
+deck_n_small = 4                # and across the small side
+deck_gap = 0.03                 # gap between planks
+deck_bed = 0.05                 # thickness of the dark bed
+deck_thick = 0.06               # how far the planks stand above the bed
+deck_cx_big = -deck_size / 2 + deck_big / 2
+deck_cx_small = deck_size / 2 - deck_small / 2
+deck_cy_small = -deck_size / 2 + deck_small / 2
+deck_cy_big = deck_size / 2 - deck_big / 2
 
-prop_deck_a_mesh_planks = shade([box(deck_plank, deck_size, 0.08, z0=0.06, at=(-deck_size / 2 + 0.25 + 0.5 * i, 0, 0)) for i in range(deck_size / 0.5)], pal_deck_brown(), 0.1)
-prop_deck_a_mesh = paint(box(deck_size - 0.1, 0.16, 0.07, z0=0, at=[(0, -deck_size / 3, 0), (0, deck_size / 3, 0)]) | add(box(0.16, 2 * deck_size / 3, 0.07, z0=0)), pal_deck_dark())
+# A panel w by d with its centre at (cx, cy): planks along X, or along Y.
+def deck_plank(lx, ly, x, y, lift) = box(lx - deck_gap, ly - deck_gap, deck_thick + lift, z0=deck_bed - 0.01, at=(x, y, 0))
+def deck_panel_x(cx, cy, w, d, n, seed) = [deck_plank(w, deck_plank_w, cx, cy - d / 2 + deck_plank_w * (i + 0.5), 0.006 * (1 + jitter(seed, i))) for i in range(n)]
+def deck_panel_y(cx, cy, w, d, n, seed) = [deck_plank(deck_plank_w, d, cx - w / 2 + deck_plank_w * (i + 0.5), cy, 0.006 * (1 + jitter(seed, i))) for i in range(n)]
+
+prop_deck_a_mesh_planks = shade(deck_panel_x(deck_cx_big, deck_cy_small, deck_big, deck_small, deck_n_small, 1), pal_plaza_plank(), 0.08)
+prop_deck_a_mesh_planks_c = shade(deck_panel_x(deck_cx_small, deck_cy_big, deck_small, deck_big, deck_n_big, 2), pal_plaza_plank_c(), 0.08)
+prop_deck_a_mesh_cross = shade(deck_panel_y(deck_cx_small, deck_cy_small, deck_small, deck_small, deck_n_small, 3) | add(deck_panel_y(deck_cx_big, deck_cy_big, deck_big, deck_big, deck_n_big, 4)), pal_plaza_plank_b(), 0.08)
+prop_deck_a_mesh = paint(box(deck_size, deck_size, deck_bed, z0=0), pal_plaza_gap())

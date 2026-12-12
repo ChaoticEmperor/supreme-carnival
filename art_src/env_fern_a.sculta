@@ -1,6 +1,37 @@
-# env_fern_a: a low plant of five long leaves. Spec: art_src/specs/env_fern_a.md
+# env_fern_a: a low spray of long arching leaves. Spec: art_src/specs/env_fern_a.md
 
-fern_leaf = 0.8
+fern_len = 0.86       # the long leaves, metres along the rib
+fern_wide = 0.13
+fern_seed = 6
+out_n = 5             # leaves that arch outward
+in_n = 3              # leaves that stand up in the middle
+wisp_n = 3            # thin leaves arching over on the +Y side (the upper right of the picture)
+lf_sq = 0.08          # leaves are built squashed flat and stretched back after painting (see lf_paint)
+lf_fold = 0.22        # how far the edges hang below the rib, as a share of the width
+lf_thick = 0.03
+lf_stem = 0.05        # a leaf starts this far from the middle
 
-env_fern_a_mesh_leaves = shade([box(fern_leaf, 0.24, 0.04) | move(fern_leaf / 2 + 0.3, 0, 0) | rot(0, -32 + 10 * jitter(6, i), 0) | rot(0, 0, i * 72 + 6 * jitter(6, i + 5)) for i in range(5)] | align_z0(0) | flat(), pal_palm_leaf_deep(), 0.35)
-env_fern_a_mesh = paint(cone(0.2, 0.1, 0.14, segs=5) | align_z0(0) | flat(), pal_palm_leaf_deep())
+# ---- Leaves (kept in each plant generator; the build reads one file) ----
+# A leaf is a folded sheet through four stations along its rib: narrow at the stem, widest a
+# third of the way out, pointed at the tip. It starts `rise` degrees above level and each of
+# its three lengths bends `fall` degrees further down. Both edges lie below the rib.
+def lf_pt(x, z, a, y, d) = (x + d * sind(a), y, (z - d * cosd(a)) * lf_sq)
+def lf_row(x, z, a, ww) = [lf_pt(x, z, a, -ww / 2, lf_fold * ww), lf_pt(x, z, a, 0, 0), lf_pt(x, z, a, ww / 2, lf_fold * ww)]
+def lf_sheet(w, a0, a1, a2, x1, z1, x2, z2, x3, z3) = sheet([lf_row(lf_stem, 0, a0, w * 0.2), lf_row(x1, z1, (a0 + a1) / 2, w), lf_row(x2, z2, (a1 + a2) / 2, w * 0.75), lf_row(x3, z3, a2, w * 0.04)], t=lf_thick * lf_sq)
+def lf_arc(w, a, b, c, a0, a1, a2) = lf_sheet(w, a0, a1, a2, lf_stem + a * cosd(a0), a * sind(a0), lf_stem + a * cosd(a0) + b * cosd(a1), a * sind(a0) + b * sind(a1), lf_stem + a * cosd(a0) + b * cosd(a1) + c * cosd(a2), a * sind(a0) + b * sind(a1) + c * sind(a2))
+def lf_leaf(len, w, rise, fall) = lf_arc(w, len * 0.3, len * 0.35, len * 0.35, rise, rise - fall, rise - 2 * fall)
+# One leaf turned `turn` degrees round the plant (0 is +X) and lifted to height z.
+def lf_one(len, w, rise, fall, turn, z) = lf_leaf(len, w, rise, fall) | rot(0, 0, turn) | move(0, 0, z * lf_sq)
+# Leaf i of a ring of n, uneven in length, rise and turn.
+def lf_ring_leaf(i, n, seed, len, w, rise, fall, turn0, z) = lf_one(len * (1 + 0.15 * jitter(seed, i + 60)), w, rise + 8 * jitter(seed, i + 20), fall, turn0 + i * 360 / n + 10 * jitter(seed, i), z)
+# A dark colour all over, then a sunny one on every face that looks up; then stretched back to full height.
+def lf_paint(m, under, c) = paint_top(shade(m | flat(), under, 0.3), c) | scale(1, 1, 1 / lf_sq)
+
+# A small root, one piece.
+env_fern_a_mesh = paint(cone(0.12, 0.07, 0.08, segs=5) | align_z0(0) | flat(), pal_frond_deep())
+env_fern_a_mesh_leaves = lf_paint([lf_ring_leaf(i, out_n, fern_seed, fern_len * 0.8, fern_wide, 66, 16, 200, 0.03) for i in range(out_n)], pal_frond_shade(), pal_frond_mid())
+env_fern_a_mesh_leaves_b = lf_paint([lf_ring_leaf(i, in_n, fern_seed + 3, fern_len, fern_wide * 0.85, 79, 8, 80, 0.06) for i in range(in_n)], pal_frond_mid(), pal_palm_leaf())
+# One pale striped leaf at the left of the picture, leaning away so its upper side shows.
+env_fern_a_mesh_stripe = lf_paint(lf_one(fern_len * 0.85, fern_wide * 0.6, 58, 10, 150, 0.05), pal_frond_mid(), pal_fern_stripe())
+# Thin leaves that arch over towards the upper right of the picture.
+env_fern_a_mesh_wisps = lf_paint([lf_one(fern_len * (1.05 - 0.12 * i), fern_wide * 0.5, 62 - 9 * i, 13, 62 + 22 * i, 0.05) for i in range(wisp_n)], pal_frond_mid(), pal_jungle_mid())

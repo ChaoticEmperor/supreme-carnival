@@ -1,0 +1,59 @@
+# env_palm_c: a palm with two thin trunks from one foot, one tall and one leaning far out. Spec: art_src/specs/env_palm_c.md
+# Each trunk has its own height, bend and crown; the leaf macros are below.
+
+palm_h = 4.3            # the tall trunk: metres from the foot to where the leaves start
+palm_lean = 3           # degrees more bend in each quarter (towards +X)
+palm_r = 0.11
+palm_seed = 5
+frond_n = 10
+frond_len = 1.5
+frond_wide = 0.33
+frond_rise = 30       # degrees a hanging leaf rises before it droops
+frond_fall = 34       # degrees each length of a leaf bends further down
+frond_thick = 0.04    # leaf thickness, metres
+frond_squash = 0.1    # see the leaf macros
+frond_fold = 0.2      # how far the edges hang below the rib, as a share of the width
+frond_stem = 0.08     # the leaves start this far from the middle of the crown
+low_h = 4.2             # the leaning trunk
+low_lean = 5
+low_turn = 180          # which way it leans, degrees round from +X
+low_seed = 11
+low_len = 1.15
+
+# ---- Shared by the three palms (kept in each generator; the build reads one file) ----
+# A leaf is a folded sheet through five stations along its rib: narrow at the stem, widest a
+# quarter of the way out, pointed at the tip. It starts `rise` degrees above level and each
+# of its four lengths bends `fall` degrees further down. Both edges hang below the rib, so
+# the two halves catch the light differently.
+# (Written out station by station: Sculta allows only 2048 macro calls in one model.)
+# The leaves are built squashed flat (every height times frond_squash) and stretched back
+# after painting, because "faces that point up" stops at 45 degrees and the tips hang steeper.
+def plm_row(x, z, ww) = [(x, -ww / 2, (z - frond_fold * ww) * frond_squash), (x, 0, z * frond_squash), (x, ww / 2, (z - frond_fold * ww) * frond_squash)]
+def plm_sheet(w, x1, z1, x2, z2, x3, z3, x4, z4) = sheet([plm_row(frond_stem, 0, w * 0.16), plm_row(x1, z1, w), plm_row(x2, z2, w * 0.86), plm_row(x3, z3, w * 0.5), plm_row(x4, z4, w * 0.04)], t=frond_thick * frond_squash)
+def plm_arc(w, a, b, c, d, c0, s0, c1, s1, c2, s2, c3, s3) = plm_sheet(w, frond_stem + a * c0, a * s0, frond_stem + a * c0 + b * c1, a * s0 + b * s1, frond_stem + a * c0 + b * c1 + c * c2, a * s0 + b * s1 + c * s2, frond_stem + a * c0 + b * c1 + c * c2 + d * c3, a * s0 + b * s1 + c * s2 + d * s3)
+def plm_leaf(len, w, rise, fall) = plm_arc(w, len * 0.18, len * 0.26, len * 0.28, len * 0.28, cosd(rise), sind(rise), cosd(rise - fall), sind(rise - fall), cosd(rise - 2 * fall), sind(rise - 2 * fall), cosd(rise - 3 * fall), sind(rise - 3 * fall))
+# Leaf i of a ring of n: uneven in length, rise and droop, tipped a little sideways, turned round the crown.
+def plm_frond(i, n, seed, len, w, rise, fall, turn0) = plm_leaf(len * (1 + 0.12 * jitter(seed, i + 60)), w, rise + 5 * jitter(seed, i + 20), fall + 2 * jitter(seed, i + 40))
+  | rot(3 * jitter(seed, i + 80), 0, 0) | rot(0, 0, turn0 + i * 360 / n + 11 * jitter(seed, i))
+# Every second leaf of a ring of n, starting with leaf `first`: neighbours overlap, so they
+# go in different parts and Sculta does not weld them together.
+def plm_ring(first, count, n, seed, len, w, rise, fall, turn0) = [plm_frond(first + 2 * i, n, seed, len, w, rise, fall, turn0) for i in range(count)]
+# Deep green all over, then a sunny colour on every face that looks up; then stretched back to full height.
+def plm_paint(m, c) = paint_top(shade(m | flat(), pal_frond_deep(), 0.3), c) | scale(1, 1, 1 / frond_squash)
+# A thin trunk of four lengths bending towards +X (palm_length in art_src/lib/island.sculta),
+# with a wider foot and a knob where the leaves start.
+def plm_trunk(h, lean, r) = palm_length(h, lean, 0, r) | add(palm_length(h, lean, 1, r)) | add(palm_length(h, lean, 2, r)) | add(palm_length(h, lean, 3, r))
+  | add(cone(r * 1.7, r * 0.95, 0.35, segs=5) | align_z0(0))
+  | add(cone(r * 0.8, r * 1.1, 0.2, segs=5) | align_z0(0) | rot(0, lean * 3, 0) | move(palm_x(h, lean, 4), 0, palm_z(h, lean, 4) - 0.16))
+def plm_bark(m) = ground_fade(shade(m | flat(), pal_palm_bark_dark(), 0.2))
+def plm_at(m, h, lean) = m | move(palm_x(h, lean, 4), 0, palm_z(h, lean, 4) + 0.05)
+
+def plm_low(m) = plm_at(m, low_h, low_lean) | rot(0, 0, low_turn)
+env_palm_c_mesh = plm_bark(plm_trunk(palm_h, palm_lean, palm_r))
+# The second trunk is its own part, so Sculta does not weld the two feet (that costs triangles).
+env_palm_c_mesh_trunk_b = plm_bark(plm_trunk(low_h, low_lean, palm_r * 0.9) | rot(0, 0, low_turn))
+env_palm_c_mesh_fronds = plm_at(plm_paint(plm_ring(0, 5, frond_n, palm_seed, frond_len, frond_wide, frond_rise, frond_fall, 0), pal_frond_sun()), palm_h, palm_lean)
+env_palm_c_mesh_fronds_b = plm_at(plm_paint(plm_ring(1, 5, frond_n, palm_seed, frond_len, frond_wide, frond_rise - 8, frond_fall, 0), pal_frond_mid()), palm_h, palm_lean)
+env_palm_c_mesh_low = plm_low(plm_paint(plm_ring(0, 3, 6, low_seed, low_len, frond_wide * 0.9, frond_rise, frond_fall, 20), pal_frond_sun()))
+env_palm_c_mesh_low_b = plm_low(plm_paint(plm_ring(1, 2, 6, low_seed, low_len, frond_wide * 0.9, frond_rise - 8, frond_fall, 20), pal_frond_mid()))
+env_palm_c_colonly = box(0.3, 0.3, 2.0, z0=0)

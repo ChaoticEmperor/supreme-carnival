@@ -1,18 +1,133 @@
-# bld_hut_flat_a: a two-storey lookout hut with a flat roof and a rail. Spec: art_src/specs/bld_hut_flat_a.md
-# A wide lower room, a narrower upper room, a railed roof. The door is on the front (-Y).
+# bld_hut_flat_a: a weathered two-level timber lookout with an open frame on its roof deck. Spec: art_src/specs/bld_hut_flat_a.md
+# Front is -Y (the shaded plank wall with the propped window); the sunlit wall with the doorway is +X.
+# Everything is written round the middle of the rooms, then moved by (hf_ox, hf_oy) so that
+# the whole model, with its crane arm (-X) and its plank ramp (+Y), is centred on the origin.
 
-look_w = 2.8           # the lower room, square
-look_low = 2.2
-look_up_w = 2.2        # the upper room, square
-look_up = 1.8
-look_top = look_low + look_up
+hf_w = 2.2             # the upper room, square
+hf_low_w = 2.3         # the lower room's depth (Y); a little more than the upper room
+hf_ext = 0.5           # how much further the lower room goes on towards -X
+hf_low_len = hf_low_w + hf_ext
+hf_low_x = -hf_ext / 2  # the middle of the lower room in X
+hf_low = 1.9           # height of the lower room
+hf_up = 1.95           # height of the upper room
+hf_deck = hf_low + hf_up
+hf_frame = 1.2         # height of the open frame on the deck
+hf_frame_d = 1.4       # how far back (+Y) the frame goes from the front edge
+hf_post = 0.14
+hf_hw = hf_w / 2
+hf_lw = hf_low_w / 2
+hf_n_up = 6            # plank courses on a shaded upper wall
+hf_fascia = 0.4        # the pale band under the deck on the sunlit walls
+hf_awl_out = 0.7      # front (-Y) awning: how far out, how far down, how long
+hf_awl_drop = 0.5
+hf_awl_len = 2.65
+hf_awl_x = -0.5         # the middle of the front awning in X
+hf_awl_z = hf_low + 0.1
+hf_awr_out = 0.7       # side (+X) awning
+hf_awr_drop = 0.3
+hf_awr_len = 1.8
+hf_awr_z = hf_low + 0.65
+hf_ramp_len = 1.2      # the plank ramp that goes on from the side awning towards +Y
+hf_ramp_rise = 0.4
+hf_ramp_w = 0.76
+hf_n_ramp = 4
+hf_arm = 1.25          # the crane arm
+hf_ox = 0.2
+hf_oy = -0.52
 
-bld_hut_flat_a_mesh = ground_fade(shade(box(look_w - 0.08, look_w - 0.08, look_low, z0=0) | add(box(look_up_w - 0.08, look_up_w - 0.08, look_up, z0=look_low - 0.01)), pal_plank_grey_dark(), 0.2))
-bld_hut_flat_a_mesh_boards = ground_fade(shade(isl_boards(look_w, look_w, 0, look_low, 6) | add(isl_boards(look_up_w, look_up_w, look_low + 0.12, look_up - 0.12, 5)), pal_plank_grey(), 0.12))
-bld_hut_flat_a_mesh_slabs = paint(box(look_w + 0.3, look_w + 0.3, 0.14, z0=look_low - 0.02) | add(box(look_up_w + 0.4, look_up_w + 0.4, 0.14, z0=look_top)), pal_plank_grey_dark())
-bld_hut_flat_a_mesh_rail = paint(box(0.1, 0.1, 0.6, z0=look_top + 0.1, at=[(-1.2, -1.2, 0), (1.2, -1.2, 0), (-1.2, 1.2, 0), (1.2, 1.2, 0)])
-  | add(box(2.5, 0.08, 0.08, z0=look_top + 0.62, at=[(0, -1.2, 0), (0, 1.2, 0)]))
-  | add(box(0.08, 2.5, 0.08, z0=look_top + 0.62, at=[(-1.2, 0, 0), (1.2, 0, 0)])), pal_cliff_top())
-bld_hut_flat_a_mesh_panes = paint(isl_pane(0.5, -look_w / 2, 1.0, 0.8, 0.7) | add(isl_pane(0, -look_up_w / 2, look_low + 0.7, 0.9, 0.6)) | add(isl_pane_end(look_up_w / 2, 0, look_low + 0.7, 0.9, 0.6)), pal_window())
-bld_hut_flat_a_mesh_door = paint(box(0.8, 0.1, 1.7, z0=0, at=(-0.7, -look_w / 2, 0)), pal_deck_dark())
-bld_hut_flat_a_colonly = box(look_w, look_w, look_top, z0=0)
+def hf_put(m) = m | move(hf_ox, hf_oy, 0)
+
+# Horizontal plank courses on a wall facing -Y or +Y (side) and on one facing -X or +X.
+def hf_courses_y(side, half, len, z, h, n) = [box(len, 0.06, h / n * 0.8, z0=z + h / n * (i + 0.1), at=(0, side * half, 0)) for i in range(n)]
+def hf_courses_x(side, half, len, z, h, n, y) = [box(0.06, len, h / n * 0.8, z0=z + h / n * (i + 0.1), at=(side * half, y, 0)) for i in range(n)]
+# Upright planks on a lower wall.
+def hf_uprights_y(side, n) = [box(hf_low_len / n * 0.82, 0.06, hf_low - 0.06, z0=0, at=(-hf_lw - hf_ext + hf_low_len / n * (i + 0.5), side * hf_lw, 0)) for i in range(n)]
+def hf_uprights_x(side, n) = [box(0.06, (hf_low_w - 0.3) / n * 0.82, hf_low - 0.06, z0=0, at=(side * (hf_lw + hf_ext), -hf_lw + 0.15 + (hf_low_w - 0.3) / n * (i + 0.5), 0)) for i in range(n)]
+
+# The rooms themselves: the dark that shows between the planks.
+bld_hut_flat_a_mesh = ground_fade(shade(hf_put(box(hf_low_len - 0.08, hf_low_w - 0.08, hf_low, z0=0, at=(hf_low_x, 0, 0)) | add(box(hf_w - 0.06, hf_w - 0.06, hf_up - 0.05, z0=hf_low - 0.01))), pal_hut_wall_shade(), 0.2))
+
+# Shaded walls (-Y and -X) of the upper room.
+bld_hut_flat_a_mesh_wall_shade = paint(hf_put(hf_courses_y(-1, hf_hw, hf_w - 0.2, hf_low, hf_up, hf_n_up) | add(hf_courses_x(-1, hf_hw, hf_w - 0.2, hf_low, hf_up, hf_n_up, 0))), pal_hut_wall_shade())
+# Sunlit walls (+X and +Y) of the upper room, and the lower +X wall beside the doorway.
+bld_hut_flat_a_mesh_wall_sun = ground_fade(paint(hf_put(hf_courses_x(1, hf_hw, hf_w - 0.2, hf_low, hf_up - hf_fascia, 5, 0)
+  | add(hf_courses_y(1, hf_hw, hf_w - 0.2, hf_low, hf_up - hf_fascia, 5))), pal_hut_wall_sun()))
+# The lower +X wall beside the doorway lies in the shadow of the side awning.
+bld_hut_flat_a_mesh_wall_low = ground_fade(paint(hf_put(hf_courses_x(1, hf_lw, hf_lw - 0.05, 0, hf_low, 5, hf_lw / 2 - 0.02)), pal_wood_dark()))
+# The dark trim band along the top of the two shaded walls.
+hf_trim = 0.26
+bld_hut_flat_a_mesh_trim = paint(hf_put(box(hf_w - 0.2, 0.1, hf_trim, z0=hf_deck - hf_trim - 0.07, at=(0, -hf_hw - 0.01, 0))
+  | add(box(0.1, hf_w - 0.2, hf_trim, z0=hf_deck - hf_trim - 0.07, at=(-hf_hw - 0.01, 0, 0)))), pal_hut_trim())
+bld_hut_flat_a_mesh_fascia = paint(hf_put(box(0.08, hf_w - 0.2, hf_fascia - 0.06, z0=hf_deck - hf_fascia, at=(hf_hw, 0, 0))
+  | add(box(hf_w - 0.2, 0.08, hf_fascia - 0.06, z0=hf_deck - hf_fascia, at=(0, hf_hw, 0)))
+  | add(box(0.12, hf_w - 0.3, 0.07, z0=hf_low + 0.86, at=(hf_hw + 0.02, 0, 0)))), pal_hut_fascia())
+# Dark upright planks on the lower -Y and -X walls.
+bld_hut_flat_a_mesh_planks = ground_fade(paint(hf_put(hf_uprights_y(-1, 11) | add(hf_uprights_x(-1, 8))), pal_wood_dark()))
+
+# Pale timber: four corner posts from the ground to the deck, the deck slab, the open frame.
+def hf_frame_posts() = box(hf_post, hf_post, hf_deck, z0=0, at=[(-hf_hw, -hf_hw, 0), (hf_hw, -hf_hw, 0), (-hf_hw, hf_hw, 0), (hf_hw, hf_hw, 0)])
+  | add(box(hf_w + 0.2, hf_w + 0.2, 0.08, z0=hf_deck - 0.06))
+  | add(box(hf_post, hf_post, hf_frame, z0=hf_deck, at=[(-hf_hw + 0.02, -hf_hw + 0.02, 0), (0, -hf_hw + 0.02, 0), (hf_hw - 0.02, -hf_hw + 0.02, 0)]))
+  | add(box(hf_w + 0.36, hf_post, 0.12, z0=hf_deck + hf_frame - 0.06, at=(0, -hf_hw + 0.02, 0)))
+  | add(box(hf_post, hf_frame_d + 0.36, 0.12, z0=hf_deck + hf_frame - 0.06, at=[(-hf_hw + 0.02, -hf_hw + hf_frame_d / 2, 0), (hf_hw - 0.02, -hf_hw + hf_frame_d / 2, 0)]))
+# The back of the frame, which the sun does not reach: two posts and the back rail, just clear of the side rails.
+def hf_frame_back() = box(hf_post, hf_post, hf_frame - 0.07, z0=hf_deck + 0.03, at=[(-hf_hw + 0.02, -hf_hw + hf_frame_d, 0), (hf_hw - 0.02, -hf_hw + hf_frame_d, 0)])
+  | add(box(hf_w - 0.12, 0.1, 0.1, z0=hf_deck + hf_frame - 0.2, at=(0, -hf_hw + hf_frame_d, 0)))
+# The window on the front wall: a hood propped open over it, a sill and two jambs.
+hf_win_x = -0.4
+hf_win_z = hf_low + 0.55
+hf_win_w = 1.0
+hf_win_h = 0.75
+def hf_window_trim() = (box(hf_win_w + 0.2, 0.5, 0.06) | rot(-35, 0, 0) | move(hf_win_x, -hf_hw - 0.2, hf_win_z + hf_win_h - 0.08))
+  | add(box(hf_win_w + 0.2, 0.24, 0.07, z0=hf_win_z - 0.07, at=(hf_win_x, -hf_hw - 0.1, 0)))
+  | add(box(0.1, 0.2, hf_win_h, z0=hf_win_z, at=[(hf_win_x - hf_win_w / 2 - 0.05, -hf_hw - 0.08, 0), (hf_win_x + hf_win_w / 2 + 0.05, -hf_hw - 0.08, 0)]))
+bld_hut_flat_a_mesh_frame = ground_fade(shade(hf_put(hf_frame_posts()), pal_hut_frame(), 0.1))
+bld_hut_flat_a_mesh_win = paint(hf_put(hf_window_trim()), pal_hut_win())
+bld_hut_flat_a_mesh_frame_back = paint(hf_put(hf_frame_back()), pal_hut_frame_shade())
+
+# Deck planks, lying along X.
+hf_n_deck = 5
+hf_deck_d = hf_frame_d + 0.05   # the planks lie inside the frame; behind it is a grey roof sheet
+bld_hut_flat_a_mesh_deck = paint(hf_put([box(hf_w - 0.16, hf_deck_d / hf_n_deck * 0.88, 0.04, z0=hf_deck + 0.02, at=(0, -hf_hw + 0.08 + hf_deck_d / hf_n_deck * (i + 0.5), 0)) for i in range(hf_n_deck)]), pal_hut_deck_pale())
+bld_hut_flat_a_mesh_sheet = paint(hf_put(box(hf_w - 0.1, hf_w - hf_deck_d - 0.2, 0.12, z0=hf_deck + 0.02, at=(0, hf_hw - (hf_w - hf_deck_d - 0.2) / 2 - 0.05, 0))), pal_hut_sheet())
+
+# Front awning: three courses of long boards, each lying a little flatter than the slope.
+def hf_awl_row(j) = box(hf_awl_len, sqrt(hf_awl_out * hf_awl_out + hf_awl_drop * hf_awl_drop) / 3 + 0.08, 0.05)
+  | rot(atan2d(hf_awl_drop, hf_awl_out) - 7, 0, 0)
+  | move(hf_awl_x, -hf_lw - hf_awl_out * (j + 0.5) / 3, hf_awl_z - hf_awl_drop * (j + 0.5) / 3)
+bld_hut_flat_a_mesh_awning_shade = paint(hf_put(hf_awl_row(0) | add(hf_awl_row(2))), pal_hut_awning_brown())
+bld_hut_flat_a_mesh_awning_dark = paint(hf_put(hf_awl_row(1)), pal_hut_awning_dark())
+
+# Side awning: planks side by side running down the slope; then the ramp, three long planks.
+hf_n_awr = 10
+def hf_awr_plank(i) = box(sqrt(hf_awr_out * hf_awr_out + hf_awr_drop * hf_awr_drop), hf_awr_len / hf_n_awr * 0.9, 0.05)
+  | rot(0, atan2d(hf_awr_drop, hf_awr_out), 0)
+  | move(hf_hw + hf_awr_out / 2, -hf_awr_len / 2 + hf_awr_len / hf_n_awr * (i + 0.5), hf_awr_z - hf_awr_drop / 2)
+hf_ramp_l = sqrt(hf_ramp_len * hf_ramp_len + hf_ramp_rise * hf_ramp_rise)
+def hf_ramp_plank(i, k) = box(hf_ramp_w / hf_n_ramp * 0.92, hf_ramp_l / 2, 0.05)
+  | move(-hf_ramp_w / 2 + hf_ramp_w / hf_n_ramp * (i + 0.5), (k - 0.5) * hf_ramp_l / 2, 0)
+  | rot(0, 22, 0) | rot(atan2d(hf_ramp_rise, hf_ramp_len), 0, 0)
+  | move(hf_hw + hf_awr_out / 2, hf_awr_len / 2 + hf_ramp_len / 2 + 0.03, hf_awr_z - hf_awr_drop / 2 + hf_ramp_rise / 2)
+bld_hut_flat_a_mesh_awning_sun = paint(hf_put([hf_awr_plank(2 * i) for i in range(hf_n_awr / 2)] | add([hf_ramp_plank(2 * i, 0) for i in range(hf_n_ramp / 2)])), pal_hut_awning_sun())
+bld_hut_flat_a_mesh_awning_mid = paint(hf_put([hf_awr_plank(2 * i + 1) for i in range(hf_n_awr / 2)] | add([hf_ramp_plank(2 * i + 1, 0) for i in range(hf_n_ramp / 2)]) | add([hf_ramp_plank(2 * i, 1) for i in range(hf_n_ramp / 2)])), pal_hut_awning_mid())
+bld_hut_flat_a_mesh_ramp_far = paint(hf_put([hf_ramp_plank(2 * i + 1, 1) for i in range(hf_n_ramp / 2)]), pal_hut_ramp_far())
+
+# Brown posts under the awnings, and the crane arm with its rope.
+hf_arm_z = hf_deck - 1.1
+bld_hut_flat_a_mesh_posts = ground_fade(paint(hf_put(box(0.09, 0.09, hf_awl_z - hf_awl_drop - 0.02, z0=0, at=[(hf_awl_x - hf_awl_len / 2 + 0.12, -hf_lw - hf_awl_out + 0.08, 0), (hf_awl_x - 0.3, -hf_lw - hf_awl_out + 0.08, 0), (hf_awl_x + hf_awl_len / 2 - 0.12, -hf_lw - hf_awl_out + 0.08, 0)])
+  | add(box(0.09, 0.09, hf_awr_z - hf_awr_drop - 0.02, z0=0, at=(hf_hw + hf_awr_out - 0.08, hf_awr_len / 2 - 0.12, 0)))
+  | add(box(hf_arm, 0.07, 0.07, z0=hf_arm_z, at=(-hf_hw - hf_arm / 2, -hf_hw + 0.2, 0)))
+  | add(box(0.03, 0.03, 0.3, z0=hf_arm_z - 0.28, at=(-hf_hw - hf_arm + 0.08, -hf_hw + 0.2, 0)))), pal_deck_dark()))
+bld_hut_flat_a_mesh_lamp = paint(hf_put(box(0.14, 0.14, 0.2, z0=hf_arm_z - 0.5, at=(-hf_hw - hf_arm + 0.08, -hf_hw + 0.2, 0))), pal_roof_rust())
+
+# The dark of the doorway and of the window openings, and the small dark lamp on the side awning.
+bld_hut_flat_a_mesh_dark = paint(hf_put(box(0.08, 0.85, 1.75, z0=0, at=(hf_lw, -0.52, 0))
+  | add(box(hf_win_w, 0.08, hf_win_h, z0=hf_win_z, at=(hf_win_x, -hf_hw - 0.01, 0)))
+  | add(box(0.08, 0.5, 0.56, z0=hf_low + 0.99, at=(hf_hw, -0.05, 0)))
+  | add(box(0.16, 0.16, 0.26, z0=hf_awr_z + 0.02, at=(hf_hw + 0.14, -0.75, 0)))), pal_rubber())
+# The lit panes.
+bld_hut_flat_a_mesh_glow = paint(hf_put(box(0.1, 0.4, 0.46, z0=hf_low + 1.04, at=(hf_hw + 0.01, -0.05, 0))), pal_hut_awning_sun())
+bld_hut_flat_a_mesh_pane_warm = paint(hf_put(box(0.3, 0.1, hf_win_h - 0.2, z0=hf_win_z + 0.1, at=(hf_win_x - 0.22, -hf_hw - 0.02, 0))), pal_cloth_tan())
+bld_hut_flat_a_mesh_pane = paint(hf_put(box(0.3, 0.1, hf_win_h - 0.2, z0=hf_win_z + 0.1, at=(hf_win_x + 0.22, -hf_hw - 0.02, 0))), pal_sea_grey())
+
+bld_hut_flat_a_colonly = hf_put(box(hf_low_len, hf_low_w, hf_deck, z0=0, at=(hf_low_x, 0, 0)))

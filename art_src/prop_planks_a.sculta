@@ -1,3 +1,16 @@
-# prop_planks_a: a small pile of sawn planks. Spec: art_src/specs/prop_planks_a.md
+# prop_planks_a: three pointed boards leaning against whatever stands behind them. Spec: art_src/specs/prop_planks_a.md
+# The boards lean back (towards +Y), so set the model in front of a wall or the drying rack.
 
-prop_planks_a_mesh = ground_fade(shade(box(1.8, 0.7, 0.1, z0=0) | add(box(1.7, 0.66, 0.1, z0=0.1) | rot(0, 0, 4)) | add(box(1.8, 0.4, 0.1, z0=0.2) | rot(0, 0, -6)) | add(box(1.3, 0.2, 0.08, z0=0.3) | rot(0, 0, 18)), pal_timber_honey(), 0.3))
+board_w = 0.2          # width of a board
+board_t = 0.045        # thickness
+board_point = 0.3      # length of the pointed end
+board_lean = 13        # degrees from upright
+board_step = 0.21      # distance between boards along X
+
+# One board standing on its end, the point up, leaning back by `lean` degrees and turned a little.
+def lean_board(len, lean, turn) = extrude2d([(-board_w / 2, 0), (board_w / 2, 0), (board_w / 2, len - board_point), (0, len), (-board_w / 2, len - board_point)], 0, board_t)
+  | rot(90, 0, 0) | rot(-lean, 0, 0) | rot(0, 0, turn) | align_z0(0)
+
+prop_planks_a_mesh = ground_fade(shade(lean_board(1.95, board_lean, 6) | move(-board_step, 0, 0), pal_board_pale(), 0.2))
+prop_planks_a_mesh_b = ground_fade(shade(lean_board(1.75, board_lean + 3, -8) | move(0, -0.03, 0), pal_rack_cloth_pale(), 0.2))
+prop_planks_a_mesh_c = ground_fade(shade(lean_board(1.45, board_lean - 2, 3) | move(board_step, 0.02, 0), pal_board_tan(), 0.2))

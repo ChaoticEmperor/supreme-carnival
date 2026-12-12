@@ -1514,6 +1514,37 @@ five pictures are in `docs/style_refs/` on this machine only.
   vines, nets, cart, basket or rope; foliage is blades where the sheets show leaf fans.
 - Not done: no phone test. The asset rule's three rounds were exceeded at the owner's request.
 
+## 13 December 2026: the island rebuilt against the reference (build 41)
+
+The owner sent the first island picture again: "forget everything just recreate this as
+accurately as possible". Read as: drop the earlier attempts and layout, keep the project's
+rules (Sculta scripts only, flat vertex colours, no third-party assets).
+
+- **Measured first.** `tools/render_model_iso.gd` draws any model at the island camera's
+  angle and at a fixed number of pixels per metre, so it can lie beside a crop of the
+  reference at the same scale. That showed the earlier buildings were about 45 percent too
+  big: the reference is 28 pixels per metre and its main house is about 3.6 by 3 metres.
+- **Every island model rebuilt against its crop** by one agent, then checked and corrected
+  by a second, independent one (36 agents in all): the three buildings, water tower, crag,
+  three palms, rock rim, decking, boardwalk, pergola dock, pier, set pieces, foliage and
+  clutter. New models: `env_palm_c`, `env_plant_a`, `env_grass_a`, `prop_boardwalk_a`,
+  `prop_pier_a`, `prop_crate_stack_a`, `prop_basket_a`. 69 models in all, all valid.
+- **Layout from the picture:** each object's ground pixel was turned into a position on
+  the island. The tables moved to `island_places.gd`; the sea and lagoon to `island_water.gd`.
+- **Two rounds of critique** by region (four quadrants and the whole picture), each
+  followed by fixes.
+- **Measured against the reference** (600 x 600): 11.1 percent average difference per
+  colour channel in the browser's renderer and 10.9 percent with the PC effects; 15.7 and
+  14.4 percent of pixels differ strongly. Build 40 stood at 20.1 and 32.9 against the same
+  picture. Cost: 77 draw calls; 34 kinds of model, 100 copies, about 46,700 model triangles.
+- **Still different:** the crag is fewer, larger blocks with less foliage; rim stones are
+  more uniform and paler; the lagoon is narrower on the left; a dark straight-edged patch
+  shows in the sea below the rim; no painted grain or soft crevice shading; less small
+  clutter; the water tower is simpler; the umbrella sits a little too far right.
+- The two comparison scripts (`look.py`, `scene.py`) are in the session's scratch folder,
+  not in the repository, because they are Python and read the reference picture.
+- Not done: no phone test; the phone's renderer is still unproven (risk 3).
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

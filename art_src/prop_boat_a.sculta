@@ -1,8 +1,15 @@
-# prop_boat_a: a small rowing boat. Spec: art_src/specs/prop_boat_a.md
+# prop_boat_a: a tiny orange rowing boat, pointed at both ends, with a short pole. Spec: art_src/specs/prop_boat_a.md
 # It lies along X; the bow is at +X.
 
-boat_len = 2.2
-boat_wid = 0.9
+boat_len = 0.8
+boat_wid = 0.4
+boat_h = 0.17
+boat_pole_h = 0.6
+boat_pole_lean = 14
 
-prop_boat_a_mesh = shade(box(boat_len * 0.62, boat_wid, 0.34, z0=0, at=(-boat_len * 0.19, 0, 0)) | add(cone(boat_wid * 0.707, 0.08, boat_len * 0.38, segs=4) | rot(0, 90, 0) | rot(45, 0, 0) | scale(1, 1, 0.34 / boat_wid) | move(boat_len * 0.31, 0, 0.17)) | flat(), pal_terracotta_deep(), 0.3)
-prop_boat_a_mesh_seats = paint(box(0.22, boat_wid + 0.06, 0.06, z0=0.33, at=[(-boat_len * 0.3, 0, 0), (0.05, 0, 0)]) | add(box(boat_len * 0.6, 0.1, 0.05, z0=0.3, at=(-boat_len * 0.18, 0, 0))), pal_timber_honey())
+# The leaf-shaped outline, one unit long and one unit wide.
+def boat_leaf(z0, z1) = extrude2d([(-0.5, 0), (-0.3, -0.36), (-0.02, -0.5), (0.26, -0.38), (0.5, 0), (0.26, 0.38), (-0.02, 0.5), (-0.3, 0.36)], z0, z1)
+
+prop_boat_a_mesh = shade(boat_leaf(0, 0.09) | scale(boat_len * 0.8, boat_wid * 0.7, 1) | add(boat_leaf(0.09, boat_h) | scale(boat_len, boat_wid, 1)), pal_terracotta(), 0.3)
+prop_boat_a_mesh_inside = paint(boat_leaf(boat_h, boat_h + 0.012) | scale(boat_len * 0.78, boat_wid * 0.72, 1), pal_terracotta_deep())
+prop_boat_a_mesh_pole = paint(cyl(0.035, boat_pole_h, segs=4) | align_z0(0) | rot(0, -boat_pole_lean, 0) | move(-boat_len * 0.25, 0, boat_h), pal_deck_dark())

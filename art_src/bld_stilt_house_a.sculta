@@ -1,22 +1,135 @@
-# bld_stilt_house_a: the big house on stilts with a tiled roof. Spec: art_src/specs/bld_stilt_house_a.md
-# The numbers below describe it; the shapes come from art_src/lib/island.sculta.
+# bld_stilt_house_a: the island's main house, high on stilts, with a tiled roof. Spec: art_src/specs/bld_stilt_house_a.md
+# The gable end with the curtained window is the front (-Y); the ridge runs along Y.
+# The +X side is the sunny eave side with the second window, the plank awning and the balcony.
 
-house_len = 4.6
-house_dep = 4.0
-house_stilt = 1.1      # height of the floor above the ground
-house_wall = 2.3
-house_rise = 1.5
-house_over = 0.5       # how far the roof sticks out past the walls
-house_rows = 6         # rows of tiles on each slope
-house_top = house_stilt + house_wall
+sh_w = 3.6            # the walls, across the gable (X)
+sh_d = 3.0            # the walls, along the ridge (Y)
+sh_floor = 2.55       # height of the floor above the ground
+sh_wall = 1.85        # height of the walls up to the eaves
+sh_rise = 1.3         # height of the ridge above the eaves
+sh_rx = -0.35         # the ridge sits this far off the middle, away from the sunny side
+sh_over_e = 0.16      # how far the roof passes the walls at the eaves
+sh_over_g = 0.2       # and at the gable ends
+sh_rows = 7           # tiles from ridge to eave
+sh_cols = 8           # tiles along the ridge (the tiles part below lists its 8 columns one by one)
+sh_tile_t = 0.05      # thickness of a tile
+sh_tile_tilt = 3      # degrees a tile lies flatter than the roof
+sh_boards = 8         # planks up a wall
+sh_post = 0.28        # thickness of a stilt
+sh_room_d = 2.0       # depth of the ground room under the front
+sh_room_w = 2.7       # its width, from the -X side; the rest under the floor is open
+sh_balc_out = 0.85    # how far the balcony stands out past the +X wall
+sh_balc_len = 0.7     # how far it reaches past the back wall along Y
+sh_balc_up = 0.4      # how much higher its floor is than the house floor
+sh_rail = 0.85        # height of the balcony rail
+sh_cx = 0.35         # the middle of the whole model, so that it is built around the origin
+sh_cy = 0.27
 
-bld_stilt_house_a_mesh = shade(isl_walls(house_len - 0.08, house_dep - 0.08, house_stilt, house_wall, house_rise), pal_plank_grey_dark(), 0.18)
-bld_stilt_house_a_mesh_boards = shade(isl_boards(house_len, house_dep, house_stilt, house_wall, 7), pal_plank_grey(), 0.12)
-bld_stilt_house_a_mesh_stilts = ground_fade(shade(isl_stilts(house_len, house_dep, house_stilt, 0.4) | add(isl_braces(house_len, house_dep, house_stilt)), pal_deck_dark(), 0.3))
-bld_stilt_house_a_mesh_roof = paint(isl_roof_rows(0, house_rows, house_len + 2 * house_over, house_dep / 2 + house_over, house_rise * (house_dep / 2 + house_over) / (house_dep / 2), house_top - house_rise * house_over / (house_dep / 2), 0.14), pal_terracotta_light())
-bld_stilt_house_a_mesh_roof_b = paint(isl_roof_rows(1, house_rows, house_len + 2 * house_over, house_dep / 2 + house_over, house_rise * (house_dep / 2 + house_over) / (house_dep / 2), house_top - house_rise * house_over / (house_dep / 2), 0.14) | add(box(house_len + 2 * house_over + 0.1, 0.3, 0.16, z0=house_top + house_rise + 0.02)), pal_terracotta_light())
-bld_stilt_house_a_mesh_corners = paint(box(0.18, 0.18, house_wall, z0=house_stilt, at=[(-house_len / 2, -house_dep / 2, 0), (house_len / 2, -house_dep / 2, 0), (-house_len / 2, house_dep / 2, 0), (house_len / 2, house_dep / 2, 0)]), pal_plank_grey_dark())
-bld_stilt_house_a_mesh_door = paint(box(0.9, 0.1, 1.8, z0=house_stilt, at=(-1.0, -house_dep / 2, 0)), pal_deck_brown())
-bld_stilt_house_a_mesh_panes = paint(isl_pane(0.9, -house_dep / 2, house_stilt + 0.9, 0.9, 0.8) | add(isl_pane_end(house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)) | add(isl_pane_end(-house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)), pal_window())
-bld_stilt_house_a_mesh_shutters = paint(isl_shutters(0.9, -house_dep / 2, house_stilt + 0.9, 0.9, 0.8) | add(isl_shutters_end(house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)) | add(isl_shutters_end(-house_len / 2, 0, house_stilt + 0.9, 0.9, 0.8)), pal_barn_red())
-bld_stilt_house_a_colonly = box(house_len, house_dep, house_top, z0=0)
+sh_wr = sh_w / 2 + sh_over_e
+def sh_run(side) = sh_wr - side * sh_rx
+def sh_pitch(side) = atan2d(sh_rise, sh_run(side))
+def sh_slope(side) = sqrt(sh_run(side) * sh_run(side) + sh_rise * sh_rise)
+# Height of the roof above the eaves at x, on the given side of the ridge.
+def sh_roof_at(x, side) = sh_rise * (sh_wr - side * x) / sh_run(side)
+sh_len = sh_d + 2 * sh_over_g
+sh_eave = sh_floor + sh_wall
+sh_ridge = sh_eave + sh_rise
+sh_bh = sh_wall / sh_boards
+sh_gbh = sh_rise / 5.6
+sh_tile_l = sh_slope(1) / sh_rows - 0.035
+sh_tile_w = sh_len / sh_cols - 0.035
+sh_under = sh_floor - 0.14
+
+def sh_put(m) = m | move(-sh_cx, -sh_cy, 0)
+# Lays a flat piece on a roof slope: s runs from 0 at the ridge to 1 at the eave, side is 1 for +X.
+def sh_on_slope(m, s, y, lift, side, tilt) = m | rot(0, side * (sh_pitch(side) - tilt), 0)
+  | move(sh_rx + side * (sh_run(side) * s + lift * sind(sh_pitch(side))), y, sh_ridge - sh_rise * s + lift * cosd(sh_pitch(side)))
+def sh_tile(i, j) = sh_on_slope(box(sh_tile_l, sh_tile_w, sh_tile_t), (i + 0.5) / sh_rows, -sh_len / 2 + sh_len / sh_cols * (j + 0.5), 0.1, 1, sh_tile_tilt)
+def sh_tile_col(j) = [sh_tile(i, j) for i in range(sh_rows)]
+# A tile of another tone: a slightly bigger tile that covers the plain one under it.
+def sh_odd(i, j) = sh_on_slope(box(sh_tile_l + 0.006, sh_tile_w + 0.006, sh_tile_t + 0.012), (i + 0.5) / sh_rows, -sh_len / 2 + sh_len / sh_cols * (j + 0.5), 0.105, 1, sh_tile_tilt)
+def sh_slab(side) = sh_on_slope(box(sh_slope(side), sh_len, 0.06), 0.5, 0, 0.03, side, 0)
+def sh_barge(side, y) = sh_on_slope(box(sh_slope(side) + 0.06, 0.04, 0.07), 0.5, y, 0.03, side, 0)
+def sh_fascia(side) = box(0.04, sh_len + 0.06, 0.07, z0=sh_ridge - sh_rise - 0.03, at=(side * (sh_wr + 0.01), 0, 0))
+
+# Walls: one block with the gables (the dark gaps between planks), and planks laid on it.
+def sh_core() = extrude2d([(-sh_w / 2 + 0.03, 0), (sh_w / 2 - 0.03, 0), (sh_w / 2 - 0.03, sh_wall + sh_roof_at(sh_w / 2, 1) - 0.02), (sh_rx, sh_wall + sh_rise - 0.02), (-sh_w / 2 + 0.03, sh_wall + sh_roof_at(-sh_w / 2, -1) - 0.02)], -sh_d / 2 + 0.03, sh_d / 2 - 0.03)
+  | rot(90, 0, 0) | move(0, 0, sh_floor)
+def sh_gable_boards() = [box(sh_w, 0.06, sh_bh * 0.8, z0=sh_floor + sh_bh * (i + 0.1), at=[(0, -sh_d / 2, 0), (0, sh_d / 2, 0)]) for i in range(sh_boards)]
+def sh_pk_r(k) = least(sh_w / 2, sh_wr - sh_gbh * (k + 0.9) / sh_rise * sh_run(1) - 0.04)
+def sh_pk_l(k) = most(-sh_w / 2, -sh_wr + sh_gbh * (k + 0.9) / sh_rise * sh_run(-1) + 0.04)
+def sh_peak_boards() = [box(sh_pk_r(k) - sh_pk_l(k), 0.06, sh_gbh * 0.8, z0=sh_eave + sh_gbh * (k + 0.1), at=[((sh_pk_r(k) + sh_pk_l(k)) / 2, -sh_d / 2, 0), ((sh_pk_r(k) + sh_pk_l(k)) / 2, sh_d / 2, 0)]) for k in range(5)]
+def sh_side_boards() = [box(0.06, sh_d, sh_bh * 0.8, z0=sh_floor + sh_bh * (i + 0.1), at=[(-sh_w / 2, 0, 0), (sh_w / 2, 0, 0)]) for i in range(sh_boards)]
+def sh_corners() = box(0.09, 0.09, sh_wall, z0=sh_floor, at=[(sh_w / 2, -sh_d / 2, 0), (sh_w / 2, sh_d / 2, 0)])
+def sh_corners_dark() = box(0.11, 0.11, sh_wall, z0=sh_floor, at=[(-sh_w / 2, -sh_d / 2, 0), (-sh_w / 2, sh_d / 2, 0)])
+
+# Windows: gw is the one in the front gable, sw the one in the +X wall.
+gw_x = -0.65
+gw_w = 1.15
+gw_h = 1.0
+gw_z = sh_floor + 0.42
+sw_y = 0.05
+sw_w = 0.95
+sw_h = 1.2
+sw_z = sh_floor + 0.5
+def sh_frame_front(x, y, z, w, h) = box(w + 0.16, 0.12, 0.08, z0=z - 0.08, at=(x, y, 0)) | add(box(w + 0.16, 0.12, 0.08, z0=z + h, at=(x, y, 0)))
+  | add(box(0.08, 0.12, h, z0=z, at=[(x - w / 2 - 0.04, y, 0), (x + w / 2 + 0.04, y, 0)]))
+def sh_frame_side(x, y, z, w, h) = box(0.12, w + 0.16, 0.08, z0=z - 0.08, at=(x, y, 0)) | add(box(0.12, w + 0.16, 0.08, z0=z + h, at=(x, y, 0)))
+  | add(box(0.12, 0.08, h, z0=z, at=[(x, y - w / 2 - 0.04, 0), (x, y + w / 2 + 0.04, 0)]))
+
+# Under the floor.
+def sh_posts() = box(sh_post, sh_post, sh_under, z0=0, at=[(-sh_w / 2 + 0.2, -sh_d / 2 + 0.2, 0), (sh_w / 2 - 0.2, -sh_d / 2 + 0.2, 0), (-sh_w / 2 + 0.2, sh_d / 2 - 0.2, 0), (sh_w / 2 - 0.2, sh_d / 2 - 0.2, 0), (sh_w / 2 - 0.2, 0.1, 0), (0, sh_d / 2 - 0.2, 0)])
+  | add(box(sh_post * 0.8, sh_post * 0.8, bz - 0.1, z0=0, at=(sh_w / 2 + sh_balc_out - 0.18, sh_d / 2 + sh_balc_len - 0.18, 0)))
+def sh_floor_slab() = box(sh_w + 0.12, sh_d + 0.12, 0.14, z0=sh_under)
+def sh_room() = box(sh_room_w, sh_room_d, sh_under, z0=0, at=(-sh_w / 2 + 0.15 + sh_room_w / 2, -sh_d / 2 + 0.12 + sh_room_d / 2, 0))
+def sh_room_planks() = [box(0.24, 0.06, sh_under - 0.75, z0=0.1, at=(-0.2 + 0.3 * i, -sh_d / 2 + 0.12, 0)) for i in range(4)]
+def sh_skirt() = box(sh_w, 0.1, 0.6, z0=sh_under - 0.6, at=(0, -sh_d / 2 + 0.08, 0))
+def sh_signs() = box(1.3, 0.06, 0.3, z0=sh_under - 0.3, at=(-0.9, -sh_d / 2 + 0.02, 0)) | add(box(1.0, 0.06, 0.28, z0=sh_under - 0.56, at=(0.45, -sh_d / 2 + 0.02, 0)))
+# The plank awning that slopes out and down from the floor along the +X side.
+aw_n = 10
+aw_out = 0.42
+aw_drop = 38
+def sh_awning() = [box(aw_out, (sh_d + 0.3) / aw_n - 0.03, 0.05) | rot(0, aw_drop, 0)
+  | move(sh_w / 2 + 0.1 + aw_out / 2 * cosd(aw_drop), -sh_d / 2 - 0.15 + (sh_d + 0.3) / aw_n * (i + 0.5), sh_under + 0.05 - aw_out / 2 * sind(aw_drop)) for i in range(aw_n)]
+
+# The balcony at the back corner of the +X side: three rails, a boarded front, crates.
+bx0 = sh_w / 2 - 0.1
+bx1 = sh_w / 2 + sh_balc_out
+by0 = sh_d / 2 - 0.5
+by1 = sh_d / 2 + sh_balc_len
+bz = sh_floor + sh_balc_up
+def sh_rails() = [box(0.06, by1 - by0 + 0.06, 0.2, z0=bz + 0.08 + 0.3 * i, at=(bx1, (by0 + by1) / 2, 0)) for i in range(3)]
+  | add([box(bx1 - bx0, 0.06, 0.2, z0=bz + 0.08 + 0.3 * i, at=((bx0 + bx1) / 2, by1, 0)) for i in range(3)])
+  | add(box(0.1, 0.1, sh_rail, z0=bz, at=[(bx1, by0, 0), (bx1, by1, 0), (bx0, by1, 0)]))
+def sh_balc_front() = box(bx1 - bx0, 0.08, sh_rail - 0.06, z0=bz, at=((bx0 + bx1) / 2, by0, 0))
+  | add(box(0.04, by1 - by0, sh_rail - 0.1, z0=bz, at=(bx1 - 0.05, (by0 + by1) / 2, 0)))
+  | add(box(bx1 - bx0 + 0.12, by1 - by0 + 0.12, 0.12, z0=bz - 0.12, at=((bx0 + bx1) / 2, (by0 + by1) / 2, 0)))
+def sh_crates() = box(0.6, 0.8, 1.05, z0=bz, at=(bx1 - 0.38, (by0 + by1) / 2 + 0.08, 0))
+  | add(box(0.5, 0.52, 0.48) | rot(0, 0, 14) | move(bx1 - 0.38, (by0 + by1) / 2, bz + 1.05 + 0.24))
+
+bld_stilt_house_a_mesh = shade(sh_put(sh_core()), pal_house_blue_dark(), 0.1)
+bld_stilt_house_a_mesh_boards = shade(sh_put(sh_gable_boards() | add(sh_peak_boards())), pal_house_slate(), 0.1)
+bld_stilt_house_a_mesh_sideboards = shade(sh_put(sh_side_boards()), pal_house_side(), 0.1)
+bld_stilt_house_a_mesh_trim = paint(sh_put(sh_corners() | add(sh_fascia(1)) | add(sh_fascia(-1)) | add(sh_barge(1, -sh_len / 2)) | add(sh_barge(-1, -sh_len / 2)) | add(sh_barge(1, sh_len / 2)) | add(sh_barge(-1, sh_len / 2))), pal_trim())
+bld_stilt_house_a_mesh_roof = paint(sh_put(sh_slab(1) | add(box(0.2, sh_len + 0.04, 0.08, z0=sh_ridge + 0.03, at=(sh_rx, 0, 0)))), pal_terracotta_deep())
+bld_stilt_house_a_mesh_roof_far = paint(sh_put(sh_slab(-1)), pal_tile_red())
+bld_stilt_house_a_mesh_tiles = paint(sh_put(sh_tile_col(0) | add(sh_tile_col(1)) | add(sh_tile_col(2)) | add(sh_tile_col(3)) | add(sh_tile_col(4)) | add(sh_tile_col(5)) | add(sh_tile_col(6)) | add(sh_tile_col(7))), pal_terracotta_light())
+bld_stilt_house_a_mesh_tiles_b = paint(sh_put(union([sh_odd(0, 1), sh_odd(0, 5), sh_odd(1, 3), sh_odd(1, 6), sh_odd(2, 0), sh_odd(2, 4), sh_odd(3, 2), sh_odd(3, 7), sh_odd(4, 1), sh_odd(4, 5), sh_odd(5, 3), sh_odd(5, 6), sh_odd(6, 0), sh_odd(6, 4), sh_odd(2, 6), sh_odd(4, 3), sh_odd(0, 7), sh_odd(5, 1), sh_odd(6, 2), sh_odd(0, 3), sh_odd(3, 0), sh_odd(1, 1), sh_odd(6, 6), sh_odd(3, 4)])), pal_terracotta())
+bld_stilt_house_a_mesh_tiles_c = paint(sh_put(union([sh_odd(1, 4), sh_odd(4, 6), sh_odd(2, 2)])), pal_tile_pale())
+bld_stilt_house_a_mesh_panes = paint(sh_put(box(gw_w, 0.1, gw_h, z0=gw_z, at=(gw_x, -sh_d / 2, 0)) | add(box(0.1, sw_w, sw_h, z0=sw_z, at=(sh_w / 2, sw_y, 0)))), pal_door_dark())
+bld_stilt_house_a_mesh_frames = paint(sh_put(sh_corners_dark() | add(sh_frame_front(gw_x, -sh_d / 2, gw_z, gw_w, gw_h) | add(sh_frame_side(sh_w / 2, sw_y, sw_z, sw_w, sw_h)))), pal_house_blue_dark())
+bld_stilt_house_a_mesh_curtains = paint(sh_put(box(gw_w * 0.36, 0.14, gw_h - 0.08, z0=gw_z + 0.08, at=[(gw_x - gw_w * 0.28, -sh_d / 2, 0), (gw_x + gw_w * 0.26, -sh_d / 2, 0)])), pal_autumn_red())
+bld_stilt_house_a_mesh_curtain_b = paint(sh_put(box(0.14, sw_w * 0.2, sw_h - 0.12, z0=sw_z + 0.12, at=[(sh_w / 2, sw_y - sw_w * 0.3, 0), (sh_w / 2, sw_y - sw_w * 0.03, 0), (sh_w / 2, sw_y + sw_w * 0.24, 0)])), pal_leaf_rust())
+bld_stilt_house_a_mesh_curtain_c = paint(sh_put(box(gw_w * 0.12, 0.14, gw_h - 0.2, z0=gw_z + 0.2, at=(gw_x + gw_w * 0.01, -sh_d / 2, 0))), pal_sack_cloth())
+bld_stilt_house_a_mesh_stilts = ground_fade(shade(sh_put(sh_posts()), pal_plank_grey(), 0.3))
+bld_stilt_house_a_mesh_floor = shade(sh_put(sh_floor_slab()), pal_deck_brown(), 0.2)
+bld_stilt_house_a_mesh_room = ground_fade(shade(sh_put(sh_room() | add(sh_skirt())), pal_timber_red(), 0.25))
+bld_stilt_house_a_mesh_room_planks = ground_fade(paint(sh_put(sh_room_planks()), pal_leaf_rust_dark()))
+bld_stilt_house_a_mesh_door = paint(sh_put(box(0.85, 0.06, 1.85, z0=0, at=(-0.95, -sh_d / 2 + 0.12, 0))), pal_door_dark())
+bld_stilt_house_a_mesh_signs = paint(sh_put(sh_signs()), pal_plank_grey_dark())
+bld_stilt_house_a_mesh_awning = shade(sh_put(sh_awning()), pal_wood_pale(), 0.15)
+bld_stilt_house_a_mesh_rails = paint(sh_put(sh_rails()), pal_sack_cloth())
+bld_stilt_house_a_mesh_balcony = paint(sh_put(sh_balc_front()), pal_house_cream_dark())
+bld_stilt_house_a_mesh_crates = paint_top(shade(sh_put(sh_crates()), pal_rock_warm(), 0.15), pal_rock_warm_top())
+bld_stilt_house_a_mesh_props = ground_fade(paint(sh_put(box(0.1, 0.1, sh_under, z0=0, at=[(sh_w / 2 + 0.22, -sh_d / 2 + 0.75, 0), (sh_w / 2 + 0.22, 0.7, 0)])), pal_deck_dark()))
+bld_stilt_house_a_colonly = sh_put(box(sh_w, sh_d, sh_eave, z0=0))

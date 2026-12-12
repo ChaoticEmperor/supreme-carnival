@@ -1,8 +1,26 @@
-# prop_barrel_a: a wooden barrel with two bands. Spec: art_src/specs/prop_barrel_a.md
+# prop_barrel_a: a small yellow keg lying on its side on two chocks. Spec: art_src/specs/prop_barrel_a.md
+# In the reference picture the keg lies with one round end towards the lower left (-Y).
 
-barrel_r = 0.34
-barrel_h = 0.9
+keg_r = 0.22           # radius at the belly
+keg_r_end = 0.18       # radius at the two ends
+keg_len = 0.52         # from end to end
+keg_sides = 10
+keg_band_w = 0.05      # width of an iron band
+keg_band_at = 0.16     # distance of each band from the middle
+keg_head_inset = 0.025 # how far the round ends sit inside the staves
+keg_lift = 0.03        # the chocks hold the belly this far off the ground
 
-prop_barrel_a_mesh = ground_fade(shade(cone(barrel_r * 0.85, barrel_r, barrel_h / 2, segs=8) | align_z0(0) | add(cone(barrel_r, barrel_r * 0.85, barrel_h / 2, segs=8) | align_z0(barrel_h / 2)) | flat(), pal_timber_cedar(), 0.3))
-prop_barrel_a_mesh_bands = paint(cyl(barrel_r * 0.95, 0.07, segs=8) | align_z0(0.14) | add(cyl(barrel_r * 0.95, 0.07, segs=8) | align_z0(barrel_h - 0.21)) | flat(), pal_plank_grey_dark())
-prop_barrel_a_colonly = box(0.6, 0.6, barrel_h, z0=0)
+def keg_half(r0, r1, len) = cone(r0, r1, len, segs=keg_sides)
+# The staves: two cones, belly to belly, then laid along Y.
+def keg_staves() = keg_half(keg_r_end, keg_r, keg_len / 2) | align_z0(-keg_len / 2) | add(keg_half(keg_r, keg_r_end, keg_len / 2) | align_z0(0)) | rot(90, 0, 0) | move(0, 0, keg_r + keg_lift)
+# The rim of staves that stands proud of each round end.
+def keg_rim(y) = pipe(keg_r_end + 0.012, keg_r_end - 0.035, 0.03, segs=keg_sides) | rot(90, 0, 0) | move(0, y, keg_r + keg_lift)
+def keg_band(y, r) = pipe(r + 0.012, r - 0.03, keg_band_w, segs=keg_sides) | rot(90, 0, 0) | move(0, y, keg_r + keg_lift)
+def keg_chock(x) = box(0.1, keg_len * 0.7, 0.07, z0=0, at=(x, 0, 0))
+
+_band_r = keg_r - (keg_r - keg_r_end) * keg_band_at / (keg_len / 2)
+prop_barrel_a_mesh = shade(keg_staves() | flat(), pal_keg_yellow(), 0.3)
+prop_barrel_a_mesh_head = paint(cyl(keg_r_end - 0.03, keg_len - 2 * keg_head_inset + 0.05, segs=keg_sides) | rot(90, 0, 0) | move(0, 0, keg_r + keg_lift) | flat(), pal_keg_head())
+prop_barrel_a_mesh_bands = paint(keg_band(keg_band_at, _band_r) | add(keg_band(-keg_band_at, _band_r)) | add(keg_rim(keg_len / 2)) | add(keg_rim(-keg_len / 2)) | flat(), pal_keg_band_soft())
+prop_barrel_a_mesh_chocks = ground_fade(shade(keg_chock(-0.11) | add(keg_chock(0.11)), pal_crate_frame(), 0.2))
+prop_barrel_a_colonly = box(2 * keg_r, keg_len, 2 * keg_r, z0=0)

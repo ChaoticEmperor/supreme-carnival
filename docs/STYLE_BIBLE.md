@@ -120,3 +120,12 @@ for builds 38 and 39.
   passes included), against 74 and about 46,600 in the browser's renderer.
 - Difference from the low-poly reference: 17.0 percent (browser look), 16.0 percent (ultra).
 
+### The rebuild (build 41)
+
+- Every island model was rebuilt beside a crop of the reference at the reference's own
+  scale (28 pixels per metre, camera 45 degrees down), using `tools/render_model_iso.gd`.
+- Difference from the reference: 11.1 percent per colour channel (browser look), 10.9
+  percent (PC effects); it was 20.1 percent before the rebuild.
+- The lesson for the game's own assets: size and judge a model beside its reference at the
+  same angle and scale, one model at a time, and have a second pair of eyes correct it.
+

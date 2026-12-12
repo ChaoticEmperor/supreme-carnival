@@ -1,0 +1,19 @@
+# prop_boardwalk_a: a short walk of thick planks lying on the sand. Spec: art_src/specs/prop_boardwalk_a.md
+# It runs along X; the planks lie across it, each a little out of line, on a dark bed.
+
+walk_len = 2.4
+walk_wid = 1.1
+walk_n = 9                  # planks
+walk_n_a = 5                # of them in the first tone
+walk_n_b = 4                # and in the second
+walk_gap = 0.065             # gap between planks
+walk_thick = 0.1            # thickness of a plank
+walk_bed = 0.07             # the dark bed under the planks
+walk_wobble = 0.035         # how far a plank sits out of line
+walk_pitch = walk_len / walk_n
+
+def walk_plank(i) = box(walk_pitch - walk_gap, walk_wid - 2 * walk_wobble, walk_thick + 0.01 * jitter(7, i), z0=0.01, at=(-walk_len / 2 + walk_pitch * (i + 0.5), walk_wobble * jitter(3, i), 0)) | rot(0, 0, 1.5 * jitter(5, i))
+
+prop_boardwalk_a_mesh_planks = shade([walk_plank(2 * i) for i in range(walk_n_a)], pal_walk_plank(), 0.2)
+prop_boardwalk_a_mesh_planks_b = shade([walk_plank(2 * i + 1) for i in range(walk_n_b)], pal_walk_plank_b(), 0.2)
+prop_boardwalk_a_mesh = paint(box(walk_len - 0.1, walk_wid - 0.16, walk_bed, z0=0), pal_dock_under())

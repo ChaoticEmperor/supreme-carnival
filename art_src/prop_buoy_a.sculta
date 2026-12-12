@@ -1,6 +1,23 @@
-# prop_buoy_a: a floating marker: a red float with a white lid, post and cap. Spec: art_src/specs/prop_buoy_a.md
+# prop_buoy_a: the lagoon float: a round brown tub with a little orange-roofed cabin and a mast. Spec: art_src/specs/prop_buoy_a.md
 
-buoy_r = 0.45
+buoy_r = 0.46          # the tub at its widest (the pale rim at the waterline)
+buoy_rim_h = 0.18
+buoy_tub_h = 0.42     # top of the tub, floor of the cabin
+buoy_neck_r = 0.3     # the tub at its top
+buoy_cabin_r = 0.27
+buoy_cabin_h = 0.52
+buoy_posts = 6
+buoy_roof_r = 0.36
+buoy_roof_h = 0.09
+buoy_mast_h = 1.15
+buoy_segs = 12
+buoy_mast_r = 0.02
 
-prop_buoy_a_mesh = shade(cone(buoy_r * 0.8, buoy_r, 0.3, segs=8) | align_z0(0) | add(cone(buoy_r, buoy_r * 0.75, 0.35, segs=8) | align_z0(0.3)) | flat(), pal_barn_red(), 0.3)
-prop_buoy_a_mesh_top = paint(cyl(buoy_r * 0.8, 0.1, segs=8) | align_z0(0.62) | add(box(0.08, 0.08, 0.6, z0=0.65)) | add(cone(0.3, 0.04, 0.22, segs=6) | align_z0(1.2)) | flat(), pal_trim_white())
+buoy_roof_z = buoy_tub_h + buoy_cabin_h
+
+prop_buoy_a_mesh = shade(revolve([(0, buoy_rim_h - 0.02), (buoy_r - 0.02, buoy_rim_h - 0.02), (buoy_r - 0.03, buoy_rim_h + 0.06), (buoy_r - 0.09, buoy_rim_h + 0.16), (buoy_neck_r + 0.03, buoy_tub_h - 0.03), (buoy_neck_r, buoy_tub_h), (0, buoy_tub_h)], segs=buoy_segs), pal_deck_brown(), 0.25)
+prop_buoy_a_mesh_rim = shade(revolve([(0, 0), (buoy_r - 0.09, 0), (buoy_r, 0.07), (buoy_r, buoy_rim_h - 0.04), (buoy_r - 0.05, buoy_rim_h), (0, buoy_rim_h)], segs=buoy_segs), pal_timber_cedar(), 0.25)
+prop_buoy_a_mesh_cabin = paint(cyl(buoy_cabin_r, buoy_cabin_h, segs=buoy_segs) | align_z0(buoy_tub_h), pal_door_dark())
+prop_buoy_a_mesh_posts = paint([box(0.06, 0.07, buoy_cabin_h, z0=buoy_tub_h, at=(buoy_cabin_r + 0.005, 0, 0)) | rot(0, 0, i * 360 / buoy_posts + 15) for i in range(buoy_posts)], pal_deck_dark())
+prop_buoy_a_mesh_roof = paint(cyl(buoy_roof_r, 0.04, segs=buoy_segs) | align_z0(buoy_roof_z) | add(cone(buoy_roof_r - 0.02, 0.04, buoy_roof_h, segs=buoy_segs) | align_z0(buoy_roof_z + 0.04)), pal_board_pale())
+prop_buoy_a_mesh_mast = paint(cyl(buoy_mast_r, buoy_mast_h, segs=4) | align_z0(buoy_roof_z + 0.1), pal_plank_grey_dark())

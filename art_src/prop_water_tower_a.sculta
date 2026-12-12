@@ -1,22 +1,54 @@
-# prop_water_tower_a: a water tank on a timber frame with a mast. Spec: art_src/specs/prop_water_tower_a.md
+# prop_water_tower_a: a thin four-pole water mast on a plank platform, with a small drum tank, a yoke and a spike. Spec: art_src/specs/prop_water_tower_a.md
 
-tower_leg = 3.2        # height of the frame
-tower_foot = 0.95      # half the frame's width at the ground
-tower_head = 0.65      # half its width under the tank
-tower_tank_r = 0.85
-tower_tank_h = 1.3
+tower_h = 4.8          # height of the four poles
+tower_foot_r = 0.72    # how far each pole's foot is from the centre
+tower_head_r = 0.1    # how far each pole's head is from the centre
+tower_turn = 20        # the square of poles is turned this many degrees
+tower_pole_r = 0.05
+tower_drum_r = 0.3     # the wide drum of the tank
+tower_drum_h = 0.6
+tower_drum_z = 2.6     # underside of the drum
+tower_stem_r = 0.12     # the narrow tank under the drum
+tower_stem_z = 2.3     # underside of the narrow tank
+tower_sleeve_h = 2.3    # how far up the left pole is red-brown
+tower_mast_top = 5.45  # tip of the spike
+tower_yoke_z = 4.72
+tower_arm_a = 0.48      # short yoke arm, over the pole at the left of the picture
+tower_sun_split = 0.04 # how far past the middle of the drum the sunlit skin starts
+tower_deck = 1.45      # side of the square plank platform
+tower_bowl = 0.52      # how far each bowl stands from the centre
+tower_arm_b = 0.76     # long yoke arm, towards the right of the picture
 
-def tower_leg_at(sx, sy) = box(0.14, 0.14, tower_leg + 0.1) | rot(sy * 5.4, -sx * 5.4, 0) | move(sx * (tower_foot + tower_head) / 2, sy * (tower_foot + tower_head) / 2, tower_leg / 2)
-# A slanting brace across one side of the frame, between the heights z0 and z1. side 0..3 turns it to each face.
-def tower_cross(z0, z1, half, lean, side) = box(0.07, 0.07, sqrt((z1 - z0) * (z1 - z0) + 4 * half * half)) | rot(0, lean * atan2d(2 * half, z1 - z0), 0) | move(0, -half, (z0 + z1) / 2) | rot(0, 0, 90 * side)
-def tower_crosses(z0, z1, half) = [tower_cross(z0, z1, half, 1 - 2 * (i - 2 * floor(i / 2)), i) for i in range(4)]
-def tower_ring(z, half) = box(2 * half + 0.1, 0.09, 0.09, z0=z, at=[(0, -half, 0), (0, half, 0)]) | add(box(0.09, 2 * half + 0.1, 0.09, z0=z, at=[(-half, 0, 0), (half, 0, 0)]))
-prop_water_tower_a_mesh = ground_fade(shade(tower_leg_at(1, 1) | add(tower_leg_at(-1, 1)) | add(tower_leg_at(1, -1)) | add(tower_leg_at(-1, -1))
-  | add(tower_crosses(0.1, 1.0, tower_foot - 0.06)) | add(tower_crosses(1.05, 2.2, tower_foot - 0.16)) | add(tower_crosses(2.25, tower_leg, tower_head + 0.04))
-  | add(box(0.06, 0.06, tower_leg + 0.6, z0=0, at=[(-0.22, -tower_foot - 0.12, 0), (0.22, -tower_foot - 0.12, 0)])) | add([box(0.5, 0.05, 0.05, z0=0.35 + 0.42 * i, at=(0, -tower_foot - 0.12, 0)) for i in range(8)]) | add(box(0.5, 0.3, 0.06, z0=tower_leg + 0.02, at=(0, -tower_foot + 0.02, 0)))
-  | add(tower_ring(1.0, tower_foot - 0.09)) | add(tower_ring(2.2, tower_foot - 0.2))
-  | add(box(2 * tower_head + 0.5, 2 * tower_head + 0.5, 0.12, z0=tower_leg)), pal_deck_dark(), 0.25))
-prop_water_tower_a_mesh_tank = shade(cyl(tower_tank_r, tower_tank_h, segs=8) | align_z0(tower_leg + 0.1) | flat(), pal_timber_cedar(), 0.3)
-prop_water_tower_a_mesh_cap = paint(cone(tower_tank_r + 0.12, 0.1, 0.5, segs=8) | align_z0(tower_leg + tower_tank_h + 0.08)
-  | add(box(0.07, 0.07, 1.6, z0=tower_leg + tower_tank_h + 0.4)) | add(box(0.7, 0.05, 0.05, z0=tower_leg + tower_tank_h + 1.5)) | flat(), pal_plank_grey_dark())
-prop_water_tower_a_colonly = box(2 * tower_foot, 2 * tower_foot, tower_leg, z0=0)
+def tower_lean() = atan2d(tower_foot_r - tower_head_r, tower_h)
+def tower_r_at(z) = tower_foot_r - (tower_foot_r - tower_head_r) * z / tower_h
+# One pole, leaning in towards the centre; k = 0..3 goes round the square.
+def tower_pole(k) = cyl(tower_pole_r, tower_h / cosd(tower_lean()), segs=5) | rot(0, -tower_lean(), 0) | move((tower_foot_r + tower_head_r) / 2, 0, tower_h / 2) | rot(0, 0, tower_turn + 90 * k)
+# The weathered red-brown lower part of pole k, up to height h: a sleeve a little thicker than the pole.
+def tower_sleeve(k, h) = cyl(tower_pole_r + 0.008, h / cosd(tower_lean()), segs=5) | rot(0, -tower_lean(), 0) | move((tower_foot_r + tower_r_at(h)) / 2, 0, h / 2) | rot(0, 0, tower_turn + 90 * k)
+# A square of thin ties joining the four poles at height z.
+def tower_ring(z, t) = box(t, tower_r_at(z) * 1.414 + t, t, z0=z, at=[(tower_r_at(z) * 0.707, 0, 0), (-tower_r_at(z) * 0.707, 0, 0)]) | add(box(tower_r_at(z) * 1.414 + t, t, t, z0=z, at=[(0, tower_r_at(z) * 0.707, 0), (0, -tower_r_at(z) * 0.707, 0)])) | rot(0, 0, tower_turn + 45)
+# One arm of the yoke: a bar from the mast outwards in the direction turn (degrees).
+def tower_arm(length, turn) = box(length, 0.07, 0.07) | move(length / 2, 0, tower_yoke_z) | rot(0, 0, turn)
+def tower_tine(dist, h, turn) = box(0.035, 0.035, h, z0=tower_yoke_z, at=(dist, 0, 0)) | rot(0, 0, turn)
+def tower_yoke() = tower_arm(tower_arm_a, tower_turn + 180) | add(tower_arm(tower_arm_b, tower_turn + 66))
+  | add(tower_tine(tower_arm_b - 0.04, 0.26, tower_turn + 66)) | add(tower_tine(tower_arm_b - 0.2, 0.2, tower_turn + 66)) | add(tower_tine(tower_arm_a - 0.04, 0.16, tower_turn + 180))
+def tower_mast() = cone(0.08, 0.012, tower_mast_top - tower_drum_z - tower_drum_h, segs=5) | align_z0(tower_drum_z + tower_drum_h)
+
+# The sunlit skin of the drum: a slightly wider shell on the half that faces the sun (+X and +Y).
+def tower_cap() = cone(tower_drum_r + 0.015, 0.1, 0.105, segs=10) | align_z0(tower_drum_z + tower_drum_h + 0.004)
+def tower_sun_skin() = cyl(tower_drum_r + 0.015, tower_drum_h - 0.08, segs=10) | align_z0(tower_drum_z + 0.075) | add(tower_cap())
+  | intersect(box(2, 2, 2) | move(1 + tower_sun_split, 0, tower_drum_z) | rot(0, 0, 45))
+
+# The tank: one connected piece (drum, shallow cone cap, a short outlet under it).
+prop_water_tower_a_mesh = shade(cyl(tower_drum_r, tower_drum_h, segs=10) | align_z0(tower_drum_z)
+  | add(cone(tower_drum_r, 0.1, 0.1, segs=10) | align_z0(tower_drum_z + tower_drum_h))
+  | add(cyl(tower_stem_r, tower_drum_z - tower_stem_z + 0.02, segs=8) | align_z0(tower_stem_z)), pal_tower_tank_dark(), 0.3)
+prop_water_tower_a_mesh_sun = paint(tower_sun_skin(), pal_tower_tank_sun())
+prop_water_tower_a_mesh_frame = ground_fade(shade(tower_pole(0) | add(tower_pole(1)) | add(tower_pole(2)) | add(tower_pole(3))
+  | add(tower_ring(tower_drum_z - 0.07, 0.06)), pal_tower_wood(), 0.15))
+prop_water_tower_a_mesh_top = paint(tower_yoke() | add(tower_mast()), pal_tower_pole())
+prop_water_tower_a_mesh_rust = paint(cyl(tower_drum_r + 0.02, 0.045, segs=10) | align_z0(tower_drum_z + 0.03) | add(tower_sleeve(2, tower_sleeve_h)), pal_tower_rust())
+# The low plank platform the poles stand on, and two clay bowls at its edge.
+prop_water_tower_a_mesh_box = ground_fade(shade(box(tower_deck, tower_deck, 0.14, z0=0) | rot(0, 0, tower_turn + 45), pal_deck_brown(), 0.25))
+prop_water_tower_a_mesh_bowl = shade(cone(0.1, 0.2, 0.16, segs=7) | align_z0(0.14) | move(-tower_bowl, -tower_bowl, 0) | add(cone(0.1, 0.2, 0.16, segs=7) | align_z0(0.14) | move(tower_bowl, -tower_bowl, 0)) | rot(0, 0, tower_turn + 45), pal_terracotta(), 0.2)
+prop_water_tower_a_colonly = box(1.1, 1.1, 3.2, z0=0)

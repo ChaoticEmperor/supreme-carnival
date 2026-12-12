@@ -1,3 +1,26 @@
-# env_stone_a: two small loose stones. Spec: art_src/specs/env_stone_a.md
+# env_stone_a: a small cluster of loose stones for the shallows and the sand. Spec: art_src/specs/env_stone_a.md
+# One larger stone with three smaller ones leaning against it, as at the foot of the island's
+# rock rim. Each is a six-sided lump that narrows towards its top, with one top edge broken
+# off, turned and tipped; the tops are only a little paler than the sides.
 
-env_stone_a_mesh = isl_rock_paint(isl_stone(0, 2, 0.9, 0, 0, 0.5, 31) | add(isl_stone(1, 2, 0.9, 0.1, 0, 0.36, 31)), pal_rock_warm(), pal_rock_warm_top())
+stone_seed = 31
+stone_big = 0.6         # width of the largest stone
+stone_small = 0.4       # width of the smaller ones
+stone_taper = 0.7       # how much a stone narrows towards its top
+stone_spread = 0.36     # how far the small stones sit from the big one's centre
+stone_chip = 0.35       # the broken-off top edge, as a share of the stone's depth and height
+
+def stn_block(x, y, w, d, h, turn, tipx, tipy) = cone(0.56, 0.56 * stone_taper, 1, segs=6) | align_z0(0)
+  | cut(box(3, 1, 1) | rot(45, 0, 0) | move(0, -0.5 * stone_taper - (0.7071 - stone_chip) / 2, 1 + (0.7071 - stone_chip) / 2))
+  | scale(w, d, h) | rot(tipx, tipy, turn) | align_z0(0) | move(x, y, 0)
+# Small stone i of three, set round the front of the big one.
+def stn_small(i, s) = stn_block(stone_spread * cosd(200 + i * 75) * (1 + 0.15 * jitter(s, i)), stone_spread * sind(200 + i * 75) * (1 + 0.15 * jitter(s, i + 3)),
+  stone_small * (1 + 0.22 * jitter(s, i + 8)), stone_small * (0.9 + 0.2 * jitter(s, i + 15)), stone_small * (0.75 + 0.25 * jitter(s, i + 25)),
+  35 * jitter(s, i + 45), 14 * jitter(s, i + 56), 14 * jitter(s, i + 67))
+def stn_paint(m, c) = paint_top(shade(m | flat(), c, 0.5), pal_shore_top_low())
+
+_big = stn_block(0, 0, stone_big, stone_big * 0.85, stone_big * 0.75, 18, 5, -6)
+_small = [stn_small(i, stone_seed) for i in range(3)]
+# Centre the cluster on the origin.
+env_stone_a_mesh = stn_paint(_big | move(0, 0.17, 0), pal_shore_side())
+env_stone_a_mesh_small = stn_paint(_small | move(0, 0.17, 0), pal_shore_side_b())

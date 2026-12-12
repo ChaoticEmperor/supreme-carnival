@@ -1,0 +1,26 @@
+# prop_basket_a: a round woven tub full of green plants. Spec: art_src/specs/prop_basket_a.md
+
+tub_r_foot = 0.32      # radius at the ground
+tub_r_top = 0.45       # radius at the rim
+tub_h = 0.4
+tub_sides = 10
+tub_rim = 0.06         # thickness of the rolled rim
+tub_hoop_z = 0.17      # height of the woven hoop round the middle
+tub_tufts = 8          # big tufts of green round the edge
+tub_tuft_h = 0.33      # height of a tuft
+tub_tuft_r = 0.15      # half width of a tuft at its foot
+tub_mound_h = 0.2      # how far the mass of leaves rises over the rim
+
+def tub_hoop(z, r) = pipe(r + 0.02, r - 0.05, 0.05, segs=tub_sides) | align_z0(z)
+# One tuft: a thin pointed cone, tipped outwards.
+def tub_tuft(k, ring_r, h, tip) = cone(tub_tuft_r, 0.012, h, segs=4) | align_z0(0) | rot(0, tip, 0) | move(ring_r, 0, tub_h - 0.05) | rot(0, 0, k)
+# The mass of leaves that fills the tub: a low faceted dome.
+def tub_mound() = sphere(tub_r_top - 0.07, segs=8, rings=4) | scale(1, 1, tub_mound_h / (tub_r_top - 0.07)) | intersect(box(2, 2, 1, z0=0)) | align_z0(tub_h - 0.02)
+
+_hoop_r = tub_r_foot + (tub_r_top - tub_r_foot) * tub_hoop_z / tub_h
+prop_basket_a_mesh = ground_fade(shade(cone(tub_r_foot, tub_r_top, tub_h, segs=tub_sides) | align_z0(0) | flat(), pal_basket_weave_dark(), 0.25))
+prop_basket_a_mesh_rim = paint(pipe(tub_r_top + 0.03, tub_r_top - 0.06, tub_rim, segs=tub_sides) | align_z0(tub_h - tub_rim / 2) | add(tub_hoop(tub_hoop_z, _hoop_r)) | flat(), pal_basket_weave())
+prop_basket_a_mesh_mound = paint(tub_mound() | flat(), pal_basket_herb_deep())
+prop_basket_a_mesh_leaf = paint([tub_tuft(k * 360 / tub_tufts + 14 * jitter(3, k), tub_r_top * 0.55, tub_tuft_h * (0.85 + 0.15 * jitter(5, k)), 36) for k in range(tub_tufts)] | flat(), pal_basket_herb())
+prop_basket_a_mesh_leaf_b = paint([tub_tuft(k * 90 + 40, tub_r_top * 0.2, tub_tuft_h * (1.15 + 0.12 * jitter(8, k)), 16) for k in range(4)] | flat(), pal_basket_herb_sun())
+prop_basket_a_colonly = box(2 * tub_r_top * 0.9, 2 * tub_r_top * 0.9, tub_h, z0=0)

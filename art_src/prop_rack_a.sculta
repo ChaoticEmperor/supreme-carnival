@@ -1,8 +1,27 @@
-# prop_rack_a: a drying rack: two posts, a bar, and three cloths hanging from it. Spec: art_src/specs/prop_rack_a.md
+# prop_rack_a: a drying rack: two posts, two bars, a lattice of thin laths, and pointed bundles of cloth hung from the top bar. Spec: art_src/specs/prop_rack_a.md
 
-rack_len = 2.2
-rack_h = 1.7
+rack_len = 1.5         # between the posts
+rack_h = 1.55
+rack_post = 0.09
+rack_bar = 0.07
+rack_low_bar = 0.55    # height of the lower bar
+rack_lath = 0.03       # thickness of a lattice lath
+rack_laths = 4         # laths in each direction
+rack_cloth_r = 0.23    # half width of a bundle at its widest
+rack_cloth_flat = 0.8  # how flat a bundle is, front to back
 
-prop_rack_a_mesh = ground_fade(shade(box(0.1, 0.1, rack_h, z0=0, at=[(-rack_len / 2, 0, 0), (rack_len / 2, 0, 0)]) | add(box(rack_len + 0.2, 0.07, 0.07, z0=rack_h - 0.1)), pal_deck_dark(), 0.2))
-prop_rack_a_mesh_cloth = paint(box(0.5, 0.04, 0.8, z0=rack_h - 0.86, at=(-0.6, 0, 0)) | add(box(0.4, 0.04, 0.55, z0=rack_h - 0.61, at=(0.62, 0, 0))), pal_sack_cloth())
-prop_rack_a_mesh_cloth_b = paint(box(0.45, 0.04, 0.65, z0=rack_h - 0.71, at=(0.02, 0, 0)), pal_terracotta())
+_lat_h = rack_h - rack_low_bar - 2 * rack_bar
+_lat_len = _lat_h * 1.38
+_lat_step = (rack_len - _lat_h) / (rack_laths - 1)
+# One lath, sloping up to the right (dir = 1) or to the left (dir = -1), in front of or behind the bars.
+def rack_lath_at(i, dir, y) = box(_lat_len, rack_lath, rack_lath, rot=(0, -45 * dir, 0)) | move((-rack_len / 2 + _lat_h / 2 + i * _lat_step), y, rack_low_bar + rack_bar + _lat_h / 2)
+# A bundle of cloth tied at the top, fat low down and rounded under: a teardrop.
+def rack_bundle(r, len, x, turn) = revolve([(0, 0), (r * 0.7, len * 0.04), (r, len * 0.24), (r * 0.62, len * 0.6), (0.03, len), (0, len)], segs=6) | scale(1, rack_cloth_flat, 1) | rot(0, 0, turn) | align_z0(rack_h - 0.04 - len) | move(x, -0.13, 0) | flat()
+
+prop_rack_a_mesh = ground_fade(shade(box(rack_post, rack_post, rack_h, z0=0, at=[(-rack_len / 2, 0, 0), (rack_len / 2, 0, 0)])
+  | add(box(rack_len + 0.3, rack_bar, rack_bar, z0=rack_h - 0.16))
+  | add(box(rack_len, rack_bar * 0.8, rack_bar, z0=rack_low_bar)), pal_rack_post_dark(), 0.2))
+prop_rack_a_mesh_lath = paint([rack_lath_at(i, 1, 0.02) for i in range(rack_laths)] | add([rack_lath_at(i, -1, -0.02) for i in range(rack_laths)]), pal_rack_lath())
+prop_rack_a_mesh_cloth = shade(rack_bundle(rack_cloth_r, 1.3, 0.55, 10), pal_rack_cloth_sun(), 0.25)
+prop_rack_a_mesh_cloth_b = shade(rack_bundle(rack_cloth_r * 0.6, 1.45, -0.52, 0), pal_rack_cloth_pale(), 0.25)
+prop_rack_a_mesh_cloth_c = shade(rack_bundle(rack_cloth_r * 0.95, 1.3, 0.04, -8), pal_rack_cloth_deep(), 0.25)
