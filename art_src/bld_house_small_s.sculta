@@ -1,0 +1,24 @@
+# bld_house_small_s: the small house, stylized (a trial beside bld_house_small_b). Spec: art_src/specs/bld_house_small_s.md
+# The same bays as the plain house, exaggerated: a big kicked roof, a stone base, heavy
+# timbers, chunky frames with sills, a step and an awning at the door, a fat leaning chimney.
+
+house_len = 6.0        # a whole number of 2 metre bays
+house_dep = 4.0
+house_door_bay = 1
+house_back_windows = 1
+house_roof_rise = 2.7  # a steep roof, nearly as tall as the walls
+house_roof_over = 0.9  # how far the roof sticks out
+house_roof_thick = 0.3
+house_chimney_x = 1.4
+
+bld_house_small_s_mesh = paint(kit_big_walls(house_len, house_dep, house_door_bay, house_back_windows, house_roof_rise, house_roof_over, house_roof_thick), pal_wall_cream())
+bld_house_small_s_mesh_base = ground_fade(paint(kit_stone_base(house_len, house_dep, house_door_bay, 0.55), pal_stone()))
+bld_house_small_s_mesh_timbers = paint(kit_timbers(house_len, house_dep, 0.26), pal_wood_dark())
+bld_house_small_s_mesh_door = paint(kit_house_door(house_len, house_dep, house_door_bay), pal_wall_blue())
+bld_house_small_s_mesh_door_frame = paint(kit_chunky_door_frame(house_len, house_dep, house_door_bay), pal_wood())
+bld_house_small_s_mesh_awning = paint(kit_door_awning(house_len, house_dep, house_door_bay), pal_leaf_rust_dark())
+bld_house_small_s_mesh_panes = paint(kit_house_panes(house_len, house_dep, house_door_bay, house_back_windows), pal_window_lit())
+bld_house_small_s_mesh_frames = paint(kit_chunky_frames(house_len, house_dep, house_door_bay, house_back_windows), pal_wood())
+bld_house_small_s_mesh_roof = paint(kit_big_roof(house_len, house_dep, house_roof_rise, house_roof_over, house_roof_thick), pal_leaf_rust())
+bld_house_small_s_mesh_chimney = paint(kit_fat_chimney(house_len, house_dep, house_roof_rise, house_chimney_x), pal_stone_dark())
+bld_house_small_s_colonly = kit_house_collision(house_len, house_dep)

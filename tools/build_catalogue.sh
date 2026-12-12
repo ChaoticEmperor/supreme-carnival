@@ -53,11 +53,10 @@ count="$(wc -l < "$DATA" | tr -d ' ')"
 {
 	# Trials of the look, if their pictures were drawn (tools/build_assets.sh).
 	trials=""
-	if [ -f art_out/compare_look_wide.png ] && [ -f art_out/compare_look_close.png ]; then
-		trials='<h2>Trial of the look: baked shading, ground fade, softened edges</h2>
-<p class="note">Upper row: the models as they are in the game. Lower row: the trial versions (names ending in _x), which are not used in the game. Both rows are seen from the game camera&#39;s angle, on grass, in the game&#39;s daylight.</p>
-<img class="sheet" src="compare_look_wide.png" alt="Pine and house, current above and trial below" loading="lazy">
-<img class="sheet" src="compare_look_close.png" alt="Crate, current above and trial below" loading="lazy">'
+	if [ -f art_out/compare_look_wide.png ]; then
+		trials='<h2>Trial of the look: stylized house and pine</h2>
+<p class="note">Upper row: the models as they are in the game. Lower row: the trial versions (names ending in _s), which are not used in the game. Both rows are seen from the game camera&#39;s angle, on grass, in the game&#39;s daylight.</p>
+<img class="sheet" src="compare_look_wide.png" alt="Pine and house, current above and stylized below" loading="lazy">'
 	fi
 	cat <<HEAD
 <!DOCTYPE html>

@@ -1,0 +1,11 @@
+# env_tree_pine_s: a stylized pine (a trial beside env_tree_pine_b). Spec: art_src/specs/env_tree_pine_s.md
+# Four fat skirts with deep lips, each tipped a little its own way, lighter towards
+# the top, on a thick trunk; the tip leans.
+
+env_tree_pine_s_mesh_trunk = env_fat_trunk(0.32, 1.9)
+env_tree_pine_s_mesh = env_fat_skirt(1.1, 3.1, 1.6, 0, 3, -2, pal_leaf_green_dark())
+env_tree_pine_s_mesh_b = env_fat_skirt(2.3, 4.2, 1.25, 30, -4, 3, pal_leaf_green_dark())
+env_tree_pine_s_mesh_c = env_fat_skirt(3.4, 5.3, 0.95, 10, 4, 4, pal_leaf_green())
+env_tree_pine_s_mesh_d = env_fat_skirt(4.5, 6.5, 0.62, 45, 9, 7, pal_grass())
+
+env_tree_pine_s_colonly = box(0.7, 0.7, 2.0, z0=0)

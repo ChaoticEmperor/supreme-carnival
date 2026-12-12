@@ -92,3 +92,47 @@ def kit_house_slab(L, D) = kit_centred(box(L + 0.3, D + 0.3, kit_slab_h, z0=0, a
 # Collision: one box round the walls.
 def kit_house_collision(L, D) = kit_centred(box(L, D, wall_height, z0=0, at=(L / 2, D / 2, 0)), L, D)
 
+# ---- Stylized pieces (trial): the same house, exaggerated ----
+# A roof whose slopes kick out flat at the eaves: steep above, shallow below.
+def kit_kicked(half_width, rise, x0, x1) = extrude2d([(-half_width, 0), (half_width, 0), (half_width * 0.5, rise * 0.32), (0, rise), (-half_width * 0.5, rise * 0.32)], x0, x1)
+  | rot(90, 0, 0) | rot(0, 0, 90)
+# The big roof: over wide past the walls, thick, kicked at the eaves.
+def kit_big_roof(L, D, rise, over, thick) = kit_centred(kit_kicked(D / 2 + over, rise, -over, L + over)
+  | cut(kit_kicked(D / 2 + over + 0.5, rise, -over - 1, L + over + 1) | move(0, 0, -thick))
+  | move(0, D / 2, wall_height), L, D)
+# What fills the space under the big roof, inside the walls.
+def kit_big_attic(L, D, rise, over, thick) = kit_kicked(D / 2 + over, rise, 0, L) | move(0, D / 2, wall_height - thick / 2)
+  | intersect(box(L, D, rise + 1, z0=wall_height - 0.01, at=(L / 2, D / 2, 0)))
+def kit_big_walls(L, D, door_bay, back_windows, rise, over, thick) = kit_centred(kit_front_wall(L, door_bay)
+  | add(kit_back_wall(L, D, back_windows))
+  | add(kit_wall(D) | rot(0, 0, -90) | move(0, D, 0))
+  | add(kit_wall(D) | rot(0, 0, 90) | move(L, 0, 0))
+  | add(kit_big_attic(L, D, rise, over, thick)), L, D)
+# A band of stone round the foot of the walls, a little proud of them, cut away at the door.
+def kit_stone_base(L, D, door_bay, h) = kit_centred(box(L + 0.24, D + 0.24, h, z0=0, at=(L / 2, D / 2, 0))
+  | cut(box(L - 0.1, D - 0.1, h * 3, z0=-h, at=(L / 2, D / 2, 0)))
+  | cut(box(door_width + 0.3, 1, h * 3, z0=-h, at=(kit_bay_x(door_bay), 0, 0))), L, D)
+# Heavy timbers: a post on each corner and a beam under the eaves, front and back.
+def kit_timbers(L, D, t) = kit_centred(box(t, t, wall_height, z0=0, at=[(0, 0, 0), (L, 0, 0), (0, D, 0), (L, D, 0)])
+  | add(box(L + t, t, t, z0=wall_height - t, at=(L / 2, 0, 0)))
+  | add(box(L + t, t, t, z0=wall_height - t, at=(L / 2, D, 0)))
+  | add(box(t, D, t, z0=wall_height - t, at=(0, D / 2, 0)))
+  | add(box(t, D, t, z0=wall_height - t, at=(L, D / 2, 0))), L, D)
+# A chunky window frame with a sill that sticks out, so it reads from above.
+def kit_chunky_frame() = box(kit_window_w + 0.3, 0.14, kit_window_h + 0.3, z0=kit_window_z - 0.15, at=(1, -0.05, 0))
+  | cut(box(kit_window_w, 1, kit_window_h, z0=kit_window_z, at=(1, 0, 0)))
+  | add(box(kit_window_w + 0.5, 0.26, 0.1, z0=kit_window_z - 0.2, at=(1, -0.11, 0)))
+  | add(box(0.07, 0.08, kit_window_h + 0.04, z0=kit_window_z - 0.02, at=(1, -0.02, 0)))
+def kit_chunky_frames(L, D, door_bay, back_windows) = kit_centred([kit_chunky_frame() | move(kit_bay * kit_window_bay(i, door_bay), 0, 0) for i in range(L / kit_bay - 1)]
+  | add([kit_to_back(kit_chunky_frame() | move(-kit_back_x(i, L) - kit_bay / 2, 0, 0), D) for i in range(back_windows)]), L, D)
+# A chunky door frame with a step in front of it.
+def kit_chunky_door_frame(L, D, door_bay) = kit_centred(box(door_width + 0.36, 0.16, door_height + 0.2, z0=0, at=(kit_bay_x(door_bay), -0.05, 0))
+  | cut(box(door_width, 1, door_height + 1, z0=-1, at=(kit_bay_x(door_bay), 0, 0)))
+  | add(box(door_width + 0.7, 0.7, 0.12, z0=0, at=(kit_bay_x(door_bay), -0.42, 0))), L, D)
+# A little sloping roof over the door, which breaks the front edge seen from above.
+def kit_door_awning(L, D, door_bay) = kit_centred(box(door_width + 0.9, 1.1, 0.12, z0=door_height + 0.32, rot=(-24, 0, 0), at=(kit_bay_x(door_bay), -0.52, 0)), L, D)
+# A fat chimney that widens to a cap and leans a little.
+def kit_fat_chimney(L, D, rise, x) = kit_centred(box(0.8, 0.8, rise + 0.5, z0=wall_height, at=(x, D / 2 + 0.5, 0))
+  | add(box(1.0, 1.0, 0.22, z0=wall_height + rise + 0.5, at=(x, D / 2 + 0.5, 0)))
+  | rot(0, 5, 0), L, D)
+

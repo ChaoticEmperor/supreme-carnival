@@ -1360,6 +1360,37 @@ axe still nearly vanish at game size in their silhouettes; the axe is thicker bu
 
 ---
 
+## 12 December 2026: Stylized trial: a house and a pine (build 36)
+
+The owner: the assets look better "but it would be better if it is stylized", with a
+request to look at ArtStation, Pinterest or Google Images. What was looked at and taken from
+it is in `docs/RESEARCH_NOTES.md`. As decision 33 asks, the result is a trial beside the
+current models; nothing in the game changed.
+
+- `bld_house_small_s` (798 triangles; the cream cottage has 468): a steep, thick roof that
+  is far too big and kicks out at the eaves, bright rust over cream walls; a stone base;
+  heavy dark timbers on the corners and under the eaves; glowing windows in chunky frames
+  with sills; a step and an awning at the door; a fat leaning chimney. New macros under
+  "Stylized pieces" in `art_src/lib/kit.sculta`.
+- `env_tree_pine_s` (144 triangles, as the green pine): four fat skirts with deep lips, each
+  tipped its own way, dark below and light on top, a thick tapering trunk, a leaning tip.
+  Two rounds: the first was so fat it read as a bush from above.
+- The comparison picture is at the top of the catalogue.
+
+**The agent's reading:** in the four views the house has far more character. From the game
+camera most of that is hidden under the big roof: what is seen is the roof's size, colour
+and kick, the chimney, the step and a strip of timber and glowing window. The roof is very
+bright in the game's daylight. The pine's lean and light tip read well from above.
+
+**Checked:** asset build passes (26 models valid); `tools/run_tests.sh` passes, 183 tests.
+
+**Owner's test steps:** open the asset catalogue (`/assets/`): the comparison is at the top;
+`bld_house_small_s` and `env_tree_pine_s` have their own cards with four views.
+
+**Suggested commit message:** `Stylized trial: a house and a pine, with research notes`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

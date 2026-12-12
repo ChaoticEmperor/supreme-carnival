@@ -73,3 +73,23 @@ One statement in it does not match what was measured here: that drawing many cop
 very small mesh in one batch gains little. On the owner's phone the batched horde ran at 60
 frames per second and the unbatched one at 36 to 45.
 
+## Stylized low-poly references on ArtStation (looked at 12 December 2026, on the owner's request)
+
+The owner asked for a more stylized look and for references from ArtStation, Pinterest or
+Google Images. Thirty-two cover pictures from ArtStation's public search ("stylized low poly
+house", "... tree rocks", "... village diorama", "... props flat shaded") were looked at.
+Pinterest and image searches could not be read from this machine. No picture is kept in the
+repository and no design is copied; these are the traits most of them share:
+
+| Trait | What it means for our models |
+| --- | --- |
+| Exaggerated proportions | Roofs far too big for their walls, steep, thick, kicked out at the eaves; chimneys fat and leaning; nothing quite upright |
+| Chunky secondary shapes | Heavy corner timbers and eave beams, thick window and door frames with sills, a step at the door |
+| A base that grounds the building | A band of stone round the foot of the walls |
+| Hot roof, pale walls | One saturated warm colour on the roof against cream or white walls; windows that glow |
+| Trees as characters | Fat layered skirts, lighter towards the top, trunks thick and tapering, the whole tree leaning a little |
+| Dioramas | Every building sits in a small arrangement: fence, path, steps, barrels, plants |
+
+Tried as two trial models beside the current ones, `bld_house_small_s` and
+`env_tree_pine_s` (see the DEVLOG entry of the same day).
+
