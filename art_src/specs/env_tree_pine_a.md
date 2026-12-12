@@ -14,4 +14,5 @@ Written by the agent on 11 December 2026.
 size: 2.7 x 2.34 x 6.4
 size_tolerance: 0.1
 tris_max: 200
+colours: shaded
 ```

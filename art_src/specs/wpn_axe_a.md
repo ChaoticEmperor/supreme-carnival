@@ -9,7 +9,7 @@ No collision: it is carried, and the hitting is done by the game's melee code.
 Written by the agent on 12 December 2026.
 
 ```
-size: 0.06 x 0.36 x 1.25
+size: 0.08 x 0.42 x 1.29
 origin: grip
 size_tolerance: 0.06
 tris_max: 60

@@ -8,4 +8,5 @@ Written by the agent on 12 December 2026.
 size: 2.0 x 0.11 x 1.0
 size_tolerance: 0.03
 tris_max: 120
+colours: shaded
 ```

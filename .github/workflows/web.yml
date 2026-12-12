@@ -46,6 +46,7 @@ jobs:
           mkdir -p build/web/assets/view
           cp art_out/index.html art_out/*.png build/web/assets/
           cp art_out/view/*.glb build/web/assets/view/
+          tools/build_review_zip.sh build/web/assets/assets_review.zip
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/web

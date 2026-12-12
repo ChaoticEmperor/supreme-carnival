@@ -29,14 +29,18 @@ def plank(length, width, thick, z0=0) = box(length, width, thick, z0=z0)
 # An upright post with few sides, for fence posts, poles and legs.
 def post(radius, height, sides=6) = cyl(radius, height, segs=sides)
 
-# ---- Shaded colours (trial, owner's request of 12 December 2026) ----
+# ---- Shaded colours (docs/ART_DIRECTION.md, "Baked shading") ----
 # What the ground does to the foot of anything standing on it: a little darker and greener.
 def ground_shade() = (0.74, 0.78, 0.68)
 # One colour, darker towards the part's base and underside, so it looks set down, not pasted on.
 def shade(m, c, depth=0.22) = m | vcolor(color=c, ao=depth)
 # Fades a painted part towards the ground's shade at its foot. Use after paint or shade.
 def ground_fade(m) = m | vcolor(low=ground_shade(), high=(1, 1, 1), multiply=true)
-# Edges cut off by a narrow strip, with normals weighted so the big faces stay flat and
-# the strip catches the light.
-def soft_edges(m, width=0.02) = m | bevel(sharp, width) | smooth(angle=35, weighted=true)
+
+# ---- Small sums the generators need (Sculta has no "if") ----
+def least(a, b) = (a + b - abs(a - b)) / 2
+def most(a, b) = (a + b + abs(a - b)) / 2
+# A number between -1 and 1 that depends only on a seed and a counter: the same seed
+# always gives the same shape. Used to make rocks and stones uneven.
+def jitter(seed, k) = sin(seed * 91.7 + k * 37.3)
 

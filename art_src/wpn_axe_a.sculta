@@ -2,12 +2,13 @@
 # It stands on its handle's end at the origin; the blade points to -Y (forward).
 
 axe_len = 1.25         # length of the handle
-axe_handle = 0.045     # thickness of the handle
-axe_head_h = 0.2       # height of the head along the handle
-axe_head_l = 0.3       # how far the blade reaches forward
+axe_handle = 0.06      # thickness of the handle
+axe_head_h = 0.22      # height of the head along the handle
+axe_head_l = 0.36      # how far the blade reaches forward
+axe_head_t = 0.08      # thickness of the head, so it is seen from above
 
 wpn_axe_a_mesh = paint(box(axe_handle, axe_handle * 1.3, axe_len, z0=0), pal_wood_pale())
 # The head: thick at the handle, widening to a thin cutting edge at the front.
-_head = extrude2d([(0.06, -0.05), (0.06, 0.05), (-axe_head_l, axe_head_h / 2 + 0.03), (-axe_head_l, -axe_head_h / 2 - 0.03)], -0.03, 0.03)
+_head = extrude2d([(0.06, -0.05), (0.06, 0.05), (-axe_head_l, axe_head_h / 2 + 0.09), (-axe_head_l, -axe_head_h / 2 - 0.09)], -axe_head_t / 2, axe_head_t / 2)
   | rot(90, 0, 0) | rot(0, 0, 90) | move(0, 0, axe_len - axe_head_h / 2 - 0.05)
 wpn_axe_a_mesh_head = paint(_head, pal_metal())

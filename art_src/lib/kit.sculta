@@ -32,3 +32,63 @@ def kit_window_pane() = box(kit_window_w, wall_thick - 2 * kit_leaf_inset, kit_w
 def kit_window_frame() = box(kit_window_w + 2 * kit_trim, kit_trim, kit_window_h + 2 * kit_trim, z0=kit_window_z - kit_trim, at=(1, -kit_trim / 2 + 0.02, 0))
   | cut(box(kit_window_w, kit_trim * 3, kit_window_h, z0=kit_window_z, at=(1, 0, 0)))
   | add(box(kit_window_w + kit_trim, kit_trim * 0.6, kit_trim * 0.6, z0=kit_window_z + kit_window_h / 2 - kit_trim * 0.3, at=(1, -kit_trim * 0.3 + 0.02, 0)))
+
+# ---- A whole house from the kit ----
+# A house is described by its length L (a whole number of 2 metre bays along X), its
+# depth D, which bay holds the door, how many windows the back has, and how high the roof
+# rises. Each macro below returns one colour's worth of the house, built with its
+# front-left corner at (0, 0) and then centred, with the front facing -Y.
+
+kit_bay = 2.0           # length of one wall bay
+kit_roof_over = 0.5     # how far the roof sticks out past the walls
+kit_roof_thick = 0.18
+kit_slab_h = 0.15
+
+# The bay that front window number i sits in: the bays in order, skipping the door's.
+def kit_window_bay(i, door_bay) = i + least(1, most(0, i - door_bay + 1))
+# The middle of a bay along the wall, and of back window number i (every second bay).
+def kit_bay_x(bay) = kit_bay * bay + kit_bay / 2
+def kit_back_x(i, L) = L - kit_bay / 2 - 2 * kit_bay * i
+def kit_centred(m, L, D) = m | move(-L / 2, -D / 2, 0)
+# Turns a piece made for the front wall round onto the back wall.
+def kit_to_back(m, D) = m | rot(0, 0, 180) | move(0, D, 0)
+
+# A long prism with a triangle as its cross-section, lying along X: the roof's shape.
+def kit_gable(half_width, rise, x0, x1) = extrude2d([(-half_width, 0), (half_width, 0), (0, rise)], x0, x1)
+  | rot(90, 0, 0) | rot(0, 0, 90)
+
+def kit_window_hole(x) = box(kit_window_w, wall_thick * 3, kit_window_h, z0=kit_window_z, at=(x, wall_thick / 2, 0))
+def kit_door_hole(x) = box(door_width, wall_thick * 3, door_height + 1, z0=-1, at=(x, wall_thick / 2, 0))
+def kit_front_wall(L, door_bay) = kit_wall(L)
+  | cut([kit_window_hole(kit_bay_x(kit_window_bay(i, door_bay))) for i in range(L / kit_bay - 1)])
+  | cut(kit_door_hole(kit_bay_x(door_bay)))
+def kit_back_wall(L, D, back_windows) = kit_to_back(kit_wall(L) | cut([kit_window_hole(L - kit_back_x(i, L)) for i in range(back_windows)]) | move(-L, 0, 0), D)
+# Everything under the roof and inside the walls, up to just inside the roof's
+# thickness, so that no sky shows between the gable walls and the roof.
+def kit_attic(L, D, rise) = kit_gable(D / 2 + kit_roof_over, rise, 0, L) | move(0, D / 2, wall_height - 0.06)
+  | intersect(box(L, D, rise + 1, z0=wall_height - 0.01, at=(L / 2, D / 2, 0)))
+
+# The walls: all in one shape, so the corners close up.
+def kit_house_walls(L, D, door_bay, back_windows, rise) = kit_centred(kit_front_wall(L, door_bay)
+  | add(kit_back_wall(L, D, back_windows))
+  | add(kit_wall(D) | rot(0, 0, -90) | move(0, D, 0))
+  | add(kit_wall(D) | rot(0, 0, 90) | move(L, 0, 0))
+  | add(kit_attic(L, D, rise)), L, D)
+def kit_house_door(L, D, door_bay) = kit_centred(kit_door_leaf() | move(kit_bay * door_bay, 0, 0), L, D)
+def kit_house_door_frame(L, D, door_bay) = kit_centred(kit_door_frame() | move(kit_bay * door_bay, 0, 0), L, D)
+# Every pane of glass, front and back, as one part (the spec lists it under loose_parts).
+def kit_house_panes(L, D, door_bay, back_windows) = kit_centred([kit_window_pane() | move(kit_bay * kit_window_bay(i, door_bay), 0, 0) for i in range(L / kit_bay - 1)]
+  | add([kit_to_back(kit_window_pane() | move(-kit_back_x(i, L) - kit_bay / 2, 0, 0), D) for i in range(back_windows)]), L, D)
+def kit_house_frames(L, D, door_bay, back_windows) = kit_centred([kit_window_frame() | move(kit_bay * kit_window_bay(i, door_bay), 0, 0) for i in range(L / kit_bay - 1)]
+  | add([kit_to_back(kit_window_frame() | move(-kit_back_x(i, L) - kit_bay / 2, 0, 0), D) for i in range(back_windows)]), L, D)
+# The roof: the outer prism with a copy of itself, kit_roof_thick lower, cut out of it.
+def kit_house_roof(L, D, rise) = kit_centred(kit_gable(D / 2 + kit_roof_over, rise, -kit_roof_over, L + kit_roof_over)
+  | cut(kit_gable(D / 2 + kit_roof_over + 0.4, rise + 0.4 * rise / (D / 2 + kit_roof_over), -kit_roof_over - 1, L + kit_roof_over + 1) | move(0, 0, -kit_roof_thick - 0.4 * rise / (D / 2 + kit_roof_over)))
+  | move(0, D / 2, wall_height), L, D)
+# A chimney near the ridge, x along the house, tall enough to stand clear of the roof
+# from the game camera.
+def kit_house_chimney(L, D, rise, x) = kit_centred(box(0.6, 0.6, rise + 0.55, z0=wall_height, at=(x, D / 2 + 0.42, 0)), L, D)
+def kit_house_slab(L, D) = kit_centred(box(L + 0.3, D + 0.3, kit_slab_h, z0=0, at=(L / 2, D / 2, 0)), L, D)
+# Collision: one box round the walls.
+def kit_house_collision(L, D) = kit_centred(box(L, D, wall_height, z0=0, at=(L / 2, D / 2, 0)), L, D)
+

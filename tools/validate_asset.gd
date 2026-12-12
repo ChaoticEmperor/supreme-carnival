@@ -75,7 +75,12 @@ func _check(name: String) -> void:
 			_fail(name, "the part %s must be named %s_mesh, %s_mesh_<piece>, %s_colonly or %s_navmesh" % [part_name, name, name, name, name])
 		if not part["watertight"] or not part["consistent_winding"]:
 			_fail(name, "the part %s is not a closed shape with its faces pointing outward" % part_name)
-		if int(part["components"]) != 1:
+		# A spec may name parts that are several separate pieces on purpose
+		# ("loose_parts: panes, frames"): all the windows of a house, say.
+		var may_be_loose: bool = false
+		for allowed: String in spec_value(spec, "loose_parts").split(",", false):
+			may_be_loose = may_be_loose or part_name == "%s_mesh_%s" % [name, allowed.strip_edges()]
+		if int(part["components"]) != 1 and not may_be_loose:
 			_fail(name, "the part %s is made of %d loose pieces; it must be one" % [part_name, int(part["components"])])
 		if int(part["degenerate_faces"]) > 0:
 			_fail(name, "the part %s has %d faces with no area" % [part_name, int(part["degenerate_faces"])])

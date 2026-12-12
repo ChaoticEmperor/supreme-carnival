@@ -5,7 +5,8 @@ Firewood stacked between two posts beside a house: nine six-sided logs in rows o
 Written by the agent on 12 December 2026.
 
 ```
-size: 1.24 x 0.8 x 0.85
+size: 1.5 x 0.8 x 1.05
 size_tolerance: 0.06
 tris_max: 500
+colours: shaded
 ```

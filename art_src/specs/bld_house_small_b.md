@@ -9,4 +9,6 @@ Written by the agent on 12 December 2026.
 size: 7.0 x 5.0 x 4.7
 size_tolerance: 0.15
 tris_max: 1100
+colours: shaded
+loose_parts: panes, frames
 ```

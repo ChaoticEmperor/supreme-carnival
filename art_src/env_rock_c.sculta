@@ -1,0 +1,10 @@
+# env_rock_c: a middling rock. Spec: art_src/specs/env_rock_c.md
+# Size and seed describe the whole rock (art_src/lib/env.sculta).
+
+rock_w = 1.3
+rock_d = 1.1
+rock_h = 0.8
+rock_seed = 3
+
+env_rock_c_mesh = env_rock(rock_w, rock_d, rock_h, rock_seed)
+env_rock_c_colonly = env_rock_collision(rock_w, rock_d, rock_h)

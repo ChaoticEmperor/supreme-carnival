@@ -7,7 +7,7 @@ def pile_log(x, z) = cyl(log_r, log_len, segs=6, axis=y, at=(x, 0, z))
 _logs = [pile_log(-0.39 + i * 0.26, log_r) for i in range(4)]
   | add([pile_log(-0.26 + i * 0.26, log_r + 0.225) for i in range(3)])
   | add([pile_log(-0.13 + i * 0.26, log_r + 0.45) for i in range(2)]) | flat()
-prop_woodpile_a_mesh = paint(_logs, pal_wood())
+prop_woodpile_a_mesh = ground_fade(shade(_logs, pal_wood()))
 # Two posts joined by a rail on the ground, so the logs do not roll away.
-prop_woodpile_a_mesh_posts = paint(box(0.08, 0.08, 0.85, z0=0, at=[(0.58, 0, 0), (-0.58, 0, 0)]) | add(box(1.24, 0.08, 0.04, z0=0)), pal_wood_dark())
-prop_woodpile_a_colonly = box(1.24, log_len, 0.85, z0=0)
+prop_woodpile_a_mesh_posts = ground_fade(paint(box(0.09, 0.09, 1.05, z0=0, at=[(0.6, 0, 0), (-0.6, 0, 0)]) | add(box(1.5, 0.09, 0.05, z0=0)), pal_wood_dark()))
+prop_woodpile_a_colonly = box(1.29, log_len, 0.85, z0=0)

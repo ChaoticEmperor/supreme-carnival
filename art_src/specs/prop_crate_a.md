@@ -15,4 +15,5 @@ plan marks this step as the owner's).
 size: 1.0 x 1.0 x 0.9
 size_tolerance: 0.02
 tris_max: 300
+colours: shaded
 ```

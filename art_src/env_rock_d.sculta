@@ -1,0 +1,10 @@
+# env_rock_d: a wide, low slab of rock. Spec: art_src/specs/env_rock_d.md
+# Size and seed describe the whole rock (art_src/lib/env.sculta).
+
+rock_w = 2.4
+rock_d = 1.7
+rock_h = 0.9
+rock_seed = 4
+
+env_rock_d_mesh = env_rock(rock_w, rock_d, rock_h, rock_seed)
+env_rock_d_colonly = env_rock_collision(rock_w, rock_d, rock_h)

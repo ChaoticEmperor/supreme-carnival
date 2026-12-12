@@ -1,10 +1,16 @@
-# prop_campfire_a: a ring of stones with logs leaning together. Spec: art_src/specs/prop_campfire_a.md
+# prop_campfire_a: a ring of uneven stones with logs leaning together. Spec: art_src/specs/prop_campfire_a.md
 
-fire_r = 0.5
-_stones = [box(0.2, 0.16, 0.14, z0=0, at=(fire_r * cos(i * pi / 3.5), fire_r * sin(i * pi / 3.5), 0), rot=(0, 0, i * 51.4)) for i in range(7)]
-# The stones sit on a low bed of ash, which also makes them one piece.
-prop_campfire_a_mesh = paint_top(paint(cyl(0.6, 0.03, segs=8) | align_z0(0) | add(_stones), pal_stone_dark()), pal_stone())
-# Three logs that lean on each other in the middle.
-_logs = [box(0.09, 0.09, 0.6, z0=0, rot=(-28, 0, i * 120), at=(0.14 * sin(i * 2 * pi / 3), -0.14 * cos(i * 2 * pi / 3), 0)) for i in range(3)]
+fire_r = 0.5           # radius of the ring of stones
+fire_seed = 7          # picks the stones' sizes and turns
+
+# Seven stones of different sizes, each a five-sided lump, on a low bed of ash that
+# also makes them one piece.
+def fire_stone(i) = cone(0.13 + 0.035 * jitter(fire_seed, i), 0.07 + 0.02 * jitter(fire_seed, i + 20), 0.15 + 0.04 * jitter(fire_seed, i + 40), segs=5)
+  | align_z0(0) | rot(0, 0, 40 * jitter(fire_seed, i + 60)) | move(fire_r * cos(i * pi / 3.5), fire_r * sin(i * pi / 3.5), 0)
+prop_campfire_a_mesh = paint_top(ground_fade(shade(cyl(0.6, 0.03, segs=8) | align_z0(0) | add([fire_stone(i) for i in range(7)]) | flat(), pal_stone_dark())), pal_stone())
+# Three logs lean together in the middle; two more lie across the ring and stick out of it.
+_logs = [box(0.09, 0.09, 0.75, z0=0, rot=(-28, 0, i * 120), at=(0.16 * sin(i * 2 * pi / 3), -0.16 * cos(i * 2 * pi / 3), 0)) for i in range(3)]
+  | add(box(1.5, 0.1, 0.1, z0=0.03, rot=(0, 0, 20)))
+  | add(box(1.3, 0.1, 0.1, z0=0.09, rot=(0, 0, 105)))
 prop_campfire_a_mesh_logs = paint(_logs, pal_wood_dark())
 prop_campfire_a_colonly = box(1.1, 1.1, 0.4, z0=0)

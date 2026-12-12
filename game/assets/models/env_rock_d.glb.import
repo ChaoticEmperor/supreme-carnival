@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://byvt05vi26luw"
-path="res://.godot/imported/prop_crate_x.glb-105013f3b1605f0c9e86cf3005717554.scn"
+uid="uid://7jm74wqr3q2d"
+path="res://.godot/imported/env_rock_d.glb-6a6a9c5a38318023a68c8e9e9b001743.scn"
 
 [deps]
 
-source_file="res://assets/models/prop_crate_x.glb"
-dest_files=["res://.godot/imported/prop_crate_x.glb-105013f3b1605f0c9e86cf3005717554.scn"]
+source_file="res://assets/models/env_rock_d.glb"
+dest_files=["res://.godot/imported/env_rock_d.glb-6a6a9c5a38318023a68c8e9e9b001743.scn"]
 
 [params]
 

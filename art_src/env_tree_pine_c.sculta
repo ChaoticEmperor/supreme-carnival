@@ -1,12 +1,14 @@
 # env_tree_pine_c: a young green pine. Spec: art_src/specs/env_tree_pine_c.md
+# The four numbers below describe the whole tree (art_src/lib/env.sculta).
 
-tree_h = 3.4
-tree_trunk_h = 0.6
-tree_base_r = 1.0
+tree_h = 3.4            # total height
+tree_trunk_h = 0.6      # bare trunk below the lowest skirt
+tree_base_r = 1.0      # radius of the lowest skirt
+tree_tiers = 3         # how many skirts
 
-env_tree_pine_c_mesh_trunk = env_trunk(0.13, tree_trunk_h + 0.3)
-env_tree_pine_c_mesh = env_skirt(tree_trunk_h, 1.9, tree_base_r, 0, pal_leaf_green())
-env_tree_pine_c_mesh_b = env_skirt(1.4, 2.7, tree_base_r * 0.75, 30, pal_leaf_green_dark())
-env_tree_pine_c_mesh_c = env_skirt(2.1, tree_h, tree_base_r * 0.5, 15, pal_leaf_green())
+env_tree_pine_c_mesh_trunk = env_pine_trunk(tree_trunk_h, tree_base_r)
+env_tree_pine_c_mesh = env_pine_skirt(0, tree_tiers, tree_h, tree_trunk_h, tree_base_r, pal_leaf_green())
+env_tree_pine_c_mesh_b = env_pine_skirt(1, tree_tiers, tree_h, tree_trunk_h, tree_base_r, pal_leaf_green_dark())
+env_tree_pine_c_mesh_c = env_pine_skirt(2, tree_tiers, tree_h, tree_trunk_h, tree_base_r, pal_leaf_green())
 
-env_tree_pine_c_colonly = box(0.4, 0.4, 2.0, z0=0)
+env_tree_pine_c_colonly = env_pine_collision(tree_base_r)

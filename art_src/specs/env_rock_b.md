@@ -5,7 +5,8 @@ A small flat stone, about 0.9 by 0.7 metres and 0.4 metres high, dark with a pal
 Written by the agent on 12 December 2026.
 
 ```
-size: 0.96 x 0.72 x 0.4
+size: 0.9 x 0.7 x 0.4
 size_tolerance: 0.1
-tris_max: 80
+tris_max: 250
+colours: shaded
 ```

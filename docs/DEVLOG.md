@@ -1302,6 +1302,64 @@ map saves draw calls. Which wins there is for the soak test to say.
 
 ---
 
+## 12 December 2026: Review pass 1: art macros, geometry fixes, shading rolled out; zip export (build 35)
+
+The owner had the catalogue reviewed from outside and asked for "Pass 1" of the findings.
+
+**Macros first, so each fix is made once.**
+
+- Houses: `art_src/lib/kit.sculta` gained "A whole house from the kit". A house is now its
+  length in 2 metre bays, depth, door bay, number of back windows, roof rise, chimney place
+  and colours; the three house scripts are 20 lines each. (One macro cannot return a whole
+  house, because a Sculta macro returns one shape and each colour needs its own part.)
+- Pines: `env_pine_skirt` works out every skirt from height, trunk height, base radius and
+  number of skirts. Rocks: `env_rock(w, d, h, seed)`.
+- `asset_lib.sculta`: `least`, `most` and `jitter` (Sculta has no "if" and no random).
+
+**Fixes.**
+
+- Houses: no sky between the gable walls and the roof (the attic now reaches into the
+  roof's thickness); the chimney stands near the ridge and clear of it.
+- Grass: the blades no longer dip below the ground.
+- Rocks: `env_rock_b` is an uneven rock like `env_rock_a`; two new ones from other seeds,
+  `env_rock_c` and `env_rock_d` (not yet placed in the village: that is pass 2).
+- Campfire: seven uneven stones; two logs lie across the ring and stick out of it.
+- Woodpile: taller end posts, longer base rail. Axe: head 0.08 m thick, wider blade.
+
+**Shading** rolled out as `docs/ART_DIRECTION.md` now says ("Baked shading"). The three
+`_x` trial models and `soft_edges` are gone. The crate got shading too (the review's list
+left it out; the trial showed it helps and costs nothing).
+
+**Validator:** a spec may list `loose_parts` (all of a house's panes are one part in
+several pieces). **Catalogue:** a button "Export everything as a zip"
+(`tools/build_review_zip.sh`; the zip is made when the web page is built and holds the
+page, pictures, models, scripts, specs and the validator).
+
+| Model | Triangles before | now |
+| --- | --- | --- |
+| bld_house_small_a | 492 | 468 |
+| bld_house_small_b | 492 | 468 |
+| bld_house_long_a | 676 | 652 |
+| env_tree_pine_a, _b / _c | 144 / 112 | 144 / 112 |
+| env_rock_a / _b | 188 / 48 | 188 / 188 |
+| env_rock_c, env_rock_d (new) | | 188 each |
+| prop_campfire_a | 254 | 470 |
+| prop_woodpile_a | 382 | 418 |
+| prop_crate_a, prop_fence_a, wpn_axe_a | 156, 64, 24 | the same |
+| env_grass_tuft_a | 84 | 76 |
+
+**Checked:** asset build passes (24 models valid). Looked at the four views of twelve models
+and six silhouettes. `tools/run_tests.sh` passes, 183 tests. One web-build screenshot: the
+village with the new models, no page errors. The zip was built here (192 files, 1.6 MB).
+
+**Not checked:** the zip link on the live page (it exists only after the page rebuilds).
+The small rock went from 48 to 188 triangles and there are 45 of them. The campfire and the
+axe still nearly vanish at game size in their silhouettes; the axe is thicker but small.
+
+**Suggested commit message:** `Review pass 1: house, pine and rock macros; gable and grass fixes; shading rolled out; zip export`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

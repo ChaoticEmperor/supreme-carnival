@@ -79,11 +79,13 @@ count="$(wc -l < "$DATA" | tr -d ' ')"
   dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; margin: 0.6rem 0 0; font-size: 0.9rem; }
   dt { color: #a9adb5; } dd { margin: 0; }
   p.clip { margin: 0.7rem 0 0.3rem; font-size: 0.85rem; color: #a9adb5; }
+  a.export { display: inline-block; padding: 10px 18px; border-radius: 6px; background: #3b82c4; color: #fff; text-decoration: none; font-weight: 600; margin-right: 10px; }
   img.sheet { width: 100%; border-radius: 6px; display: block; }
 </style>
 </head>
 <body>
 <h1>Asset catalogue</h1>
+<p><a class="export" href="assets_review.zip" download>Export everything as a zip</a> <span class="note">Page, pictures, models, the Sculta scripts and specs, and the validator: one file to hand to a reviewer. (Made when the web page is built; the link does nothing in a local copy.)</span></p>
 <p class="note">$count models. Each is built from its script in art_src/. Drag a model on the right to turn it. Revisions are the changes to the model's script recorded in Git.</p>
 $trials
 <div class="grid">

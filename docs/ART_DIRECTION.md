@@ -116,3 +116,13 @@ from it:
 
 The low sun stays but is a little higher (22 to 44 degrees), so shadows are shorter than in
 build 25. The rust-only forest and the pale pink ground of build 25 are gone.
+
+## Baked shading (owner, 12 December 2026, after the trial and an outside review)
+
+- **Shade and ground fade** go on things with small faces: pines (each skirt darker at its
+  lower edge), rocks, the crate, the fence, the woodpile, the campfire. They cost no
+  triangles.
+- **Not on big flat walls.** A house's walls stay one flat colour, because a gradient across
+  a few large triangles shows as bands; only the slab fades into the ground.
+- **No bevels.** They cannot be seen from the game camera and more than doubled the crate's
+  triangles.
