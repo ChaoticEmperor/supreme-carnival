@@ -29,6 +29,8 @@ const MODELS: String = "res://assets/models/%s.glb"
 ## sky's light are multiplied by these, which brings the three pictures level.
 @export_range(0.5, 4.0, 0.05) var linear_sun_scale: float = 1.0
 @export_range(0.5, 4.0, 0.05) var linear_ambient_scale: float = 1.0
+## 0 leaves the corner readout out, for pictures.
+@export_range(0.0, 1.0, 1.0) var show_readout: float = 1.0
 ## 1 turns on the effects only the PC renderer (Forward+) has: shading in crevices, light
 ## bounced between surfaces, glow, and shadows that soften with distance.
 @export_range(0.0, 1.0, 1.0) var ultra: float = 0.0
@@ -131,6 +133,8 @@ func add_flat(flat_name: String, outline: PackedVector2Array, y: float, colour: 
 
 ## Frames per second and draw calls, and a way back to the game, for looking at this on a phone.
 func add_readout(title: String) -> void:
+	if show_readout < 0.5:
+		return
 	var readout: StyleReadout = StyleReadout.new()
 	readout.name = "Readout"
 	readout.title = title
