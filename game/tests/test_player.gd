@@ -46,7 +46,7 @@ func test_scene_builds_a_capsule_body() -> void:
 	var collider: CollisionShape3D = player.get_node("Collider") as CollisionShape3D
 	assert_true(collider.shape is CapsuleShape3D, "the collider is a capsule")
 	assert_almost_eq(collider.position.y, player.body_height / 2.0, 0.001, "the capsule stands on the origin")
-	assert_not_null(player.get_node_or_null("Body/View/Chest"), "the model is shown, part by part")
+	assert_not_null(player.get_node_or_null("Body/View/Character/Skeleton3D/Chest"), "the model is shown, part by part")
 
 
 func test_player_moves_when_an_action_is_held() -> void:

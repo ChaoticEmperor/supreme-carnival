@@ -1136,6 +1136,34 @@ second button to step through BOX, MODULAR and SKELETONS, and note FPS and DRAWS
 
 ---
 
+## 12 December 2026: Modular zombies are the default; the player comes from the kit (build 30)
+
+The owner measured build 29 on the phone: modular zombies in batches 60 frames per second,
+the same as the box horde (skeletons: 36 to 45). So, as announced:
+
+- The horde is drawn as modular zombies by default. The debug button still steps to BOX and
+  SKELETONS.
+- The player is the new archetype `woodcutter` (yellow cap, rust shirt with short sleeves,
+  blue trousers, pack, belt), built by `PlayerView` as a `ModularCharacter` on a real
+  skeleton, with the five player animations from the shared library. The old model
+  `chr_player_base` is no longer used by the game; it stays in the catalogue for now.
+- An archetype marked `"player": true` is never given to a zombie.
+
+**Checked:** `tools/run_tests.sh` passes, 180 tests. Web build in a headless browser: the
+woodcutter stands, runs and swings; no page errors.
+
+**Not checked:** box and modular both read exactly 60 on the phone, where the box horde
+read 90 before build 25. Either the browser is capping at 60 or the new pines and long
+shadows cost the same in both. Not investigated. The axe is still the grey one and is not
+in the hand. Modular zombies have no hit or death animation yet.
+
+**Owner's test steps:** reload until `build 30`. The player is the woodcutter; the zombies
+are villagers. Run, swing, get hit, die. Then SOAK TEST and report FPS.
+
+**Suggested commit message:** `Modular zombies by default; the player is a woodcutter from the kit`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

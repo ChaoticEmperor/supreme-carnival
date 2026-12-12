@@ -22,8 +22,13 @@ static func data() -> Dictionary:
 	return _data
 
 
+## The archetypes a villager or a zombie can be. One marked "player" is left out.
 static func archetypes() -> PackedStringArray:
-	var names: PackedStringArray = PackedStringArray((data().get("archetypes", {}) as Dictionary).keys())
+	var all: Dictionary = data().get("archetypes", {})
+	var names: PackedStringArray = PackedStringArray()
+	for archetype: String in all:
+		if not bool((all[archetype] as Dictionary).get("player", false)):
+			names.append(archetype)
 	names.sort()
 	return names
 

@@ -1,20 +1,20 @@
 class_name HordeViews
 extends Node3D
-## Holds the ways the horde can be drawn and shows one of them: the box zombies,
-## the modular zombies drawn in batches, or the modular zombies as one skeleton
+## Holds the ways the horde can be drawn and shows one of them: the modular zombies
+## drawn in batches (the default), the box zombies, or the modular zombies as one skeleton
 ## each (kept for measuring). A view is built the first time it is asked for.
 
 enum Mode { BOX, MODULAR, SKELETONS }
 
 var horde: HordeManager
-var mode: Mode = Mode.BOX
+var mode: Mode = Mode.MODULAR
 
 var _views: Dictionary[Mode, Node3D] = {}
 
 
 func setup(the_horde: HordeManager) -> void:
 	horde = the_horde
-	show_mode(Mode.BOX)
+	show_mode(Mode.MODULAR)
 
 
 func show_mode(wanted: Mode) -> void:

@@ -23,11 +23,13 @@ func after_each() -> void:
 	Input.action_release("move_right")
 
 
-func test_the_model_has_twelve_parts_and_the_pack_hangs_from_the_chest() -> void:
-	var rig: PartRig = _player.view.rig
-	assert_eq(rig.bones.size(), 12)
-	assert_eq(rig.parents[rig.bones.find("backpack")], rig.bones.find("chest"))
-	assert_eq(_player.view.get_child_count(), 12, "one drawn part per bone")
+func test_the_player_is_a_woodcutter_from_the_kit_on_his_own_skeleton() -> void:
+	var character: ModularCharacter = _player.view.character
+	assert_eq(character.look["archetype"], "woodcutter")
+	assert_eq(character.skeleton.get_bone_count(), 15)
+	assert_true((character.look["parts"] as PackedStringArray).has("head__hat_cap"))
+	assert_true((character.look["parts"] as PackedStringArray).has("chest__backpack"))
+	assert_eq(character.parts_on("head").size(), 4, "head, brow, hair and cap")
 
 
 func test_it_stands_still_then_runs_then_stands_again() -> void:
@@ -55,5 +57,5 @@ func test_a_hit_flinches_and_death_stays_down() -> void:
 	assert_eq(_player.view.current, "death")
 	await wait_seconds(1.2)
 	assert_eq(_player.view.current, "death", "the dead do not get up")
-	var chest: Node3D = _player.view.get_node("Chest") as Node3D
-	assert_lt(chest.position.y, 0.6, "the body lies on the ground")
+	var skeleton: Skeleton3D = _player.view.character.skeleton
+	assert_lt(skeleton.get_bone_global_pose(skeleton.find_bone("chest")).origin.y, 0.6, "the body lies on the ground")

@@ -43,6 +43,12 @@ zombie skin and darker clothes.
 No new model, skeleton or animation is needed. The tests fail if a listed piece is missing
 from the kit or a kit piece has no role.
 
+## The player
+
+The player is the archetype `woodcutter`, marked `"player": true` so that no zombie is one.
+`PlayerView` builds him as a `ModularCharacter` (a real skeleton; there is only one of him)
+and plays `player_idle`, `player_run`, `player_axe`, `player_hit` and `player_death`.
+
 ## To add an archetype
 
 Add an entry under `"archetypes"`: `sleeves` (a list to pick from: `"long"`, `"short"`),
@@ -58,7 +64,7 @@ on the owner's phone in the browser:
 | Debug button | How it is drawn | Draw calls | Owner's phone |
 | --- | --- | --- | --- |
 | `ZOMBIES: BOX` | Box zombies, one batch per body part | 120 to 190 | 60 |
-| `ZOMBIES: MODULAR` | Modular zombies, one batch per kind of part | 281 | not yet measured |
+| `ZOMBIES: MODULAR` (the default since build 30) | Modular zombies, one batch per kind of part | 281 | 60 |
 | `ZOMBIES: SKELETONS` | Modular zombies, a skeleton and about 20 parts each | 2,252 | 36 to 45 |
 
 The batched view gives up nothing in looks: the same kit, archetypes, seeds, colours and

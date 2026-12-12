@@ -24,6 +24,7 @@ func test_every_piece_has_a_bone_and_a_colour_role() -> void:
 func test_archetypes_only_name_pieces_the_kit_has() -> void:
 	var kit: CharacterKit = CharacterKit.shared()
 	assert_gte(CharacterGenerator.archetypes().size(), 5)
+	assert_false(CharacterGenerator.archetypes().has("woodcutter"), "the player's archetype is not a zombie")
 	for archetype: String in CharacterGenerator.archetypes():
 		for seed: int in 30:
 			var look: Dictionary = CharacterGenerator.generate(archetype, seed)
@@ -151,10 +152,10 @@ func test_the_three_ways_to_draw_the_horde_swap() -> void:
 	var views: HordeViews = HordeViews.new()
 	add_child_autofree(views)
 	views.setup(horde)
-	assert_true(views.current() is HordeView)
-	views.show_mode(HordeViews.Mode.MODULAR)
-	assert_true(views.current() is ModularHordeView)
+	assert_true(views.current() is ModularHordeView, "modular zombies are the default")
+	views.show_mode(HordeViews.Mode.BOX)
+	assert_false(views.current() is ModularHordeView)
 	assert_true(views.current().visible)
-	assert_false((views.get_child(0) as Node3D).visible, "the box view is put away")
+	assert_false((views.get_child(0) as Node3D).visible, "the modular view is put away")
 	views.show_mode(HordeViews.Mode.SKELETONS)
 	assert_true(views.current() is SkeletonHordeView)

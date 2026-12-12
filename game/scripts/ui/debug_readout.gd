@@ -13,7 +13,7 @@ signal models_toggled(mode: int)
 
 var zombies_alive: int = 0
 var soak_on: bool = false
-var models_mode: int = 0
+var models_mode: int = HordeViews.Mode.MODULAR
 
 var _label: Label
 var _button: Button
