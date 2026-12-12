@@ -1462,6 +1462,27 @@ model in this style".
 - Stopped after three rounds of revision, as the asset rule says.
 - Not done: no phone test; the Mobile renderer was not run.
 
+## 12 December 2026: the island study, second pass (build 39)
+
+The owner asked for another round on the island and for the reference's quality.
+
+- **Camera** now looks down at 45 degrees, not 52, which is what the reference does.
+- **Walls** of the three buildings got plank courses: a dark core with one board per course.
+- **Rock:** the rim and the crag are now built from stones of about a metre in two tones
+  with lighter tops (`isl_stone`, `isl_stones`); the crag has bushes on its ledges.
+- **Palms:** four-part bent trunks, nuts, and fronds of three blades that hang. The
+  validator learned `origin: foot` for leaning things whose origin is where they stand.
+- **Light:** paler, softer shadows (`shadow_strength`, `shadow_softness` in `style_stage.gd`).
+- **Sea:** a fan that is pale behind the island and dark at the picture's edge; the lagoon has three tones.
+- **Six more models** (`prop_boat_a`, `prop_lifebuoy_a`, `prop_bench_a`, `prop_rail_a`,
+  `env_bush_b`, `env_stone_a`) and about twice as many small things placed.
+- **Measured:** average difference 18.6 percent per channel (was 22); strongly different
+  pixels 24 percent (was 34). Cost rose to 63 draw calls and about 42,500 triangles.
+- **Still different:** no bounced light or soft crevice shading; no painted grain on wood
+  and stone; no reflection of the island in the sea; our palms are brighter and larger;
+  the reference still has more small objects and its buildings have porches and balconies.
+- Not done: no phone test; the Mobile renderer was not run.
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

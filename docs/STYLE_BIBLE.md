@@ -86,19 +86,27 @@ ISLAND STUDY debug button. It is a study of the look, not part of the game.
 | Two-storey lookout with a railed roof | `bld_hut_flat_a`, with `prop_awning_a` beside it |
 | Water tower | `prop_water_tower_a` |
 | Palms | `env_palm_a`, `env_palm_b`: height, bend, number of fronds and a seed |
-| Tall rock and the island's rim | `env_crag_a`, `env_shore_a`, `env_shore_b`: length and seed |
+| Tall rock and the island's rim | `env_crag_a`, `env_shore_a`, `env_shore_b`: length and seed, stones in two tones |
 | Decking, dock, steps, ladder | `prop_deck_a`, `prop_dock_a`, `prop_steps_a`, `prop_ladder_a` |
-| Small things | `prop_umbrella_a`, `prop_pergola_a`, `prop_buoy_a`, `prop_barrel_a`, `prop_pot_a`, `env_fern_a`, `prop_crate_a` |
+| Small things | `prop_umbrella_a`, `prop_bench_a`, `prop_pergola_a`, `prop_buoy_a`, `prop_boat_a`, `prop_lifebuoy_a`, `prop_rail_a`, `prop_barrel_a`, `prop_pot_a`, `env_fern_a`, `env_bush_b`, `env_stone_a`, `prop_crate_a`, `env_grass_tuft_a` |
 
 The shared shapes are in `art_src/lib/island.sculta`; the scene's light, flats and batches
 come from `game/scripts/maps/style_stage.gd`, which the style target uses too.
 
-**Cost** (Compatibility renderer, 600 x 600): 48 draw calls, about 25,600 triangles, 57 objects.
+What the second pass (build 39) added, each a rule worth keeping for the game:
+
+- **Plank walls without textures:** the wall is a dark core; one board per course lies on it, 4 cm proud. 12 triangles a course.
+- **Stone in two tones:** every second stone belongs to a darker part, tops are a step lighter than sides, and stones are about a metre, never slabs.
+- **Fronds that hang:** three blades end to end, each lower, narrower and darker.
+- **Pale soft shadows:** shadow strength 0.6, blur 3.0, sky light 0.62 against a sun of 0.75.
+- **A sea that fades:** one fan of triangles, pale in the middle and dark at the rim, taking no light.
+
+**Cost** (Compatibility renderer, 600 x 600): 63 draw calls, about 42,500 triangles, 72 objects.
 
 **How close it is.** The render was laid over the reference at the same size. The average
-difference per colour channel is 22 percent of the full range, and 34 percent of pixels
-differ strongly. It is not a match and cannot become one with this pipeline: the layout,
+difference per colour channel is 18.6 percent of the full range (22 after the first
+pass), and 24 percent of pixels differ strongly (34 after the first pass). It is not a match and cannot become one with this pipeline: the layout,
 the kinds of thing and the colour families agree; the reference's soft bounced light,
 painted plank and stone detail, sea reflections and the sheer number of small objects do
 not. What the study shows the pipeline still lacks is listed in the development log entry
-for build 38.
+for builds 38 and 39.

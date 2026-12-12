@@ -7,7 +7,8 @@ look_up_w = 2.2        # the upper room, square
 look_up = 1.8
 look_top = look_low + look_up
 
-bld_hut_flat_a_mesh = ground_fade(shade(box(look_w, look_w, look_low, z0=0) | add(box(look_up_w, look_up_w, look_up, z0=look_low - 0.01)), pal_plank_grey(), 0.2))
+bld_hut_flat_a_mesh = ground_fade(shade(box(look_w - 0.08, look_w - 0.08, look_low, z0=0) | add(box(look_up_w - 0.08, look_up_w - 0.08, look_up, z0=look_low - 0.01)), pal_plank_grey_dark(), 0.2))
+bld_hut_flat_a_mesh_boards = ground_fade(shade(isl_boards(look_w, look_w, 0, look_low, 6) | add(isl_boards(look_up_w, look_up_w, look_low + 0.12, look_up - 0.12, 5)), pal_plank_grey(), 0.12))
 bld_hut_flat_a_mesh_slabs = paint(box(look_w + 0.3, look_w + 0.3, 0.14, z0=look_low - 0.02) | add(box(look_up_w + 0.4, look_up_w + 0.4, 0.14, z0=look_top)), pal_plank_grey_dark())
 bld_hut_flat_a_mesh_rail = paint(box(0.1, 0.1, 0.6, z0=look_top + 0.1, at=[(-1.2, -1.2, 0), (1.2, -1.2, 0), (-1.2, 1.2, 0), (1.2, 1.2, 0)])
   | add(box(2.5, 0.08, 0.08, z0=look_top + 0.62, at=[(0, -1.2, 0), (0, 1.2, 0)]))

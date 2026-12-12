@@ -10,7 +10,8 @@ hut_over = 0.45
 hut_rows = 4
 hut_top = hut_stilt + hut_wall
 
-bld_stilt_hut_a_mesh = shade(isl_walls(hut_len, hut_dep, hut_stilt, hut_wall, hut_rise), pal_timber_cedar(), 0.2)
+bld_stilt_hut_a_mesh = shade(isl_walls(hut_len - 0.08, hut_dep - 0.08, hut_stilt, hut_wall, hut_rise), pal_deck_dark(), 0.2)
+bld_stilt_hut_a_mesh_boards = shade(isl_boards(hut_len, hut_dep, hut_stilt, hut_wall, 6), pal_timber_cedar(), 0.12)
 bld_stilt_hut_a_mesh_stilts = ground_fade(shade(isl_stilts(hut_len, hut_dep, hut_stilt, 0.3), pal_deck_dark(), 0.3))
 bld_stilt_hut_a_mesh_roof = paint(isl_roof_rows(0, hut_rows, hut_len + 2 * hut_over, hut_dep / 2 + hut_over, hut_rise * (hut_dep / 2 + hut_over) / (hut_dep / 2), hut_top - hut_rise * hut_over / (hut_dep / 2), 0.12), pal_deck_brown())
 bld_stilt_hut_a_mesh_roof_b = paint(isl_roof_rows(1, hut_rows, hut_len + 2 * hut_over, hut_dep / 2 + hut_over, hut_rise * (hut_dep / 2 + hut_over) / (hut_dep / 2), hut_top - hut_rise * hut_over / (hut_dep / 2), 0.12) | add(box(hut_len + 2 * hut_over + 0.1, 0.26, 0.14, z0=hut_top + hut_rise + 0.02)), pal_deck_dark())

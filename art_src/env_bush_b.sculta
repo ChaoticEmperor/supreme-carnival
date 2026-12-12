@@ -1,0 +1,5 @@
+# env_bush_b: a leafy green bush of three lumps. Spec: art_src/specs/env_bush_b.md
+# Faceted lumps (art_src/lib/env.sculta). Nothing bumps into it.
+
+env_bush_b_mesh = ground_fade(shade(env_blob(0.55, 0.8, 0, 0, 0), pal_palm_leaf_deep(), 0.35))
+env_bush_b_mesh_side = ground_fade(shade(env_blob(0.4, 0.6, 0.48, -0.15, 25) | add(env_blob(0.3, 0.45, -0.4, 0.3, 50)), pal_palm_leaf(), 0.35))

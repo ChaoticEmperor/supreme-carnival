@@ -1,0 +1,6 @@
+# prop_rail_a: two metres of post-and-rail fence for the edge of a deck. Spec: art_src/specs/prop_rail_a.md
+
+rail_len = 2.0
+
+prop_rail_a_mesh = ground_fade(shade(box(0.1, 0.1, 0.9, z0=0, at=[(-rail_len / 2 + 0.05, 0, 0), (0, 0, 0), (rail_len / 2 - 0.05, 0, 0)]) | add(box(rail_len, 0.06, 0.08, z0=0.74)) | add(box(rail_len, 0.05, 0.07, z0=0.38)), pal_deck_dark(), 0.2))
+prop_rail_a_colonly = box(rail_len, 0.2, 0.9, z0=0)

@@ -1,13 +1,14 @@
-# env_palm_a: a palm with a bent trunk. Spec: art_src/specs/env_palm_a.md
+# env_palm_a: a palm with a bent trunk and hanging fronds. Spec: art_src/specs/env_palm_a.md
 # Height, bend, fronds and seed describe it (art_src/lib/island.sculta, "Palms").
 
 palm_h = 4.6
-palm_lean = 4         # degrees more bend in each third of the trunk
+palm_lean = 7         # degrees more bend in each quarter of the trunk
 palm_fronds = 9
 palm_seed = 3
-palm_frond_len = 1.5
+palm_frond_len = 2.3
 
 env_palm_a_mesh = env_palm_trunk(palm_h, palm_lean, 0.2)
 env_palm_a_mesh_crown = env_palm_crown(palm_h, palm_lean, palm_fronds, palm_seed, palm_frond_len)
+env_palm_a_mesh_mids = env_palm_mids(palm_h, palm_lean, palm_fronds, palm_seed, palm_frond_len)
 env_palm_a_mesh_tips = env_palm_tips(palm_h, palm_lean, palm_fronds, palm_seed, palm_frond_len)
 env_palm_a_colonly = box(0.4, 0.4, 2.0, z0=0)

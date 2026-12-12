@@ -10,7 +10,8 @@ house_over = 0.5       # how far the roof sticks out past the walls
 house_rows = 6         # rows of tiles on each slope
 house_top = house_stilt + house_wall
 
-bld_stilt_house_a_mesh = shade(isl_walls(house_len, house_dep, house_stilt, house_wall, house_rise), pal_plank_grey(), 0.18)
+bld_stilt_house_a_mesh = shade(isl_walls(house_len - 0.08, house_dep - 0.08, house_stilt, house_wall, house_rise), pal_plank_grey_dark(), 0.18)
+bld_stilt_house_a_mesh_boards = shade(isl_boards(house_len, house_dep, house_stilt, house_wall, 7), pal_plank_grey(), 0.12)
 bld_stilt_house_a_mesh_stilts = ground_fade(shade(isl_stilts(house_len, house_dep, house_stilt, 0.4), pal_deck_dark(), 0.3))
 bld_stilt_house_a_mesh_roof = paint(isl_roof_rows(0, house_rows, house_len + 2 * house_over, house_dep / 2 + house_over, house_rise * (house_dep / 2 + house_over) / (house_dep / 2), house_top - house_rise * house_over / (house_dep / 2), 0.14), pal_terracotta())
 bld_stilt_house_a_mesh_roof_b = paint(isl_roof_rows(1, house_rows, house_len + 2 * house_over, house_dep / 2 + house_over, house_rise * (house_dep / 2 + house_over) / (house_dep / 2), house_top - house_rise * house_over / (house_dep / 2), 0.14) | add(box(house_len + 2 * house_over + 0.1, 0.3, 0.16, z0=house_top + house_rise + 0.02)), pal_terracotta_deep())

@@ -18,6 +18,9 @@ const GAME_SCENE: String = "res://scenes/maps/village.tscn"
 @export var sky_colour: Color = Color(0.66, 0.82, 0.93)
 ## Haze towards the horizon, in the sky's colour. Very thin.
 @export_range(0.0, 0.05, 0.0005) var haze_density: float = 0.0012
+## How dark and how soft-edged the sun's shadows are.
+@export_range(0.0, 1.0, 0.05) var shadow_strength: float = 1.0
+@export_range(0.0, 8.0, 0.1) var shadow_softness: float = 1.4
 
 var batches: Dictionary[String, PropBatch] = {}
 
@@ -48,7 +51,8 @@ func add_light() -> void:
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_max_distance = 60.0
-	sun.shadow_blur = 1.4
+	sun.shadow_blur = shadow_softness
+	sun.shadow_opacity = shadow_strength
 	add_child(sun)
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
@@ -67,13 +71,23 @@ func add_light() -> void:
 
 ## A flat coloured shape lying at height `y`. With `drop` above zero it also gets a wall
 ## of that height down from its edge, in `side`, so it reads as a slab and not a sheet.
-func add_flat(flat_name: String, outline: PackedVector2Array, y: float, colour: Color, drop: float = 0.0, side: Color = Color.BLACK) -> void:
+## With `rim` set, every corner gets that colour and one more point in the middle keeps
+## `colour`, so the shape fades outwards; such a shape takes no light or shadow.
+func add_flat(flat_name: String, outline: PackedVector2Array, y: float, colour: Color, drop: float = 0.0, side: Color = Color.BLACK, rim: Color = Color.TRANSPARENT) -> void:
 	var tool: SurfaceTool = SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_color(colour)
 	tool.set_normal(Vector3.UP)
-	for index: int in Geometry2D.triangulate_polygon(outline):
+	var fades: bool = rim.a > 0.0
+	for index: int in Geometry2D.triangulate_polygon(outline) if not fades else PackedInt32Array():
 		tool.add_vertex(Vector3(outline[index].x, y, outline[index].y))
+	var middle: Vector2 = Vector2.ZERO
+	for corner: Vector2 in outline:
+		middle += corner / float(outline.size())
+	for index: int in outline.size() if fades else 0:
+		for corner: Vector2 in [outline[index], outline[(index + 1) % outline.size()], middle]:
+			tool.set_color(colour if corner == middle else rim)
+			tool.add_vertex(Vector3(corner.x, y, corner.y))
 	for index: int in outline.size() if drop > 0.0 else 0:
 		var a: Vector2 = outline[index]
 		var b: Vector2 = outline[(index + 1) % outline.size()]
@@ -85,6 +99,8 @@ func add_flat(flat_name: String, outline: PackedVector2Array, y: float, colour: 
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.roughness = 1.0
+	if fades:
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	tool.set_material(material)
 	var flat: MeshInstance3D = MeshInstance3D.new()

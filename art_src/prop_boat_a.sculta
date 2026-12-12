@@ -1,0 +1,8 @@
+# prop_boat_a: a small rowing boat. Spec: art_src/specs/prop_boat_a.md
+# It lies along X; the bow is at +X.
+
+boat_len = 2.2
+boat_wid = 0.9
+
+prop_boat_a_mesh = shade(box(boat_len * 0.62, boat_wid, 0.34, z0=0, at=(-boat_len * 0.19, 0, 0)) | add(cone(boat_wid * 0.707, 0.08, boat_len * 0.38, segs=4) | rot(0, 90, 0) | rot(45, 0, 0) | scale(1, 1, 0.34 / boat_wid) | move(boat_len * 0.31, 0, 0.17)) | flat(), pal_terracotta_deep(), 0.3)
+prop_boat_a_mesh_seats = paint(box(0.22, boat_wid + 0.06, 0.06, z0=0.33, at=[(-boat_len * 0.3, 0, 0), (0.05, 0, 0)]) | add(box(boat_len * 0.6, 0.1, 0.05, z0=0.3, at=(-boat_len * 0.18, 0, 0))), pal_timber_honey())

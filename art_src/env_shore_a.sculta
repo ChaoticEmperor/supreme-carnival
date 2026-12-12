@@ -1,8 +1,10 @@
-# env_shore_a: a low run of shore blocks for an island's rim. Spec: art_src/specs/env_shore_a.md
-# Length and seed describe it (art_src/lib/island.sculta, "Rock").
+# env_shore_a: a run of shore stones for an island's rim. Spec: art_src/specs/env_shore_a.md
+# Length and seed describe it (art_src/lib/island.sculta, "Rock"). The water is on the -Y side.
 
 shore_len = 6.0
 shore_seed = 11
 
-env_shore_a_mesh = env_shore(shore_len, shore_seed)
+env_shore_a_mesh = paint(box(shore_len - 0.6, 1.0, 1.1, z0=0), pal_rock_warm_dark())
+env_shore_a_mesh_light = isl_rock_paint(env_shore_stones(0, shore_len, shore_seed), pal_rock_warm(), pal_rock_warm_top())
+env_shore_a_mesh_dark = isl_rock_paint(env_shore_stones(1, shore_len, shore_seed), pal_rock_warm_dark(), pal_rock_warm())
 env_shore_a_colonly = box(shore_len, 1.8, 1.6, z0=0)

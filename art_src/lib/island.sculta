@@ -18,6 +18,9 @@ def isl_roof_row(i, n, L, hw, rise, z, side, thick) = box(L, sqrt(hw * hw + rise
 # Every second row of both slopes, starting with row `first` (0 or 1).
 def isl_roof_rows(first, n, L, hw, rise, z, thick) = [isl_roof_row(first + 2 * i, n, L, hw, rise, z, 1, thick) for i in range(n / 2)]
   | add([isl_roof_row(first + 2 * i, n, L, hw, rise, z, -1, thick) for i in range(n / 2)])
+# Plank walls: the walls themselves are the dark gaps (isl_walls, made a little smaller),
+# and these boards lie on them, one to a course, standing a little proud.
+def isl_boards(L, D, h, wall, n) = [box(L, D, wall / n * 0.72, z0=h + wall / n * (i + 0.14)) for i in range(n)]
 # A window on the front (-Y) wall: the dark pane, and a shutter either side of it.
 def isl_pane(x, y, z, w, h) = box(w, 0.08, h, z0=z, at=(x, y, 0))
 def isl_shutters(x, y, z, w, h) = box(w * 0.45, 0.1, h + 0.1, z0=z - 0.05, at=[(x - w * 0.78, y, 0), (x + w * 0.78, y, 0)])
@@ -30,23 +33,40 @@ def isl_steps(x, y, h, n, w) = [box(w, 0.34, 0.1, z0=h * (i + 1) / n - 0.1, at=(
   | add(box(0.08, 0.3 * n + 0.1, 0.12) | rot(atan2d(h, 0.3 * n), 0, 0) | move(x + w / 2 - 0.04, y - 0.15 * (n - 1), h / 2 - 0.02))
 
 # ---- Palms ----
-# The trunk bends towards +X: three tapering lengths, each leaning `lean` degrees more.
-def palm_x(h, lean, k) = h / 3 * (least(k, 1) * 0 + most(least(k - 1, 1), 0) * sind(lean) + most(least(k - 2, 1), 0) * sind(2 * lean))
-def palm_z(h, lean, k) = h / 3 * (least(k, 1) + most(least(k - 1, 1), 0) * cosd(lean) + most(least(k - 2, 1), 0) * cosd(2 * lean))
-def palm_length(h, lean, k, r) = cone(r * (1 - 0.18 * k), r * (0.82 - 0.18 * k), h / 3 + 0.25, segs=5) | align_z0(0) | rot(0, lean * k, 0) | move(palm_x(h, lean, k), 0, palm_z(h, lean, k))
-def env_palm_trunk(h, lean, r) = ground_fade(shade(palm_length(h, lean, 0, r) | add(palm_length(h, lean, 1, r)) | add(palm_length(h, lean, 2, r)) | add(cone(r * 1.5, r * 0.6, 0.5, segs=5) | move(palm_x(h, lean, 3), 0, palm_z(h, lean, 3))) | flat(), pal_palm_trunk(), 0.25))
-# Frond i of n: a blade that rises from the crown, then a second that hangs from its tip.
-def palm_turn(i, n, seed) = i * 360 / n + 14 * jitter(seed, i)
-def palm_rise(i, seed) = 16 + 12 * jitter(seed, i + 20)
-def palm_blade_in(i, n, seed, len) = box(len, 0.42, 0.06) | move(len / 2 + 0.3, 0, 0) | rot(0, -palm_rise(i, seed), 0) | rot(0, 0, palm_turn(i, n, seed))
-def palm_blade_out(i, n, seed, len) = box(len * 0.9, 0.3, 0.05) | move(len * 0.45, 0, 0) | rot(0, 52 + 10 * jitter(seed, i + 40), 0)
-  | move((len + 0.3) * cosd(palm_rise(i, seed)), 0, (len + 0.3) * sind(palm_rise(i, seed)) + 0.07) | rot(0, 0, palm_turn(i, n, seed))
-def env_palm_crown(h, lean, n, seed, len) = shade([palm_blade_in(i, n, seed, len) for i in range(n)] | move(palm_x(h, lean, 3), 0, palm_z(h, lean, 3)) | flat(), pal_palm_leaf(), 0.3)
-def env_palm_tips(h, lean, n, seed, len) = paint([palm_blade_out(i, n, seed, len) for i in range(n)] | move(palm_x(h, lean, 3), 0, palm_z(h, lean, 3)) | flat(), pal_palm_leaf_deep())
+# The trunk bends towards +X: four tapering lengths, each leaning `lean` degrees more.
+def palm_on(k, j) = most(least(k - j, 1), 0)
+def palm_x(h, lean, k) = h / 4 * (palm_on(k, 1) * sind(lean) + palm_on(k, 2) * sind(2 * lean) + palm_on(k, 3) * sind(3 * lean))
+def palm_z(h, lean, k) = h / 4 * (palm_on(k, 0) + palm_on(k, 1) * cosd(lean) + palm_on(k, 2) * cosd(2 * lean) + palm_on(k, 3) * cosd(3 * lean))
+def palm_length(h, lean, k, r) = cone(r * (1 - 0.14 * k), r * (0.86 - 0.14 * k), h / 4 + 0.22, segs=5) | align_z0(0) | rot(0, lean * k, 0) | move(palm_x(h, lean, k), 0, palm_z(h, lean, k))
+def palm_nut(h, lean, i) = cone(0.13, 0.09, 0.2, segs=5) | move(palm_x(h, lean, 4) + 0.2 * cosd(i * 120 + 40), 0.2 * sind(i * 120 + 40), palm_z(h, lean, 4) - 0.12)
+def env_palm_trunk(h, lean, r) = ground_fade(shade(palm_length(h, lean, 0, r) | add(palm_length(h, lean, 1, r)) | add(palm_length(h, lean, 2, r)) | add(palm_length(h, lean, 3, r))
+  | add(cone(r * 1.4, r * 0.6, 0.4, segs=5) | move(palm_x(h, lean, 4), 0, palm_z(h, lean, 4)))
+  | add(palm_nut(h, lean, 0)) | add(palm_nut(h, lean, 1)) | add(palm_nut(h, lean, 2)) | flat(), pal_palm_trunk(), 0.25))
+# Frond i of n is three blades end to end, each hanging lower and narrower than the last.
+def palm_turn(i, n, seed) = i * 360 / n + 12 * jitter(seed, i)
+def palm_rise(i, seed) = 16 + 10 * jitter(seed, i + 20)
+def palm_fall(i, seed) = 30 + 6 * jitter(seed, i + 40)
+# Where blade j of frond i starts, measured out from the crown and up.
+def palm_out(i, seed, len, j) = 0.22 + palm_on(j, 0) * len * 0.42 * cosd(palm_rise(i, seed)) + palm_on(j, 1) * len * 0.36 * cosd(palm_rise(i, seed) - palm_fall(i, seed))
+def palm_up(i, seed, len, j) = palm_on(j, 0) * len * 0.42 * sind(palm_rise(i, seed)) + palm_on(j, 1) * len * 0.36 * sind(palm_rise(i, seed) - palm_fall(i, seed))
+def palm_blade(i, n, seed, len, j, part, wide) = box(len * part + 0.06, wide, 0.05) | move(len * part / 2, 0, 0) | rot(0, -(palm_rise(i, seed) - j * palm_fall(i, seed)), 0)
+  | move(palm_out(i, seed, len, j), 0, palm_up(i, seed, len, j) + 0.02 * i) | rot(0, 0, palm_turn(i, n, seed))
+def palm_at_top(m, h, lean) = m | move(palm_x(h, lean, 4), 0, palm_z(h, lean, 4) + 0.1) | flat()
+def env_palm_crown(h, lean, n, seed, len) = shade(palm_at_top([palm_blade(i, n, seed, len, 0, 0.42, 0.46) for i in range(n)], h, lean), pal_palm_leaf(), 0.25)
+def env_palm_mids(h, lean, n, seed, len) = paint(palm_at_top([palm_blade(i, n, seed, len, 1, 0.36, 0.38) for i in range(n)], h, lean), pal_palm_leaf())
+def env_palm_tips(h, lean, n, seed, len) = paint(palm_at_top([palm_blade(i, n, seed, len, 2, 0.3, 0.24) for i in range(n)], h, lean), pal_palm_leaf_deep())
 
 # ---- Rock ----
-# A low run of shore blocks, `length` along X, for the rim of an island.
-def env_shore(length, seed) = paint_top(shade(env_cliff_low(length, seed) | flat(), pal_rock_warm(), 0.3), pal_rock_warm_top())
-# A tall outcrop: three stacked rows of blocks, each row shorter and set back.
-def env_crag_row(n, length, depth, z, height, seed) = [box(length / n * (1.15 + 0.25 * jitter(seed, i)), depth * (1 + 0.2 * jitter(seed, i + 9)), height * (1 + 0.3 * abs(jitter(seed, i + 20))), z0=z, at=(-length / 2 + length / n * (i + 0.5), 0.3 * jitter(seed, i + 30), 0), rot=(3 * jitter(seed, i + 50), 3 * jitter(seed, i + 60), 16 * jitter(seed, i + 40))) for i in range(n)]
-def env_crag(length, depth, seed) = paint_top(ground_fade(shade(env_crag_row(4, length, depth, 0, 1.7, seed) | add(env_crag_row(3, length * 0.72, depth * 0.78, 1.5, 1.5, seed + 3)) | add(env_crag_row(2, length * 0.45, depth * 0.6, 2.8, 1.3, seed + 7)) | flat(), pal_rock_warm(), 0.3)), pal_rock_warm_top())
+# Stone number i of a row of n along X: a block of about `size`, uneven, turned and tipped.
+def isl_stone(i, n, length, y, z, size, seed) = box(size * (1 + 0.25 * jitter(seed, i)), size * (1 + 0.2 * jitter(seed, i + 9)), size * (0.95 + 0.4 * abs(jitter(seed, i + 20))), z0=z, at=(-length / 2 + length / n * (i + 0.5), y + 0.18 * jitter(seed, i + 30), 0), rot=(6 * jitter(seed, i + 50), 6 * jitter(seed, i + 60), 22 * jitter(seed, i + 40)))
+# Every second stone of a row, starting with stone `first` (0 or 1).
+def isl_stones(first, n, length, y, z, size, seed) = [isl_stone(first + 2 * i, n, length, y, z, size, seed) for i in range(n / 2)]
+def isl_rock_paint(m, c, cap) = paint_top(shade(m | flat(), c, 0.3), cap)
+# The rim of an island, `length` along X: big stones at the water (the -Y side) and smaller
+# ones stacked behind them. `first` picks every second stone, so two tones can be mixed.
+def env_shore_stones(first, length, seed) = isl_stones(first, length / 1.0, length, -0.4, 0, 1.05, seed) | add(isl_stones(1 - first, length / 1.0, length, 0.35, 0.75, 0.85, seed + 5))
+# A tall outcrop: four rows of stones, each row shorter, higher and set further back.
+def env_crag_stones(first, length, depth, seed) = isl_stones(first, 6, length, -depth * 0.25, 0, length / 6 * 1.1, seed)
+  | add(isl_stones(1 - first, 4, length * 0.8, depth * 0.05, length / 6 * 0.9, length / 5 * 1.05, seed + 3))
+  | add(isl_stones(first, 4, length * 0.62, depth * 0.2, length / 6 * 1.9, length / 6 * 1.05, seed + 7))
+  | add(isl_stones(1 - first, 2, length * 0.36, depth * 0.3, length / 6 * 2.8, length / 6 * 1.1, seed + 11))

@@ -7,7 +7,7 @@ Part of the island study (`docs/STYLE_BIBLE.md`). Written by the agent on 12 Dec
 ```
 size: 3.1 x 3.1 x 4.7
 size_tolerance: 0.4
-tris_max: 500
+tris_max: 650
 colours: shaded
-loose_parts: slabs, rail, panes, awning
+loose_parts: boards, slabs, rail, panes
 ```
