@@ -13,7 +13,9 @@ owner's request of 11 December 2026 (decision 31).
 | `CharacterGenerator` | `game/scripts/characters/character_generator.gd` | Archetype and seed in, a "look" out (pieces and colours). Same seed, same character |
 | `PoseAnimations` | `game/scripts/characters/pose_animations.gd` | Turns the pose tables into one shared Godot animation library |
 | `ModularCharacter` | `game/scripts/characters/modular_character.gd` | One character: its own `Skeleton3D`, a `BoneAttachment3D` per bone, the parts, an `AnimationPlayer` |
-| `ModularHordeView` | `game/scripts/horde/modular_horde_view.gd` | Draws the horde as modular characters (for the frame-rate comparison) |
+| `ModularHordeView` | `game/scripts/horde/modular_horde_view.gd` | Draws the horde of modular zombies in batches: one draw call per kind of part, each copy in its own colour |
+| `SkeletonHordeView` | `game/scripts/horde/skeleton_horde_view.gd` | Draws the same horde as one `ModularCharacter` per zombie (kept for measuring) |
+| `HordeViews` | `game/scripts/horde/horde_views.gd` | Swaps between the box, modular and skeleton views (debug button) |
 
 ## The skeleton
 
@@ -50,8 +52,16 @@ list at the top of the file). Listing a choice twice makes it twice as likely.
 
 ## What it costs
 
-Measured in the web build on this server, 50 zombies on screen: the box horde makes about
-120 to 190 draw calls in all; the modular horde made 2,252. Each modular zombie is some 20
-separate parts, each drawn on its own, plus its own skeleton and animation player. Whether
-the phone keeps 30 frames per second with it is for the soak test to say (debug button
-`ZOMBIES: MODULAR`).
+50 zombies on screen, draw calls counted in the web build on this server, frames per second
+on the owner's phone in the browser:
+
+| Debug button | How it is drawn | Draw calls | Owner's phone |
+| --- | --- | --- | --- |
+| `ZOMBIES: BOX` | Box zombies, one batch per body part | 120 to 190 | 60 |
+| `ZOMBIES: MODULAR` | Modular zombies, one batch per kind of part | 281 | not yet measured |
+| `ZOMBIES: SKELETONS` | Modular zombies, a skeleton and about 20 parts each | 2,252 | 36 to 45 |
+
+The batched view gives up nothing in looks: the same kit, archetypes, seeds, colours and
+animations. It does not use `Skeleton3D`; it cuts the poses into frames once, as the box
+horde does. `ModularCharacter` (with a real skeleton) remains for single characters such as
+the player.

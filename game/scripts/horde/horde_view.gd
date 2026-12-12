@@ -25,6 +25,8 @@ const ATTACK_TABLE: String = "res://assets/anim/zombie_attack.json"
 var horde: HordeManager
 var rig: PartRig
 var batches: Array[MultiMesh] = []
+## For each batch, which entry of a pose's list it follows (its bone).
+var bone_of_batch: PackedInt32Array = PackedInt32Array()
 
 var _shamble: Array[Array] = []
 var _attack: Array[Array] = []
@@ -66,6 +68,7 @@ func setup(the_horde: HordeManager) -> void:
 		drawer.custom_aabb = AABB(Vector3(-500.0, -5.0, -500.0), Vector3(1000.0, 20.0, 1000.0))
 		add_child(drawer)
 		batches.append(batch)
+		bone_of_batch.append(part)
 
 
 func _physics_process(delta: float) -> void:
@@ -90,11 +93,18 @@ func _physics_process(delta: float) -> void:
 		var root: Transform3D = placement(index) if lives else _hidden()
 		var frame: Array = frame_for(index, delta) if lives else []
 		for part: int in batches.size():
-			batches[part].set_instance_transform(index, root * (frame[part] as Transform3D) if lives else root)
+			if not wears(part, index):
+				continue
+			batches[part].set_instance_transform(index, root * (frame[bone_of_batch[part]] as Transform3D) if lives else root)
 			if fresh or not lives:
 				# A zombie that woke up or died must not glide between the two places.
 				batches[part].reset_instance_physics_interpolation(index)
 		_was_alive[index] = 1 if lives else 0
+
+
+## True if zombie `index` has the part that batch `part` draws. Every box zombie has every part.
+func wears(_part: int, _index: int) -> bool:
+	return true
 
 
 ## Where zombie `index` stands: on its position, facing the way it walks.

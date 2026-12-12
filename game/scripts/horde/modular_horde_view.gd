@@ -1,70 +1,82 @@
 class_name ModularHordeView
-extends Node3D
-## Draws the horde as modular characters: one ModularCharacter (its own skeleton,
-## parts and animation player) for every zombie in the pool, each a different
-## villager turned zombie. It is the costly way to draw a horde and exists so that
-## its frame rate can be measured against HordeView's on the phone.
+extends HordeView
+## Draws the horde as modular characters, the cheap way. Every zombie is a villager
+## put together by CharacterGenerator, but nothing is a node of its own: each kind
+## of part in the kit (a chest, a straw hat, a tie ...) is drawn for all zombies in
+## one batch, each copy in its own colour, and a zombie that does not wear a piece
+## simply has no copy of it. The cost is one draw call per kind of part, however
+## many zombies there are. Poses and timing come from HordeView.
 
-## A zombie walking at this speed plays the shamble at its normal rate.
-@export_range(0.1, 10.0, 0.1, "suffix:m/s") var reference_speed: float = 1.6
-@export_range(0.0, 2.0, 0.05) var idle_rate: float = 0.35
 ## The first zombie's seed; zombie n gets this plus n.
 @export var first_seed: int = 100
 
-var horde: HordeManager
-var characters: Array[ModularCharacter] = []
+var looks: Array[Dictionary] = []
+var parts: PackedStringArray = PackedStringArray()
 
-var _was_alive: PackedByteArray = PackedByteArray()
-var _striking: PackedByteArray = PackedByteArray()
-var _attack_length: float = 0.7
+## For each batch, one byte per zombie: 1 if it wears that part.
+var _wears: Array[PackedByteArray] = []
 
 
-## Call once, after the horde has been set up. Builds the whole pool, hidden.
 func setup(the_horde: HordeManager) -> void:
 	horde = the_horde
+	var kit: CharacterKit = CharacterKit.shared()
+	var shamble: PoseClip = PoseClip.load_file(SHAMBLE_TABLE)
+	var attack: PoseClip = PoseClip.load_file(ATTACK_TABLE)
+	for frame: int in shamble_frames:
+		_shamble.append(kit.pose(shamble, shamble.length * float(frame) / float(shamble_frames)))
+	for frame: int in attack_frames:
+		_attack.append(kit.pose(attack, attack.length * float(frame) / float(maxi(attack_frames - 1, 1))))
+	_shamble_length = shamble.length
+	_attack_length = attack.length
 	_was_alive.resize(horde.pool_size)
-	_striking.resize(horde.pool_size)
-	_attack_length = PoseAnimations.library().get_animation("zombie_attack").length
+	_yaw.resize(horde.pool_size)
+	_cycle.resize(horde.pool_size)
 	var names: PackedStringArray = CharacterGenerator.archetypes()
 	for index: int in horde.pool_size:
-		var character: ModularCharacter = ModularCharacter.new()
-		character.name = "Zombie%d" % index
-		character.visible = false
-		add_child(character)
-		character.build(CharacterGenerator.generate(names[index % names.size()], first_seed + index, true))
-		characters.append(character)
+		looks.append(CharacterGenerator.generate(names[index % names.size()], first_seed + index, true))
+	var bones: PackedStringArray = PackedStringArray()
+	for entry: Array in CharacterKit.BONES:
+		bones.append(entry[0])
+	var candidates: PackedStringArray = bones.duplicate()
+	candidates.append_array(kit.pieces())
+	for part: String in candidates:
+		_add_batch(kit, part, bones.find(CharacterKit.bone_of(part)), not part.contains(CharacterKit.PIECE_MARK))
 
 
-func _physics_process(_delta: float) -> void:
-	if horde == null or not visible:
-		return
+## The colour zombie `index` has on the part `part`.
+func colour_of(index: int, part: String) -> Color:
+	var colours: Dictionary = looks[index]["colours"]
+	return colours.get(CharacterGenerator.role_of(part), Color.WHITE)
+
+
+func wears(part: int, index: int) -> bool:
+	return _wears[part][index] == 1
+
+
+func _add_batch(kit: CharacterKit, part: String, bone: int, everyone: bool) -> void:
+	var worn: PackedByteArray = PackedByteArray()
+	worn.resize(horde.pool_size)
+	var batch: MultiMesh = MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+	batch.mesh = kit.plain_mesh(part)
+	batch.instance_count = horde.pool_size
+	var wearers: int = 0
 	for index: int in horde.pool_size:
-		var character: ModularCharacter = characters[index]
-		var lives: bool = horde.alive[index] == 1
-		if not lives:
-			if _was_alive[index] == 1:
-				character.visible = false
-				character.player.stop()
-				_was_alive[index] = 0
-			continue
-		var velocity: Vector3 = horde.velocities[index]
-		character.position = horde.positions[index]
-		if velocity.length() > 0.2:
-			character.rotation.y = atan2(velocity.x, velocity.z)
-		if _was_alive[index] == 0:
-			# A zombie that just woke up must not glide in from where the last one died.
-			character.visible = true
-			character.reset_physics_interpolation()
-			_was_alive[index] = 1
-			_striking[index] = 0
-			character.play("zombie_shamble_loop")
-		var strikes: bool = horde.since_attack[index] < _attack_length
-		if strikes and _striking[index] == 0:
-			character.play("zombie_attack")
-		elif not strikes and _striking[index] == 1:
-			character.play("zombie_shamble_loop")
-		_striking[index] = 1 if strikes else 0
-		if not strikes:
-			character.player.speed_scale = maxf(velocity.length() / reference_speed, idle_rate)
-		else:
-			character.player.speed_scale = 1.0
+		var has: bool = everyone or (looks[index]["parts"] as PackedStringArray).has(part)
+		worn[index] = 1 if has else 0
+		wearers += worn[index]
+		batch.set_instance_transform(index, _hidden())
+		batch.set_instance_color(index, colour_of(index, part))
+	if wearers == 0:
+		# Nobody in this horde wears the piece: no batch, no draw call.
+		return
+	var drawer: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	drawer.name = part.to_pascal_case()
+	drawer.multimesh = batch
+	drawer.custom_aabb = AABB(Vector3(-500.0, -5.0, -500.0), Vector3(1000.0, 20.0, 1000.0))
+	add_child(drawer)
+	batches.append(batch)
+	parts.append(part)
+	bone_of_batch.append(bone)
+	_wears.append(worn)

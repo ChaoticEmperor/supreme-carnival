@@ -2,10 +2,10 @@ class_name DebugReadout
 extends CanvasLayer
 ## Debug numbers at the top right: frames per second, time per frame, zombies
 ## alive and draw calls, with a button that switches the soak test on and off and
-## one that chooses how the horde is drawn (box zombies, or modular characters).
+## one that steps through the ways the horde is drawn (HordeViews.Mode).
 
 signal soak_toggled(on: bool)
-signal models_toggled(modular: bool)
+signal models_toggled(mode: int)
 
 @export_range(0.05, 2.0, 0.05, "suffix:s") var update_interval: float = 0.5
 @export_range(12, 120, 1, "suffix:px") var font_size: int = 30
@@ -13,7 +13,7 @@ signal models_toggled(modular: bool)
 
 var zombies_alive: int = 0
 var soak_on: bool = false
-var modular_on: bool = false
+var models_mode: int = 0
 
 var _label: Label
 var _button: Button
@@ -43,7 +43,7 @@ func _ready() -> void:
 	_models_button = Button.new()
 	_models_button.add_theme_font_size_override(&"font_size", font_size)
 	_models_button.focus_mode = Control.FOCUS_NONE
-	_models_button.pressed.connect(func() -> void: set_modular(not modular_on))
+	_models_button.pressed.connect(func() -> void: set_models((models_mode + 1) % HordeViews.Mode.size()))
 	column.add_child(_models_button)
 	_window_start_usec = Time.get_ticks_usec()
 	_show_button()
@@ -72,10 +72,10 @@ func set_soak(on: bool) -> void:
 	soak_toggled.emit(on)
 
 
-func set_modular(on: bool) -> void:
-	modular_on = on
+func set_models(mode: int) -> void:
+	models_mode = mode
 	_show_button()
-	models_toggled.emit(on)
+	models_toggled.emit(mode)
 
 
 func text() -> String:
@@ -88,4 +88,4 @@ func button_text() -> String:
 
 func _show_button() -> void:
 	_button.text = tr("SOAK TEST: ON") if soak_on else tr("SOAK TEST: OFF")
-	_models_button.text = tr("ZOMBIES: MODULAR") if modular_on else tr("ZOMBIES: BOX")
+	_models_button.text = [tr("ZOMBIES: BOX"), tr("ZOMBIES: MODULAR"), tr("ZOMBIES: SKELETONS")][models_mode]

@@ -1107,6 +1107,35 @@ done: modular player, death and hit animations for modular zombies, level of det
 
 ---
 
+## 12 December 2026: Modular zombies drawn in batches (build 29)
+
+The owner measured build 28 on the phone: box zombies 60 frames per second, modular zombies
+on skeletons 36 to 45 (2,006 draw calls on the screenshot), and asked whether it can be
+optimised.
+
+- `ModularHordeView` is now a batched view (it extends `HordeView`): one `MultiMesh` per kind
+  of part in the kit, every copy in its own colour, pieces a zombie does not wear left
+  hidden, kinds nobody wears not drawn at all.
+- The skeleton version is kept as `SkeletonHordeView` for comparison.
+- `HordeViews` holds the three and the debug button now steps BOX, MODULAR, SKELETONS.
+  `test_arena.gd` is back to 164 lines.
+- `CharacterKit` gained `pose()` and `plain_mesh()` (a colourless copy for batches).
+
+**Checked:** `tools/run_tests.sh` passes, 180 tests (2 new). Web build in a headless
+browser with the soak test and `ZOMBIES: MODULAR`: 50 different zombies, **281 draw calls**
+(2,252 with skeletons), no page errors.
+
+**Not checked:** the frame rate on the phone. Also open: the box horde gave 90 before build
+25 and 60 now; the pines, the rocks and the long shadows of the low sun came in between, or
+the browser is capping at 60. Not investigated yet.
+
+**Owner's test steps:** reload until `build 29`. SOAK TEST, wait for `ZOMBIES 50`. Press the
+second button to step through BOX, MODULAR and SKELETONS, and note FPS and DRAWS for each.
+
+**Suggested commit message:** `Modular zombies drawn in batches; three-way horde view switch`
+
+---
+
 ## Where the project stands after this session
 
 All of the work so far is on the branch `claude/kind-dijkstra-rczcki`. The default branch

@@ -87,7 +87,7 @@ func test_an_animation_moves_the_bones_and_the_pieces_follow() -> void:
 	assert_true(head_holder.transform.is_equal_approx(head_now), "what hangs on the head follows the head")
 
 
-func test_the_modular_horde_view_shows_one_character_per_living_zombie() -> void:
+func test_the_skeleton_horde_view_shows_one_character_per_living_zombie() -> void:
 	var target: Node3D = Node3D.new()
 	add_child_autofree(target)
 	var horde: HordeManager = HordeManager.new()
@@ -95,7 +95,7 @@ func test_the_modular_horde_view_shows_one_character_per_living_zombie() -> void
 	add_child_autofree(horde)
 	var no_obstacles: Array[AABB] = []
 	horde.setup(40.0, no_obstacles, target)
-	var view: ModularHordeView = ModularHordeView.new()
+	var view: SkeletonHordeView = SkeletonHordeView.new()
 	add_child_autofree(view)
 	view.setup(horde)
 	assert_eq(view.characters.size(), 6)
@@ -108,3 +108,53 @@ func test_the_modular_horde_view_shows_one_character_per_living_zombie() -> void
 	horde.damage(index, 1000.0)
 	await wait_physics_frames(2)
 	assert_false(view.characters[index].visible, "a dead zombie's character is put away")
+
+
+func test_the_batched_view_draws_every_kind_of_part_once_for_the_whole_horde() -> void:
+	var target: Node3D = Node3D.new()
+	add_child_autofree(target)
+	var horde: HordeManager = HordeManager.new()
+	horde.pool_size = 20
+	add_child_autofree(horde)
+	var no_obstacles: Array[AABB] = []
+	horde.setup(40.0, no_obstacles, target)
+	var view: ModularHordeView = ModularHordeView.new()
+	add_child_autofree(view)
+	view.setup(horde)
+	assert_eq(view.get_child_count(), view.batches.size(), "nothing but batches: no node per zombie")
+	assert_lte(view.batches.size(), 15 + CharacterKit.shared().pieces().size())
+	assert_eq(view.parts.size(), view.batches.size())
+	var straw: int = view.parts.find("head__hat_straw")
+	assert_gt(straw, -1, "someone in twenty wears a straw hat")
+	var with_hat: int = -1
+	var without: int = -1
+	for index: int in 20:
+		if view.wears(straw, index):
+			with_hat = index
+		else:
+			without = index
+	assert_gt(with_hat, -1)
+	assert_gt(without, -1, "and someone does not")
+	assert_true(view.wears(view.parts.find("chest"), without), "everyone has a chest")
+	assert_eq(view.colour_of(with_hat, "left_hand"), (view.looks[with_hat]["colours"] as Dictionary)["skin"])
+	assert_eq(view.bone_of_batch[straw], 2, "the hat follows the head")
+
+
+func test_the_three_ways_to_draw_the_horde_swap() -> void:
+	var target: Node3D = Node3D.new()
+	add_child_autofree(target)
+	var horde: HordeManager = HordeManager.new()
+	horde.pool_size = 4
+	add_child_autofree(horde)
+	var no_obstacles: Array[AABB] = []
+	horde.setup(40.0, no_obstacles, target)
+	var views: HordeViews = HordeViews.new()
+	add_child_autofree(views)
+	views.setup(horde)
+	assert_true(views.current() is HordeView)
+	views.show_mode(HordeViews.Mode.MODULAR)
+	assert_true(views.current() is ModularHordeView)
+	assert_true(views.current().visible)
+	assert_false((views.get_child(0) as Node3D).visible, "the box view is put away")
+	views.show_mode(HordeViews.Mode.SKELETONS)
+	assert_true(views.current() is SkeletonHordeView)
