@@ -43,3 +43,33 @@ Bad, Why Your Character Feels Like a Sliding PNG, Why Games Ignore Buttons You D
 Pressed, Why Button Mashing Works So Well, the lighting video, How Open World Games Fake
 Forests, How Games Teach You Without a Tutorial. From the title of the fourth alone: an axe
 press made while the last swing recovers is now remembered for 0.25 s (build 22).
+
+## Report "Engineering AA-Quality Low-Poly 3D Assets with Claude Code, Sculta, and Procedural Pipelines" (owner's PDF, read 12 December 2026)
+
+A 16-page research report the owner brought, read in full. It is written for PC and console
+games with textures and several tools; much of it does not apply to a vertex-coloured phone
+game built with Sculta alone. Its claims about Sculta's history and benchmarks were not
+checked.
+
+| What it says | Where we stand | What we do with it |
+| --- | --- | --- |
+| Silhouette first: an asset must be recognisable as a flat black shape at the game camera's distance | Judged by eye from previews and the game camera | Candidate: a black-silhouette picture per model in the catalogue |
+| One facet size across the world | Tapered boxes, five- and six-sided cones; no smooth or dense meshes | Keep; write it into `docs/ART_DIRECTION.md` when the look is settled |
+| Shading must be deliberate: all flat, or one-segment bevels with face-weighted normals | All flat | Candidate trial: bevel and `smooth(angle=35, weighted=true)` on the crate and a house, beside the flat ones |
+| One palette, vertex colours, baked ambient occlusion | Palette and vertex colours yes; no baked occlusion | Candidate trial: Sculta's `vcolor(ao=...)`; the validator's palette check would have to allow the darkening |
+| Lighting carries the look: angled key light, grounded shadows, distance fog | Low warm sun yes; no fog | Group 3.3 (final lighting): try depth fog on the Compatibility renderer |
+| Budgets in triangles; background props 100 to 500 on mobile; levels of detail | Props 48 to 500; no levels of detail | Nothing now; found separately that `loft` inflates the character kit |
+| Modular walls: pivot on a grid corner, thickness inward | The wall kit already does this | Nothing |
+| Rocks by subdivide, displace, decimate; trees by space colonisation; buildings by shape grammars | Rocks and pines from cones; ten houses placed by hand | Not needed at this size |
+| Foliage: leaf cards, spherical normals, wind in vertex colours | Solid cone trees, no textures | Wind sway in a vertex shader goes to the parking lot |
+| Characters: image-to-3D, Blender clean-up, skinning | Rigid parts from the kit | Does not fit; rule 14 forbids other generators |
+| Effects: purpose-built meshes with cut-out shaders instead of many see-through particles | No effects yet | Take into group 3.3: an arc mesh for the axe swing; avoid overdraw |
+| Props look pasted on; on mobile, tint the base of each prop towards the ground with vertex colours | Not done | Candidate trial with `vcolor(low=, high=)` on houses, trees and rocks |
+| Sizes without many model files: 27-slice scaling in a shader, or a few parametric variants | Parametric scripts with a few variants (two house lengths) | Keep; 27-slice is for textured, bevelled assets |
+| Validate every asset automatically, then look at it at game scale | Own validator, game-engine views, game-camera review | Nothing; the Khronos validator would be one more tool to add |
+| Short visual loops, one bounded fix per round | Three rounds per asset | Nothing |
+
+One statement in it does not match what was measured here: that drawing many copies of a
+very small mesh in one batch gains little. On the owner's phone the batched horde ran at 60
+frames per second and the unbatched one at 36 to 45.
+
